@@ -3,6 +3,7 @@ package com.se.riddaradb.saga;
 import com.se.riddaradb.sagaversion.SagaVersionRequestDto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -17,8 +18,11 @@ public class SagaRequestDto {
     private String translatedTitle;
     @NotBlank
     private String pageAuthor;
+    @NotNull
     private String description;
+    @NotNull
     private Boolean translated;
+    @NotNull
     private Boolean published;
     @NotEmpty
     private Set<SagaVersionRequestDto> sagaVersions = new HashSet<>();

@@ -86,6 +86,7 @@ public class BibService {
         bibEntity.setNumOfVolumes(bibDto.getNumOfVolumes());
         bibEntity.setPublisher(bibDto.getPublisher());
         bibEntity.setPublicationYear(bibDto.getPublicationYear());
+        bibEntity.setPlaceOfPublication(bibDto.getPlaceOfPublication());
         bibEntity.setPageNumbers(bibDto.getPageNumbers());
         bibEntity.setRecommended(bibDto.getRecommended());
         bibEntity.setDescription(bibDto.getDescription());

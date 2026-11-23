@@ -76,7 +76,11 @@ describe("MotifsAll", () => {
         $expandedNodes: signal(new Set<number>()),
         $visibleNodes: signal(new Set<number>()),
         $resultNodes: signal(new Set<number>()),
-        $searchMessage: signal("Message")
+        $searchMessage: signal("Message"),
+        $searchLoading: signal(false),
+        $initialising: signal(false),
+        $requestLoading: signal(false),
+
       },
     );
   }
@@ -163,8 +167,8 @@ describe("MotifsAll", () => {
     activatedRouteMock.snapshot.paramMap = convertToParamMap({ searchterm: "term" });
     fixture = TestBed.createComponent(MotifsAll);
     component = fixture.componentInstance;
-    await component.initialise();
     fixture.detectChanges();
+    await fixture.whenStable();
 
     expect(component.searchForm.searchTerm().value()).toEqual("term");
   });
@@ -183,7 +187,11 @@ describe("MotifsAll", () => {
   it("Filled search bar activates search button", () => {
     fixture = TestBed.createComponent(MotifsAll);
     component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    //ngOnInit clears the searchbar; set it here and detect changes again
     component.searchForm.searchTerm().value.set("search term");
+
     fixture.detectChanges();
 
     const searchButton = fixture.nativeElement.querySelector('[data-testid="search-button"]');
@@ -242,6 +250,9 @@ describe("MotifsAll", () => {
     fixture = TestBed.createComponent(MotifsAll);
     component = fixture.componentInstance;
     const motifStore = TestBed.inject(MotifStore) as jasmine.SpyObj<MotifStore>;
+    spyOn(component, "openClearPinboardModal");
+    spyOn(component, "closeClearPinboardModal");
+    spyOn(component, "clearPinnedNodes").and.callThrough();
 
     fixture.detectChanges();
 
@@ -250,6 +261,13 @@ describe("MotifsAll", () => {
 
     fixture.detectChanges();
 
+    const confirmClearButton = fixture.nativeElement.querySelector('[data-testid="confirm-clear-pinned-nodes-button"]');
+    confirmClearButton.click();
+
+    fixture.detectChanges();
+
+    expect(component.openClearPinboardModal).toHaveBeenCalledTimes(1);
+    expect(component.closeClearPinboardModal).toHaveBeenCalledTimes(1);
     expect(motifStore.clearPinnedNodes).toHaveBeenCalledTimes(1);
   });
 

@@ -1,8 +1,13 @@
 package com.se.riddaradb.motif;
 
+import jakarta.validation.constraints.NotNull;
+
 public class MotifSagaVersionDto {
+    @NotNull
     private Integer sagaVersionId;
+    @NotNull
     private String pageChapterNumber;
+    @NotNull
     private Boolean inBoberg;
 
     public MotifSagaVersionDto(Integer sagaVersionId, String pageChapterNumber, Boolean inBoberg) {

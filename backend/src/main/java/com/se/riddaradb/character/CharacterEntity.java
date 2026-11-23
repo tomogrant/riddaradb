@@ -28,9 +28,10 @@ public class CharacterEntity {
     @Enumerated(EnumType.STRING)
     private Sex sex;
 
+    @NotNull
     private String notes;
 
-    @OneToMany(mappedBy = "characterEntity", orphanRemoval = true)
+    @OneToMany(mappedBy = "characterEntity", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<LocationCharacterEntity> locationCharacterEntities = new HashSet<>();
 
     @ManyToMany(mappedBy = "characterEntities")

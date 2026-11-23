@@ -156,4 +156,8 @@ public class CharacterService {
             characterRepository.delete(characterEntity);
         });
     }
+
+    public void deleteAll(){
+        characterRepository.deleteAll();
+    }
 }

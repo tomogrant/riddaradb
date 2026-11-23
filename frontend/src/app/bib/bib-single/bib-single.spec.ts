@@ -38,31 +38,11 @@ describe("BibSingle", () => {
     description: "Description",
   };
 
-  let updatedBib: IBib = {
-    id: 1,
-    publicationType: PublicationType.OTHER,
-    authors: "T. Grant",
-    editors: "J. Hui",
-    translators: "B. Allport",
-    title: "Updated title",
-    url: "www.url.com",
-    bookEditors: "E. Editor",
-    book: "Book name",
-    bookSeries: "Book series",
-    volume: "1",
-    numOfVolumes: "1",
-    placeOfPublication: "Cambridge",
-    publisher: "Cambridge University Press",
-    publicationYear: "2026",
-    pageNumbers: "10-15",
-    sagaIds: [],
-    recommended: false,
-    description: "Description",
-  };
 
   let saga: ISagaTitleDto = {
     id: 1,
     title: "Example saga title",
+    published: true
   };
 
   let sagas: ISagaTitleDto[] = [saga];

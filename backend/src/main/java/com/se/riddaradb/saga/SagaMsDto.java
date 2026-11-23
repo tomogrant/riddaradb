@@ -1,10 +1,16 @@
 package com.se.riddaradb.saga;
 
+import jakarta.validation.constraints.NotNull;
+
 public class SagaMsDto {
     private Integer msId;
+    @NotNull
     private String shelfmark;
+    @NotNull
     private String date;
+    @NotNull
     private String folioNumber;
+    @NotNull
     private String note;
 
     public SagaMsDto(){}

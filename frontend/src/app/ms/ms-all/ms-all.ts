@@ -346,6 +346,7 @@ export class MsAll {
     this.msService.putMsRepository(this.repositoryDto).subscribe({
       next: (repo) => {
         this.loading = false;
+        this.closeAddEditModal();
         console.log("Updated successfully! " + repo);
         var repoToChange = this.repositoriesVm.find((repoInCollection) => repoInCollection.id == repo.id);
         if (repoToChange) {
@@ -359,6 +360,7 @@ export class MsAll {
       },
       error: (err) => {
         this.loading = false;
+        this.closeAddEditModal();
         console.log("Problem with saving: " + JSON.stringify(err.error));
       },
     });

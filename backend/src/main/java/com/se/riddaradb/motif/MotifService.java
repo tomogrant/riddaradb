@@ -171,7 +171,7 @@ public class MotifService {
                 motifParent.getChildren().removeIf(child -> child.getId() == id);
             }
 
-            removeChildren(id);
+            removeChildren(motifEntity);
 
             for (SagaVersionMotifEntity sagaVersionMotifEntity : new HashSet<>(motifEntity.getSagaVersionMotifEntities())){
                 sagaVersionMotifEntity.getSagaVersionEntity().removeMotif(motifEntity);
@@ -188,16 +188,16 @@ public class MotifService {
         motifRepository.deleteAll();
     }
 
-    private void removeChildren(int id){
-        motifRepository.findById(id).ifPresent(motif -> {
-            motif.getChildren().forEach((child -> removeChildren(child.getId())));
+    private void removeChildren(MotifEntity motif){
 
-            for (SagaVersionMotifEntity sagaVersionMotifEntity : new HashSet<>(motif.getSagaVersionMotifEntities())){
-                sagaVersionMotifEntity.getSagaVersionEntity().removeMotif(motif);
-            };
+        motif.getChildren().forEach((this::removeChildren));
 
-            motifRepository.delete(motif);
-        });
+        for (SagaVersionMotifEntity sagaVersionMotifEntity : new HashSet<>(motif.getSagaVersionMotifEntities())){
+            sagaVersionMotifEntity.getSagaVersionEntity().removeMotif(motif);
+        }
+
+        motifRepository.delete(motif);
+
     }
 
     Set<MotifSearchResult> search(String searchTerm){

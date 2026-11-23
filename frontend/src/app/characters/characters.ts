@@ -290,7 +290,7 @@ export class Characters implements OnInit {
     this.updateSagaVersionFormFilter("");
     this.showValidationErrors = false;
     this.hideAccordion();
-    const character = this.$characters().find((loc) => loc.id === id);
+    const character = this.$characters().find((char) => char.id === id);
 
     if (character) {
       this.character = character;
@@ -680,7 +680,7 @@ export class Characters implements OnInit {
 
     this.charactersService.deleteCharacter(this.characterToDelete).subscribe({
       next: () => {
-        const deletedCharacterIndex = this.$characters().findIndex((loc) => loc.id === this.characterToDelete);
+        const deletedCharacterIndex = this.$characters().findIndex((char) => char.id === this.characterToDelete);
         if (deletedCharacterIndex >= 0) {
           this.$characters.update((current) => {
             const next = [...current];

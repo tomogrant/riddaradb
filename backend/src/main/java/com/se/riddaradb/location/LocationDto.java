@@ -1,6 +1,7 @@
 package com.se.riddaradb.location;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -10,8 +11,11 @@ public class LocationDto {
     private Integer id;
     @NotBlank
     private String name;
+    @NotNull
     private String translation;
+    @NotNull
     private Continent continent;
+    @NotNull
     private String notes;
     private Set<LocationCharacterDto> locationCharacterDtos;
     private Set<Integer> sagaVersionIds;

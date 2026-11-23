@@ -3,6 +3,7 @@ package com.se.riddaradb.bib;
 import com.se.riddaradb.saga.SagaEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -18,36 +19,52 @@ public class BibEntity {
     @Enumerated(EnumType.STRING)
     private PublicationType publicationType;
 
+    @NotNull
     private String authors;
 
+    @NotNull
     private String editors;
 
+    @NotNull
     private String translators;
-    
+
+    @NotNull
     private String title;
 
+    @NotNull
     private String url;
 
+    @NotNull
     private String bookEditors;
 
+    @NotNull
     private String book;
 
+    @NotNull
     private String bookSeries;
 
+    @NotNull
     private String volume;
 
+    @NotNull
     private String numOfVolumes;
 
+    @NotNull
     private String placeOfPublication;
 
+    @NotNull
     private String publisher;
 
+    @NotNull
     private String publicationYear;
 
+    @NotNull
     private String pageNumbers;
 
+    @NotNull
     private Boolean recommended;
 
+    @NotNull
     @Column(columnDefinition = "TEXT")
     private String description;
 

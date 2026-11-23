@@ -19,6 +19,7 @@ describe("SagasAll", () => {
   let sagaTitle: ISagaTitleDto = {
     id: 0,
     title: "Mock title",
+    published: true
   };
 
   let sagaTitles: ISagaTitleDto[] = [sagaTitle];

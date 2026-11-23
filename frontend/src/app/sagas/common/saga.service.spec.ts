@@ -15,6 +15,7 @@ describe("SagaService", () => {
     pageAuthor: "Author",
     description: "Description",
     translated: false,
+    published: false,
     bibDtos: [],
     sagaVersions: [],
     sagaMsDtos: []
@@ -29,6 +30,7 @@ describe("SagaService", () => {
     pageAuthor: "Author",
     description: "Description",
     translated: false,
+    published: false,
     sagaVersions: [],
     bibIds: [],
     sagaMsDtos: []

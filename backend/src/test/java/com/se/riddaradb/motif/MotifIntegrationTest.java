@@ -4,9 +4,9 @@ import com.se.riddaradb.saga.SagaRequestDto;
 import com.se.riddaradb.saga.SagaResponseDto;
 import com.se.riddaradb.saga.SagaService;
 import com.se.riddaradb.sagaversion.SagaDate;
-import com.se.riddaradb.sagaversion.SagaVersionEntity;
 import com.se.riddaradb.sagaversion.SagaVersionRequestDto;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.jdbc.EmbeddedDatabaseConnection;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
@@ -23,7 +23,6 @@ import tools.jackson.databind.ObjectMapper;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
@@ -64,7 +63,7 @@ public class MotifIntegrationTest {
         assertThat(result.getMotifCode()).isEqualTo(createMotifDto().getMotifCode());
         assertThat(result.getMotifName()).isEqualTo(createMotifDto().getMotifName());
         assertThat(result.getDescription()).isEqualTo(createMotifDto().getDescription());
-        assertThat(result.getHasChildren()).isEqualTo(createMotifDto().getHasChildren());
+        assertThat(result.getChildCount()).isEqualTo(createMotifDto().getChildCount());
         assertThat(result.getMotifSagas())
                 .singleElement()
                 .satisfies(element -> assertThat(element.getPageChapterNumber()).isEqualTo(createMotifSagaVersionDto().getPageChapterNumber()));
@@ -99,7 +98,7 @@ public class MotifIntegrationTest {
         assertThat(result.getMotifCode()).isEqualTo(motifDto.getMotifCode());
         assertThat(result.getMotifName()).isEqualTo(motifDto.getMotifName());
         assertThat(result.getDescription()).isEqualTo(motifDto.getDescription());
-        assertThat(result.getHasChildren()).isEqualTo(motifDto.getHasChildren());
+        assertThat(result.getChildCount()).isEqualTo(motifDto.getChildCount());
         assertThat(result.getMotifSagas())
                 .singleElement()
                 .satisfies(element -> assertThat(element.getPageChapterNumber()).isEqualTo(motifSagaVersionDto.getPageChapterNumber()));
@@ -181,7 +180,7 @@ public class MotifIntegrationTest {
                 "Motif code",
                 "Motif name",
                 "Description",
-                false
+                0
         );
     }
 

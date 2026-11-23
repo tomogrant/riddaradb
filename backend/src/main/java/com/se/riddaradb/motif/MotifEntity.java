@@ -3,6 +3,7 @@ package com.se.riddaradb.motif;
 import com.se.riddaradb.sagaversion.SagaVersionMotifEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -22,6 +23,7 @@ public class MotifEntity {
     @NotBlank
     private String motifName;
 
+    @NotNull
     @Column(columnDefinition = "TEXT")
     private String description;
 

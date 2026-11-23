@@ -73,7 +73,11 @@ export class BibMapper {
     }
     if (dto.editors !== "") {
       if (dto.authors !== "") {
-        str = str + ("ed. " + dto.editors + ". ");
+        if (dto.translators !== "") {
+          str = str + ("ed. " + dto.editors + ", ");
+        } else {
+          str = str + ("ed. " + dto.editors + ". ");
+        }
       } else {
         str = str + (dto.editors + ", ed., ");
       }
@@ -114,7 +118,11 @@ export class BibMapper {
     }
     if (dto.editors !== "") {
       if (dto.authors !== "") {
-        str = str + ("ed. " + dto.editors + ". ");
+        if (dto.translators !== "") {
+          str = str + ("ed. " + dto.editors + ", ");
+        } else {
+          str = str + ("ed. " + dto.editors + ". ");
+        }
       } else {
         str = str + (dto.editors + ", ed., ");
       }
@@ -324,7 +332,11 @@ export class BibMapper {
       str = str + (dto.authors + ". ");
     }
 
-    str = str + (dto.title + ". ");
+    if (dto.book !== "") {
+      str = str + ("'" + dto.book + "', ");
+    }
+
+    str = str + ("<i>" + dto.title + ". </i>");
 
     str = str + ("<i><a href='" + dto.url + "'>" + dto.url + "</a>. </i>");
 

@@ -167,6 +167,10 @@ public class LocationService {
             locationRepository.delete(locationEntity);
         });
     }
+
+    public void deleteAll(){
+        locationRepository.deleteAll();
+    }
 }
 
 

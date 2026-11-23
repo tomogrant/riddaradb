@@ -23,6 +23,7 @@ describe("SagaSingle", () => {
     pageAuthor: "Author",
     description: "Description",
     translated: false,
+    published: false,
     bibDtos: [],
     sagaVersions: [],
     sagaMsDtos: [],
@@ -35,6 +36,7 @@ describe("SagaSingle", () => {
     pageAuthor: "Author",
     description: "New description",
     translated: true,
+    published: true,
     bibDtos: [],
     sagaVersions: [],
     sagaMsDtos: [],
@@ -43,6 +45,7 @@ describe("SagaSingle", () => {
   let sagaTitleDto: ISagaTitleDto = {
     id: 1,
     title: "Example saga title",
+    published: true
   };
 
   let sagaTitleDtos: ISagaTitleDto[] = [sagaTitleDto];
@@ -201,6 +204,9 @@ describe("SagaSingle", () => {
 
     component.sagaVersionForms.controls[0].get("date")?.setValue("1250-1300");
     component.sagaVersionForms.controls[1].get("date")?.setValue("1250-1300");
+
+    component.sagaVersionForms.controls[0].get("abbreviation")?.setValue("Saga1");
+    component.sagaVersionForms.controls[1].get("abbreviation")?.setValue("Saga2");
 
     const saveButton = fixture.nativeElement.querySelector('[data-testid="save-button"]');
     const sagaService = TestBed.inject(SagaService) as jasmine.SpyObj<SagaService>;

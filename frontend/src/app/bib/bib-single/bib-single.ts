@@ -61,6 +61,10 @@ export class BibSingle {
   initialising: boolean = false;
   loading: boolean = false;
 
+  private readonly authorsEditorsTranslatorsProvidedRef = this.authorsEditorsTranslatorsProvided();
+  private readonly validNumberRef = this.validNumber();
+  private readonly validPageNumberRef = this.validPageNumber();
+
   editForm = new FormGroup(
     {
       type: new FormControl<string>(this.defaultPublicationTypeOption, {
@@ -85,7 +89,7 @@ export class BibSingle {
       sagaFilter: new FormControl<string>("", { nonNullable: true }),
       sagaIds: new FormControl<number[]>([], { nonNullable: true }),
     },
-    [this.authorsEditorsTranslatorsNotProvided()],
+    [this.authorsEditorsTranslatorsProvidedRef],
   );
 
   showValidationErrors: boolean = false;
@@ -312,9 +316,7 @@ export class BibSingle {
   }
 
   updateSagaFilter(searchTerm: string = "") {
-    this.filteredSagas = this.sagas.filter((saga) =>
-      saga.title.toLowerCase().includes(searchTerm.toLowerCase()),
-    );
+    this.filteredSagas = this.sagas.filter((saga) => saga.title.toLowerCase().includes(searchTerm.toLowerCase()));
   }
 
   setConfig(publicationType: PublicationType) {
@@ -365,21 +367,21 @@ export class BibSingle {
     }
 
     if (this.editFormConfig.includeVolume) {
-      this.volume.addValidators(this.numericError());
+      this.volume.addValidators(this.validNumberRef);
     } else {
-      this.volume.removeValidators(this.numericError());
+      this.volume.removeValidators(this.validNumberRef);
     }
 
     if (this.editFormConfig.includeNumOfVolumes) {
-      this.numOfVolumes.addValidators(this.numericError());
+      this.numOfVolumes.addValidators(this.validNumberRef);
     } else {
-      this.numOfVolumes.removeValidators(this.numericError());
+      this.numOfVolumes.removeValidators(this.validNumberRef);
     }
 
     if (this.editFormConfig.includePageNumbers) {
-      this.pageNumbers.addValidators(this.pageNumError());
+      this.pageNumbers.addValidators(this.validPageNumberRef);
     } else {
-      this.pageNumbers.removeValidators(this.pageNumError());
+      this.pageNumbers.removeValidators(this.validPageNumberRef);
     }
 
     if (this.editFormConfig.includePublicationYear) {
@@ -390,9 +392,9 @@ export class BibSingle {
 
     //Required validators
     if (this.editFormConfig.requireAuthorsEditorsTranslators) {
-      this.editForm.addValidators(this.authorsEditorsTranslatorsNotProvided());
+      this.editForm.addValidators(this.authorsEditorsTranslatorsProvidedRef);
     } else {
-      this.editForm.removeValidators(this.authorsEditorsTranslatorsNotProvided());
+      this.editForm.removeValidators(this.authorsEditorsTranslatorsProvidedRef);
     }
 
     if (this.editFormConfig.requireAuthors) {
@@ -549,6 +551,8 @@ export class BibSingle {
       formControl.updateValueAndValidity();
     });
 
+    this.editForm.updateValueAndValidity();
+
     if (this.editForm.valid) {
       if (this.mode === Mode.ADD) {
         this.postBib();
@@ -558,6 +562,27 @@ export class BibSingle {
         this.updateBib();
       }
     } else {
+      console.log("Edit form is invalid");
+
+      console.log("Author is valid: " + this.authors.valid);
+      console.log("Editor is valid: " + this.editors.valid);
+      console.log("Translator is valid: " + this.translators.valid);
+      console.log("Title is valid: " + this.title.valid);
+      console.log("URL is valid: " + this.url.valid);
+      console.log("Book title is valid: " + this.book.valid);
+      console.log("Book editors is valid: " + this.bookEditors.valid);
+      console.log("Book series is valid: " + this.bookSeries.valid);
+      console.log("Volume is valid: " + this.volume.valid);
+      console.log("Num of volumes is valid: " + this.numOfVolumes.valid);
+      console.log("Volume is valid: " + this.publicationYear.valid);
+      console.log("Num of volumes is valid: " + this.publisher.valid);
+      console.log("Page numbers is valid: " + this.pageNumbers.valid);
+      console.log("Place of publication is valid: " + this.placeOfPublication.valid);
+      console.log("Description is valid: " + this.description.valid);
+      console.log("Recommended is valid: " + this.recommended.valid);
+
+      console.log(this.editForm.hasError("authorsEditorsTranslatorsNotProvided"));
+
       this.showValidationErrors = true;
     }
   }
@@ -723,12 +748,10 @@ export class BibSingle {
     else this.activeBib.recommended = this.recommended.defaultValue;
 
     if (this.editFormConfig.includeDescription) {
-      if (this.description.value == null) this.activeBib.description = "";
-      else
-        //Quill replaces all empty spaces with the character &nbsp;. This causes the
-        //string in innerHTML to be treated as one line, which causes it to run off
-        //the page. This is a fix.
-        this.activeBib.description = this.description.value.replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ");
+      //Quill replaces all empty spaces with the character &nbsp;. This causes the
+      //string in innerHTML to be treated as one line, which causes it to run off
+      //the page. This is a fix.
+      this.activeBib.description = this.description.value.replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ");
     } else {
       this.activeBib.description = this.description.defaultValue;
     }
@@ -761,7 +784,11 @@ export class BibSingle {
         //TODO: Make sure you optimistically update this rather than just going back to the page.
         if (receivedBib.id != null) this.navigateToBibEntryPage(receivedBib.id);
       },
-      error: (err) => console.log("Error with posting bib entry: " + err),
+      error: (err) => {
+        console.log("Error with posting bib entry: " + err);
+        this.closeAddEditModal();
+        this.loading = false;
+      }
     });
   }
 
@@ -780,6 +807,8 @@ export class BibSingle {
         this.attachedSagas = this.sagas.filter((saga) => this.activeBib.sagaIds.includes(saga.id));
       },
       error: (err) => {
+        this.closeAddEditModal();
+        this.loading = false;
         console.log("Error updating bib: " + err);
       },
     });
@@ -790,8 +819,8 @@ export class BibSingle {
 
     if (this.activeBib.id != null) {
       this.bibService.deleteBib(this.activeBib.id).subscribe({
-        next: (bibEntry) => this.navigateToBibAllPage(),
-        error: (err) => console.log("problem with deleting"),
+        next: () => this.navigateToBibAllPage(),
+        error: (err) => console.log("problem with deleting: " + JSON.stringify(err)),
       });
     }
   }
@@ -800,7 +829,7 @@ export class BibSingle {
   //  CUSTOM VALIDATION
   //---------------
 
-  authorsEditorsTranslatorsNotProvided(): ValidatorFn {
+  authorsEditorsTranslatorsProvided(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       const value = control.value;
 
@@ -812,37 +841,31 @@ export class BibSingle {
     };
   }
 
-  numericError(): ValidatorFn {
+  validNumber(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       const value = control.value;
 
-      if (value !== "") {
-        if (isNaN(value) || value < 1) {
-          return { numericError: true };
-        } else {
-          return null;
-        }
-      } else {
+      if (!value || (/^\d+$/.test(value) && Number.isSafeInteger(Number(value)) && Number(value) > 0)) {
         return null;
+      } else {
+        return { numericError: true };
       }
     };
   }
 
-  pageNumError(): ValidatorFn {
+  validPageNumber(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       const value = control.value;
       const pageRangePattern = /[0-9]-[0-9]/;
 
-      if (value !== "") {
-        if (pageRangePattern.test(value)) {
-          return null;
-        } else if (isNaN(value) || value < 1) {
-          return { pageNumError: true };
-        } else {
-          return null;
-        }
-      } else {
+      if (
+        !value ||
+        (/^\d+$/.test(value) && Number.isSafeInteger(Number(value)) && Number(value) > 0) ||
+        pageRangePattern.test(value)
+      ) {
         return null;
+      } else {
+        return { pageNumError: true };
       }
     };
   }

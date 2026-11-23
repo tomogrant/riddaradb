@@ -144,14 +144,13 @@ describe("MotifService", () => {
 
   it("deleteMotif should delete and return data", () => {
     service.deleteMotif(1).subscribe((result) => {
-      expect(result).toBeTruthy();
-      expect(isIMotif(result)).toBeTrue();
+      expect(result).toBeNull();
     });
 
     const req = httpMock.expectOne(deleteUrl);
     expect(req.request.method).toBe("DELETE");
 
-    req.flush(motif);
+    req.flush(null);
   });
 });
 

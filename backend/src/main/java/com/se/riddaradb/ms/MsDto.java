@@ -1,17 +1,21 @@
 package com.se.riddaradb.ms;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 import java.util.HashSet;
 import java.util.Set;
 
 public class MsDto {
         private Integer id;
+        @NotNull
         private String name;
         @NotBlank
         private String shelfmark;
         @NotBlank
         private String date;
+        @NotNull
         private String entryLink;
+        @NotNull
         private String description;
         private Set<MsSagaDto> msSagaDtos = new HashSet<>();
         private Integer msRepositoryId;

@@ -1,14 +1,20 @@
 package com.se.riddaradb.sagaversion;
 
+import jakarta.validation.constraints.NotNull;
+
 import java.util.HashSet;
 import java.util.Set;
 
 public class SagaVersionRequestDto {
 
     private Integer id;
+    @NotNull
     private String title;
+    @NotNull
     private String abbreviation;
+    @NotNull
     private String description;
+    @NotNull
     private SagaDate date;
     private Integer sagaId;
     private Set<Integer> characterIds;

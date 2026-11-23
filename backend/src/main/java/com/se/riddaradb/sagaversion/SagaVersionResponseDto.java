@@ -2,6 +2,7 @@ package com.se.riddaradb.sagaversion;
 
 import com.se.riddaradb.character.CharacterNameDto;
 import com.se.riddaradb.location.LocationNameDto;
+import jakarta.validation.constraints.NotNull;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -9,8 +10,11 @@ import java.util.Set;
 public class SagaVersionResponseDto {
 
     private Integer id;
+    @NotNull
     private String title;
+    @NotNull
     private String abbreviation;
+    @NotNull
     private String description;
     private SagaDate date;
     private Integer sagaId;

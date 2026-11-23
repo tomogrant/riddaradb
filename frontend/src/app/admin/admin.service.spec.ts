@@ -92,7 +92,7 @@ describe("AdminService", () => {
     req.flush(createUserWithId(1));
   });
 
-  it("deleteBib should delete", () => {
+  it("deleteUser should delete", () => {
     service.deleteUser(createUserWithId(1).username).subscribe((result) => {
       expect(result).toBeNull();
     });

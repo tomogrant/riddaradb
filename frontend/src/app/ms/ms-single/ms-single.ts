@@ -396,6 +396,7 @@ export class MsSingle {
     this.msService.putMs(payload).subscribe({
       next: (ms) => {
         this.loading = false;
+        this.closeAddEditModal();
         this.activeMs = ms;
         this.setMsSagaTitles();
         this.activeMs.msSagaDtos.sort((a, b) =>
@@ -405,6 +406,7 @@ export class MsSingle {
       },
       error: (err) => {
         this.loading = false;
+        this.closeAddEditModal();
         "Update MS failed: " + JSON.stringify(err);
       },
     });
@@ -416,7 +418,7 @@ export class MsSingle {
     if (this.activeMs.id) {
       this.msService.deleteMs(this.activeMs.id).subscribe({
         next: () => this.navigateToMsAllPage(),
-        error: (err) => console.log("problem with deleting"),
+        error: (err) => console.log("problem with deleting: " + JSON.stringify(err)),
       });
     }
   }

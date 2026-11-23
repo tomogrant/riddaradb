@@ -2,6 +2,7 @@ package com.se.riddaradb.saga;
 
 import com.se.riddaradb.ms.MsEntity;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Table(name="saga_ms")
@@ -20,8 +21,10 @@ public class SagaMsEntity {
     @JoinColumn(name="ms_id")
     private MsEntity msEntity;
 
+    @NotNull
     private String folioNumber;
 
+    @NotNull
     private String note;
 
     public SagaMsEntity(){}

@@ -10,12 +10,12 @@ public class SagaVersionMotifEntity {
     @EmbeddedId
     private SagaVersionMotifKey id = new SagaVersionMotifKey();
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @MapsId("sagaVersionId")
     @JoinColumn(name="sagaversion_id")
     private SagaVersionEntity sagaVersionEntity;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @MapsId("motifId")
     @JoinColumn(name="motif_id")
     private MotifEntity motifEntity;

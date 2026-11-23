@@ -37,7 +37,7 @@
                     </li>
                   }
                 </div>
-                <button type="button" class="btn btn-danger btn-sm mt-2" (click)="clearContinentFilter()">
+                <button type="button" data-testid="clear-continent-filter-button" class="btn btn-danger btn-sm mt-2" (click)="clearContinentFilter()">
                   Clear
                 </button>
               </form>
@@ -73,18 +73,18 @@
                     </li>
                   }
                 </div>
-                <button type="button" class="btn btn-danger btn-sm mt-2" (click)="clearSagaVersionFilter()">
+                <button type="button" data-testid="clear-saga-version-filter-button" class="btn btn-danger btn-sm mt-2" (click)="clearSagaVersionFilter()">
                   Clear
                 </button>
               </form>
             </ul>
 
-            <button type="button" class="btn btn-outline-danger" (click)="clearAllFilters()">Clear filters</button>
+            <button type="button" class="btn btn-outline-danger" data-testid="clear-all-filters-button" (click)="clearAllFilters()">Clear filters</button>
           </div>
         </div>
         <div class="col">
           @if ($loggedIn()) {
-            <button (click)="addLocation()" type="button" class="btn btn-outline-success">Add location</button>
+            <button (click)="addLocation()" type="button" data-testid="add-button" class="btn btn-outline-success">Add location</button>
           }
         </div>
       </div>

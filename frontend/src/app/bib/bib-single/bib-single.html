@@ -469,7 +469,10 @@
               <label for="bib-book" class="form-label">
                 @if (convertUiToEnum(type.value) == PublicationType.JOURNAL_ARTICLE) {
                   Journal title:
-                } @else {
+                } @else if (convertUiToEnum(type.value) == PublicationType.WEBSITE){
+                  Article/blog title:
+                }
+                @else {
                   Book title:
                 }
               </label>
@@ -518,7 +521,12 @@
             <!-- Number of volumes template -->
             <ng-template #numOfVolumesTemplate>
               <label for="bib-num-of-volumes" class="form-label">Number of volumes:</label>
-              <input type="text" class="form-control" formControlName="numOfVolumes" id="bib-num-of-volumes" />
+              <input
+                type="text"
+                class="form-control"
+                formControlName="numOfVolumes"
+                id="bib-num-of-volumes"
+                [class.invalid-input]="numOfVolumes.invalid && showValidationErrors" />
               @if (numOfVolumes.invalid && showValidationErrors) {
                 @if (numOfVolumes.hasError("numericError")) {
                   <div class="red">

@@ -24,8 +24,10 @@ public class MsEntity {
     @NotBlank
     private String date;
 
+    @NotNull
     private String entryLink;
 
+    @NotNull
     @Column(columnDefinition = "TEXT")
     private String description;
 

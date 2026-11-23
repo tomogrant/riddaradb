@@ -27,10 +27,11 @@ public class LocationEntity {
     @NotNull
     private Continent continent;
 
+    @NotNull
     @Column(columnDefinition = "TEXT")
     private String notes;
 
-    @OneToMany(mappedBy = "locationEntity",  cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "locationEntity", orphanRemoval = true)
     private Set<LocationCharacterEntity> locationCharacterEntities = new HashSet<>();
 
     @ManyToMany(mappedBy = "locationEntities")

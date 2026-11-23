@@ -2,6 +2,7 @@ package com.se.riddaradb.motif;
 
 import com.se.riddaradb.sagaversion.SagaVersionMotifDto;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -13,6 +14,7 @@ public class MotifDto {
     private String motifCode;
     @NotBlank
     private String motifName;
+    @NotNull
     private String description;
     private Integer parentId;
     private Integer childCount;

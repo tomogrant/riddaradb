@@ -5,6 +5,7 @@ import com.se.riddaradb.ms.MsEntity;
 import com.se.riddaradb.sagaversion.SagaVersionEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 import java.util.HashSet;
 import java.util.Objects;
@@ -27,11 +28,14 @@ public class SagaEntity {
     @NotBlank
     private String pageAuthor;
 
+    @NotNull
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    @NotNull
     private Boolean translated;
 
+    @NotNull
     private Boolean published;
 
     @OneToMany(mappedBy = "sagaEntity", cascade = CascadeType.ALL, orphanRemoval = true)

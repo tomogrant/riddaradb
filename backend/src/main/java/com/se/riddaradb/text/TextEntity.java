@@ -4,6 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Table(name = "text")
@@ -13,8 +14,12 @@ public class TextEntity {
 
     @Id
     private Integer id = 1;
+
+    @NotNull
     @Column(columnDefinition = "TEXT")
     private String homeText = "";
+
+    @NotNull
     @Column(columnDefinition = "TEXT")
     private String aboutText = "";
 

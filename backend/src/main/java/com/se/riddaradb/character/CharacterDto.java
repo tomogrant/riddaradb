@@ -16,6 +16,7 @@ public class CharacterDto {
     private Species species;
     @NotNull
     private Sex sex;
+    @NotNull
     private String notes;
     private Set<CharacterLocationDto> characterLocationDtos;
     private Set<Integer> sagaVersionIds;

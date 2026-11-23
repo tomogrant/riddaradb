@@ -37,7 +37,7 @@
                     </li>
                   }
                 </div>
-                <button type="button" class="btn btn-danger btn-sm mt-2" (click)="clearSpeciesFilter()"> Clear </button>
+                <button type="button" data-testid="clear-species-filter-button" class="btn btn-danger btn-sm mt-2" (click)="clearSpeciesFilter()"> Clear </button>
               </form>
             </ul>
 
@@ -65,7 +65,7 @@
                     </li>
                   }
                 </div>
-                <button type="button" class="btn btn-danger btn-sm mt-2" (click)="clearSexFilter()"> Clear </button>
+                <button type="button" data-testid="clear-sex-filter-button" class="btn btn-danger btn-sm mt-2" (click)="clearSexFilter()"> Clear </button>
               </form>
             </ul>
 
@@ -100,18 +100,18 @@
                     </li>
                   }
                 </div>
-                <button type="button" class="btn btn-danger btn-sm mt-2" (click)="clearSagaVersionFilter()">
+                <button type="button" data-testid="clear-saga-version-filter-button" class="btn btn-danger btn-sm mt-2" (click)="clearSagaVersionFilter()">
                   Clear
                 </button>
               </form>
             </ul>
 
-            <button type="button" class="btn btn-outline-danger" (click)="clearAllFilters()">Clear filters</button>
+            <button type="button" data-testid="clear-all-filters-button" class="btn btn-outline-danger" (click)="clearAllFilters()">Clear filters</button>
           </div>
         </div>
         <div class="col">
           @if ($loggedIn()) {
-            <button (click)="addCharacter()" type="button" class="btn btn-outline-success">Add character</button>
+            <button (click)="addCharacter()" type="button" data-testid="add-button" class="btn btn-outline-success">Add character</button>
           }
         </div>
       </div>

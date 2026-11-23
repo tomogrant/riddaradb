@@ -1,18 +1,9 @@
 TODO
 * Update/add tests in frontend and backend
-* Complete characters page
-* Complete location page 
-
 * Fix error handling throughout frontend
-
 * Make it so that you don't submit an interface directly when submitting a form; experiment with creating a new object
-
-* Finish disabling the submit button so that multiple clicks aren't possible 
-* Add filtering to saga page
 * Double check italicisation and such for bib page.
-* Add volume field to website 
 * Fix the ordering of motifs 
-* Consider adding link to articles for DOIs. 
 * Make sure ALL form submissions are trimmed before sending to server
-* Make sure sagas are filtered in every edit form
 * Check that all text fields are non-null by default and add non-null checks to the backend
+* Make sure that characters like 'y' also count for their special equivalents like ý.

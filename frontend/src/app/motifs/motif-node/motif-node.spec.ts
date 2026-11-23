@@ -69,6 +69,8 @@ describe("MotifNode", () => {
         $expandedNodes: signal(new Set<number>()),
         $visibleNodes: signal(new Set<number>()),
         $resultNodes: signal(new Set<number>()),
+        $expandLoading: signal(false),
+        $searchLoading: signal(false)
       },
     );
   }

@@ -10,7 +10,7 @@ import { IMs } from "../common/IMs";
 import { MsSingle } from "./ms-single";
 import { IMsRepositoryDto } from "../common/IMsRepositoryDto";
 
-fdescribe("MsSingle", () => {
+describe("MsSingle", () => {
   let activatedRouteMock: any;
 
   let authServiceMock = {
