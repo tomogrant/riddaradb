@@ -239,7 +239,8 @@ export class MotifsAll {
     this.motifStore.clearPinnedNodes();
   }
 
-  openAddModal() {
+  async openAddModal() {
+    if (!await this.authService.isAuthenticated()) return;
     //No motif ID is passed in here, as we
     //are adding a new root motif
     this.motifModalService.openAddModal();

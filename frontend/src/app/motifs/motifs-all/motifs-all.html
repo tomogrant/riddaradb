@@ -230,7 +230,12 @@
               <div class="col">
                 <label for="motif-motif-code" class="form-label">Motif code:</label>
                 <span class="red">*</span>
-                <input type="text" class="form-control" [formField]="editForm.motifCode" id="motif-motif-code" />
+                <input
+                  type="text"
+                  class="form-control"
+                  [formField]="editForm.motifCode"
+                  (keydown.enter)="submitForm()"
+                  id="motif-motif-code" />
                 @if (editForm.motifCode().invalid() && showValidationErrors) {
                   <div class="red">
                     <small>Please enter a motif code.</small>
@@ -242,7 +247,12 @@
               <div class="col">
                 <label for="motif-motif-name" class="form-label">Motif name:</label>
                 <span class="red">*</span>
-                <input type="text" class="form-control" [formField]="editForm.motifName" id="motif-motif-name" />
+                <input
+                  type="text"
+                  class="form-control"
+                  [formField]="editForm.motifName"
+                  id="motif-motif-name"
+                  (keydown.enter)="submitForm()" />
                 @if (editForm.motifName().invalid() && showValidationErrors) {
                   <div class="red">
                     <small>Please enter a motif name.</small>
@@ -390,7 +400,14 @@
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" (click)="closeClearPinboardModal()">
           Back
         </button>
-        <button data-testid="confirm-clear-pinned-nodes-button" type="submit" class="btn btn-danger" data-bs-dismiss="modal" (click)="clearPinnedNodes()">Clear</button>
+        <button
+          data-testid="confirm-clear-pinned-nodes-button"
+          type="submit"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="clearPinnedNodes()"
+          >Clear</button
+        >
       </div>
     </div>
   </div>

@@ -156,6 +156,7 @@
                   formControlName="name"
                   id="ms-repo-name"
                   placeholder="Repository name"
+                  (keydown.enter)="submitAddOrEdit()"
                   [class.invalid-input]="name.invalid && showValidationErrors" />
                 @if (name.invalid && showValidationErrors) {
                   @if (name.hasError("required")) {
@@ -182,6 +183,7 @@
                   formControlName="city"
                   id="ms-repo-city"
                   placeholder="Repository city"
+                  (keydown.enter)="submitAddOrEdit()"
                   [class.invalid-input]="city.invalid && showValidationErrors" />
                 @if (city.invalid && showValidationErrors) {
                   @if (city.hasError("required")) {
@@ -204,6 +206,7 @@
                   formControlName="country"
                   id="ms-repo-country"
                   placeholder="Repository country"
+                  (keydown.enter)="submitAddOrEdit()"
                   [class.invalid-input]="country.invalid && showValidationErrors" />
                 @if (country.invalid && showValidationErrors) {
                   @if (country.hasError("required")) {

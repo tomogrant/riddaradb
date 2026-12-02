@@ -10,8 +10,13 @@
               <div class="col">
                 <label for="username" class="form-label">Username:</label>
                 <span class="red">*</span>
-                <input type="text" class="form-control" formControlName="username" id="username"
-                [class.invalid-input]="username.invalid && showValidationErrors" />
+                <input
+                  type="text"
+                  class="form-control"
+                  formControlName="username"
+                  id="username"
+                  (keydown.enter)="submit()"
+                  [class.invalid-input]="username.invalid && showValidationErrors" />
                 @if (username.invalid && showValidationErrors) {
                   <div class="red">
                     <small>Please enter a username.</small>
@@ -24,8 +29,13 @@
               <div class="col">
                 <label for="password" class="form-label">Password:</label>
                 <span class="red">*</span>
-                <input type="password" class="form-control" formControlName="password" id="password"
-                [class.invalid-input]="password.invalid && showValidationErrors" />
+                <input
+                  type="password"
+                  class="form-control"
+                  formControlName="password"
+                  id="password"
+                  (keydown.enter)="submit()"
+                  [class.invalid-input]="password.invalid && showValidationErrors" />
                 @if (password.invalid && showValidationErrors) {
                   <div class="red">
                     <small>Please enter a password.</small>
@@ -35,14 +45,19 @@
             </div>
 
             <div class="row mt-4">
-              @if (loginUnsuccessful){
-                <div class="col-auto" style="color: rgb(210, 74, 74); font-size: 1.1rem" >
+              @if (loginStatus === LoginStatus.UNSUCCESSFUL) {
+                <div class="col-auto" style="color: rgb(210, 74, 74); font-size: 1.1rem">
                   Login attempt unsuccessful
+                </div>
+              } @else if (loginStatus === LoginStatus.EXPIRED) {
+                <div class="col-auto" style="color: rgb(210, 74, 74); font-size: 1.1rem">
+                  Login session expired
                 </div>
               }
               <div class="col d-grid gap-2 d-md-flex justify-content-md-end">
-                
-                <button (click)="submit()" data-testid="edit-button" type="button" class="btn btn-outline-success"> Submit </button>
+                <button (click)="submit()" data-testid="edit-button" type="button" class="btn btn-outline-success">
+                  Submit
+                </button>
               </div>
             </div>
           </form>

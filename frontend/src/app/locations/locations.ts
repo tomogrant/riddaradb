@@ -251,7 +251,9 @@ export class Locations implements OnInit {
     }
   }
 
-  addLocation() {
+  async addLocation() {
+    if (!await this.authService.isAuthenticated()) return;
+
     this.mode = Mode.ADD;
     this.showValidationErrors = false;
     this.updateSagaVersionFormFilter("");
@@ -261,7 +263,9 @@ export class Locations implements OnInit {
     this.openAddEditModal();
   }
 
-  editLocation(id: number) {
+  async editLocation(id: number) {
+    if (!await this.authService.isAuthenticated()) return;
+    
     this.mode = Mode.EDIT;
     this.editForm.reset();
     this.updateSagaVersionFormFilter("");
@@ -496,7 +500,9 @@ export class Locations implements OnInit {
     }
   }
 
-  openDeleteModal(id: number) {
+  async openDeleteModal(id: number) {
+    if (!await this.authService.isAuthenticated()) return;
+
     this.locationToDelete = id;
     var deleteModal = document.getElementById("deleteLocation");
     if (deleteModal != null) {

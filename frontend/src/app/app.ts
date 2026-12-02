@@ -2,7 +2,6 @@ import { Component, signal, computed, inject } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { AuthService } from './auth/auth.service';
 import { Collapse } from 'bootstrap';
-import { ConfigService } from './config/config.service';
 
 @Component({
   selector: 'app-root',
@@ -11,7 +10,6 @@ import { ConfigService } from './config/config.service';
   styleUrl: './app.css'
 })
 export class App {
-  private configService = inject(ConfigService);
   private authService = inject(AuthService);
   private router = inject(Router);
 

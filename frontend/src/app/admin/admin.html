@@ -4,41 +4,36 @@
   <div class="container">
     @for (user of users; track $index) {
       <div class="col-4">
-      <div class="card mb-3" style="background-color: rgb(255, 254, 249); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2)">
-      <div class="row p-3">
-        <div class="col">
-          <div class="mb-3">
-            <span>
-              <button
-                (click)="editUser(user.id!)"
-                data-testid="edit-button"
-                type="button"
-                class="btn btn-secondary btn-sm me-1">
-                Edit
-              </button>
-              <button
-                (click)="openDeleteModal(user.username)"
-                data-testid="delete-button"
-                type="button"
-                class="btn btn-danger btn-sm">
-                Delete
-              </button>
-            </span>
-          </div>
-          <div class="mb-2" style="font-size: 1.2rem;">
-            <b>{{user.username}}</b>
-          </div>
-          <div class="mb-2">
-            Name: {{user.firstName}} {{user.lastNames}}
-          </div>
-          <div class="mb-2">
-            Email: {{user.email}}
+        <div class="card mb-3" style="background-color: rgb(255, 254, 249); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2)">
+          <div class="row p-3">
+            <div class="col">
+              <div class="mb-3">
+                <span>
+                  <button
+                    (click)="editUser(user.id!)"
+                    data-testid="edit-button"
+                    type="button"
+                    class="btn btn-secondary btn-sm me-1">
+                    Edit
+                  </button>
+                  <button
+                    (click)="openDeleteModal(user.username)"
+                    data-testid="delete-button"
+                    type="button"
+                    class="btn btn-danger btn-sm">
+                    Delete
+                  </button>
+                </span>
+              </div>
+              <div class="mb-2" style="font-size: 1.2rem">
+                <b>{{ user.username }}</b>
+              </div>
+              <div class="mb-2"> Name: {{ user.firstName }} {{ user.lastNames }} </div>
+              <div class="mb-2"> Email: {{ user.email }} </div>
+            </div>
           </div>
         </div>
       </div>
-                    </div>
-                    </div>
-
     }
 
     <div class="row mt-4">
@@ -80,6 +75,7 @@
                   formControlName="username"
                   id="admin-user-username"
                   placeholder="Username"
+                  (keydown.enter)="submitAddOrEdit()"
                   [class.invalid-input]="username.invalid && showValidationErrors" />
                 @if (username.invalid && showValidationErrors) {
                   @if (username.hasError("required")) {
@@ -106,6 +102,7 @@
                   formControlName="email"
                   id="admin-user-email"
                   placeholder="Email address"
+                  (keydown.enter)="submitAddOrEdit()"
                   [class.invalid-input]="email.invalid && showValidationErrors" />
                 @if (email.invalid && showValidationErrors) {
                   @if (email.hasError("required")) {
@@ -132,6 +129,7 @@
                   formControlName="firstName"
                   id="admin-user-first-name"
                   placeholder="First name"
+                  (keydown.enter)="submitAddOrEdit()"
                   [class.invalid-input]="firstName.invalid && showValidationErrors" />
                 @if (firstName.invalid && showValidationErrors) {
                   @if (firstName.hasError("required")) {
@@ -154,6 +152,7 @@
                   formControlName="lastNames"
                   id="admin-user-first-name"
                   placeholder="Last name(s)"
+                  (keydown.enter)="submitAddOrEdit()"
                   [class.invalid-input]="lastNames.invalid && showValidationErrors" />
                 @if (lastNames.invalid && showValidationErrors) {
                   @if (lastNames.hasError("required")) {
@@ -175,7 +174,7 @@
                     Update password:
                   }
                 </label>
-                @if (mode === Mode.ADD){
+                @if (mode === Mode.ADD) {
                   <span class="red">*</span>
                 }
 
@@ -184,6 +183,7 @@
                   class="form-control"
                   formControlName="password"
                   id="admin-user-password"
+                  (keydown.enter)="submitAddOrEdit()"
                   [placeholder]="mode === Mode.ADD ? 'Password' : 'Update password'"
                   [class.invalid-input]="password.invalid && showValidationErrors" />
                 @if (password.invalid && showValidationErrors) {
@@ -191,7 +191,9 @@
                     <div class="red">
                       <small>Password is required.</small>
                     </div>
-                  } @else if (password.hasError("passwordsDoNotMatchError") && repeatPassword.hasError("passwordsDoNotMatchError")) {
+                  } @else if (
+                    password.hasError("passwordsDoNotMatchError") && repeatPassword.hasError("passwordsDoNotMatchError")
+                  ) {
                     <div class="red">
                       <small>Passwords do not match.</small>
                     </div>
@@ -204,7 +206,7 @@
               <div class="col">
                 <!-- REPEAT PASSWORD FIELD -->
                 <label for="admin-user-password-repeat" class="form-label">Repeat password:</label>
-                @if (mode === Mode.ADD){
+                @if (mode === Mode.ADD) {
                   <span class="red">*</span>
                 }
                 <input
@@ -213,13 +215,16 @@
                   formControlName="repeatPassword"
                   id="admin-user-password-repeat"
                   placeholder="Repeat password"
+                  (keydown.enter)="submitAddOrEdit()"
                   [class.invalid-input]="repeatPassword.invalid && showValidationErrors" />
                 @if (repeatPassword.invalid && showValidationErrors) {
                   @if (repeatPassword.hasError("required")) {
                     <div class="red">
                       <small>Repeat password is required.</small>
                     </div>
-                  } @else if (repeatPassword.hasError("passwordsDoNotMatchError") && password.hasError("passwordsDoNotMatchError") ) {
+                  } @else if (
+                    repeatPassword.hasError("passwordsDoNotMatchError") && password.hasError("passwordsDoNotMatchError")
+                  ) {
                     <div class="red">
                       <small>Passwords do not match.</small>
                     </div>

@@ -324,7 +324,9 @@ export class SagaSingle implements OnInit {
     }
   }
 
-  openDeleteModal() {
+  async openDeleteModal() {
+    if (!(await this.authService.isAuthenticated())) return;
+
     var deleteModal = document.getElementById("deleteSaga");
     if (deleteModal != null) {
       var modal = Modal.getOrCreateInstance(deleteModal);
@@ -423,9 +425,14 @@ export class SagaSingle implements OnInit {
   }
 
   updateBibFilter(searchTerm: string = "") {
-    this.filteredBibVms = this.bibVms.filter((bib) =>
-      bib.bibliographyEntry.toLowerCase().includes(searchTerm.toLowerCase()),
-    );
+    this.filteredBibVms = this.bibVms.filter((bib) => {
+      const searchableEntry = bib.bibliographyEntry
+        .replaceAll("<i>", "")
+        .replaceAll("</i>", "")
+        .replaceAll("<em>", "")
+        .replaceAll("</em>", "");
+      return searchableEntry.toLowerCase().includes(searchTerm.toLowerCase());
+    });
   }
 
   updateMsFilter(searchTerm: string = "") {
@@ -617,6 +624,7 @@ export class SagaSingle implements OnInit {
     this.router.navigate([`motifs/${motifCode}`]);
   }
 
+  //Can only be called from SagaAll; authentication status has already been checked
   addSaga() {
     this.getSupportingData();
     this.mode = Mode.ADD;
@@ -628,7 +636,9 @@ export class SagaSingle implements OnInit {
     this.openAddEditModal();
   }
 
-  editSaga() {
+  async editSaga() {
+    if (!(await this.authService.isAuthenticated())) return;
+
     this.mode = Mode.EDIT;
     this.showValidationErrors = false;
     this.saveAsDraftLoading = false;

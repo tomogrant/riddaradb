@@ -240,6 +240,7 @@
                   formControlName="name"
                   id="location-name"
                   placeholder="Name"
+                  (keydown.enter)="submitAddOrEdit()"
                   [class.invalid-input]="name.invalid && showValidationErrors" />
                 @if (name.invalid && showValidationErrors) {
                   @if (name.hasError("required")) {
@@ -266,6 +267,7 @@
                   formControlName="translation"
                   id="location-translation"
                   placeholder="Translation"
+                  (keydown.enter)="submitAddOrEdit()"
                   [class.invalid-input]="translation.invalid && showValidationErrors" />
                 @if (translation.invalid && showValidationErrors) {
                   @if (translation.hasError("required")) {
@@ -311,7 +313,8 @@
                   class="form-control"
                   formControlName="notes"
                   id="location-notes"
-                  placeholder="Notes" />
+                  placeholder="Notes" 
+                  (keydown.enter)="submitAddOrEdit()"/>
               </div>
             </div>
 

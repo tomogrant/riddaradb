@@ -47,7 +47,9 @@ export class About {
     });
   }
 
-  openEditModal() {
+  async openEditModal() {
+    if (!await this.authService.isAuthenticated()) return;
+
     this.text.setValue(this.aboutText.text);
 
     var editModal = document.getElementById("editText");

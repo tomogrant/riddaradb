@@ -274,7 +274,9 @@ export class Characters implements OnInit {
     }
   }
 
-  addCharacter() {
+  async addCharacter() {
+    if (!await this.authService.isAuthenticated()) return;
+
     this.mode = Mode.ADD;
     this.showValidationErrors = false;
     this.updateSagaVersionFormFilter("");
@@ -284,7 +286,9 @@ export class Characters implements OnInit {
     this.openAddEditModal();
   }
 
-  editCharacter(id: number) {
+  async editCharacter(id: number) {
+    if (!await this.authService.isAuthenticated()) return;
+
     this.mode = Mode.EDIT;
     this.editForm.reset();
     this.updateSagaVersionFormFilter("");
@@ -531,7 +535,9 @@ export class Characters implements OnInit {
     }
   }
 
-  openDeleteModal(id: number) {
+  async openDeleteModal(id: number) {
+    if (!await this.authService.isAuthenticated()) return;
+
     this.characterToDelete = id;
     var deleteModal = document.getElementById("deleteCharacter");
     if (deleteModal != null) {

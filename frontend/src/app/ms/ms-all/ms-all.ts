@@ -139,7 +139,9 @@ export class MsAll {
     this.repositoriesVm.sort((a, b) => a.name.localeCompare(b.name));
   }
 
-  addRepository() {
+  async addRepository() {
+    if (!await this.authService.isAuthenticated()) return;
+
     this.mode = Mode.ADD;
     this.editForm.reset();
     this.showValidationErrors = false;
@@ -147,7 +149,9 @@ export class MsAll {
     this.openAddEditModal();
   }
 
-  editRepository(id: number) {
+  async editRepository(id: number) {
+    if (!await this.authService.isAuthenticated()) return;
+    
     this.mode = Mode.EDIT;
     this.editForm.reset();
     this.showValidationErrors = false;
@@ -168,7 +172,9 @@ export class MsAll {
     this.closeDeleteModal();
   }
 
-  addManuscript(id: number) {
+  async addManuscript(id: number) {
+    if (!await this.authService.isAuthenticated()) return;
+
     this.router.navigate([`ms/action/add/${id}`]);
   }
 
@@ -192,7 +198,9 @@ export class MsAll {
     }
   }
 
-  openDeleteModal(id: number) {
+  async openDeleteModal(id: number) {
+    if (!await this.authService.isAuthenticated()) return;
+
     this.repoToDelete = id;
     var deleteModal = document.getElementById("deleteRepo");
     if (deleteModal != null) {

@@ -53,7 +53,8 @@ export class BibAll {
       .subscribe((value) => this.updateFilter(value));
   }
 
-  addBib() {
+  async addBib() {
+    if (!await this.authService.isAuthenticated()) return;
     this.router.navigate([`bib/action/add`]);
   }
 
@@ -61,15 +62,21 @@ export class BibAll {
     console.log("search term: " + searchTerm);
     //Filtered, alphabetised results based on search term.
     const filteredResults = this.bibsVm
-      .filter((bib) => bib.bibliographyEntry.toLowerCase().includes(searchTerm.toLowerCase()))
+      .filter(bib => {
+        const searchableEntry = bib.bibliographyEntry
+          .replaceAll("<i>", "")
+          .replaceAll("</i>", "")
+          .replaceAll("<em>", "")
+          .replaceAll("</em>", "");
+         return searchableEntry.toLowerCase().includes(searchTerm.toLowerCase())
+      })
       .sort((a, b) => a.bibliographyEntry.localeCompare(b.bibliographyEntry));
 
-    //Further filter into primary and secondary bibliography entries
+      console.log(filteredResults);
 
-    if (this.$loggedIn()) {
+    //Further filter into primary and secondary bibliography entries
       this.primarySources = filteredResults.filter((bib) => bib.primarySource == true);
       this.secondarySources = filteredResults.filter((bib) => bib.primarySource == false);
-    }
   }
 
   //READ

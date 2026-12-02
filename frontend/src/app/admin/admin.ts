@@ -13,6 +13,7 @@ import {
 } from "@angular/forms";
 import { Mode } from "../shared/Enums";
 import { Modal } from "bootstrap";
+import { AuthService } from "../auth/auth.service";
 
 @Component({
   selector: "app-admin",
@@ -22,6 +23,7 @@ import { Modal } from "bootstrap";
 })
 export class Admin {
   private adminService = inject(AdminService);
+  private authService = inject(AuthService);
 
   readonly Mode = Mode;
   mode: Mode = Mode.NONE;
@@ -74,14 +76,18 @@ export class Admin {
     this.getUsers();
   }
 
-  addUser() {
+  async addUser() {
+    if (!await this.authService.isAuthenticated()) return;
+
     this.mode = Mode.ADD;
     this.showValidationErrors = false;
     this.editForm.reset();
     this.openAddEditModal();
   }
 
-  editUser(id: number) {
+  async editUser(id: number) {
+    if (!await this.authService.isAuthenticated()) return;
+
     this.mode = Mode.EDIT;
     this.showValidationErrors = false;
     const user: IUser | undefined = this.users.find((user) => user.id === id);
@@ -91,6 +97,9 @@ export class Admin {
       this.email.setValue(user.email);
       this.firstName.setValue(user.firstName);
       this.lastNames.setValue(user.lastNames);
+
+      this.password.reset();
+      this.repeatPassword.reset();
     }
 
     this.openAddEditModal();
@@ -112,7 +121,9 @@ export class Admin {
     }
   }
 
-  openDeleteModal(username: string) {
+  async openDeleteModal(username: string) {
+    if (!await this.authService.isAuthenticated()) return;
+
     this.userToDeleteUsername = username;
     var deleteModal = document.getElementById("deleteUser");
     if (deleteModal != null) {
@@ -214,7 +225,7 @@ export class Admin {
           this.users.splice(deletedUserIndex, 1);
         }
       },
-      error: (err) => console.log("problem with deleting user"),
+      error: (err) => console.log("Problem with deleting user: " + JSON.stringify(err)),
     });
   }
 

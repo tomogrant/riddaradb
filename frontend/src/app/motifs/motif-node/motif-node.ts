@@ -96,15 +96,18 @@ export class MotifNode {
     this.motifStore.togglePinnedNode(this.$nodeId());
   }
 
-  openAddModal() {
+  async openAddModal() {
+    if (!await this.authService.isAuthenticated()) return;
     this.motifModalService.openAddModal(this.$nodeId());
   }
 
-  openEditModal() {
+  async openEditModal() {
+    if (!await this.authService.isAuthenticated()) return;
     this.motifModalService.openEditModal(this.$nodeId());
   }
 
-  openDeleteModal() {
+  async openDeleteModal() {
+    if (!await this.authService.isAuthenticated()) return;
     this.motifModalService.openDeleteModal(this.$nodeId());
   }
 

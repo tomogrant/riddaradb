@@ -489,14 +489,15 @@ export class BibSingle {
 
   addBib() {
     this.mode = Mode.ADD;
-
     this.activeBib = this.initialiseBib();
     this.loading = false;
     this.updateSagaFilter();
     this.openAddEditModal();
   }
 
-  editBib() {
+  async editBib() {
+    if (!(await this.authService.isAuthenticated())) return;
+
     this.mode = Mode.EDIT;
     this.loading = false;
     this.updateSagaFilter();
@@ -528,7 +529,9 @@ export class BibSingle {
     }
   }
 
-  openDeleteModal() {
+  async openDeleteModal() {
+    if (!(await this.authService.isAuthenticated())) return;
+
     var deleteModal = document.getElementById("deleteBib");
     if (deleteModal != null) {
       var modal = Modal.getOrCreateInstance(deleteModal);
@@ -710,7 +713,7 @@ export class BibSingle {
     if (this.editFormConfig.includeTranslators) this.activeBib.translators = this.translators.value;
     else this.activeBib.translators = this.translators.defaultValue;
 
-    if (this.editFormConfig.includeTitle) this.activeBib.title = this.title.value.replaceAll(/<\/?p[^>]*>/g, "");
+    if (this.editFormConfig.includeTitle) this.activeBib.title = this.title.value.replaceAll(/<\/?p[^>]*>/g, "").replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ");
     else this.activeBib.title = this.title.defaultValue;
 
     if (this.editFormConfig.includeUrl) this.activeBib.url = this.url.value;
@@ -751,7 +754,12 @@ export class BibSingle {
       //Quill replaces all empty spaces with the character &nbsp;. This causes the
       //string in innerHTML to be treated as one line, which causes it to run off
       //the page. This is a fix.
-      this.activeBib.description = this.description.value.replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ");
+      if (this.description.value) {
+        this.activeBib.description = this.description.value.replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ");
+      }
+      else {
+        this.activeBib.description = this.description.defaultValue;
+      }
     } else {
       this.activeBib.description = this.description.defaultValue;
     }
@@ -788,7 +796,7 @@ export class BibSingle {
         console.log("Error with posting bib entry: " + err);
         this.closeAddEditModal();
         this.loading = false;
-      }
+      },
     });
   }
 

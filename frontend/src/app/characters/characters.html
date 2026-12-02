@@ -267,6 +267,7 @@
                   formControlName="name"
                   id="character-name"
                   placeholder="Name"
+                  (keydown.enter)="submitAddOrEdit()"
                   [class.invalid-input]="name.invalid && showValidationErrors" />
                 @if (name.invalid && showValidationErrors) {
                   @if (name.hasError("required")) {
@@ -341,7 +342,8 @@
                   class="form-control"
                   formControlName="notes"
                   id="character-notes"
-                  placeholder="Notes" />
+                  placeholder="Notes" 
+                  (keydown.enter)="submitAddOrEdit()"/>
               </div>
             </div>
 

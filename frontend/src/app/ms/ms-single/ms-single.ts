@@ -230,7 +230,9 @@ export class MsSingle {
     });
   }
 
-  editMs() {
+  async editMs() {
+    if (!await this.authService.isAuthenticated()) return;
+
     this.mode = Mode.EDIT;
     this.showValidationErrors = false;
     //Recreate forms to refresh potentially stale input
@@ -353,7 +355,9 @@ export class MsSingle {
     }
   }
 
-  openDeleteModal() {
+  async openDeleteModal() {
+    if (!await this.authService.isAuthenticated()) return;
+
     var deleteModal = document.getElementById("deleteMs");
     if (deleteModal != null) {
       var modal = Modal.getOrCreateInstance(deleteModal);

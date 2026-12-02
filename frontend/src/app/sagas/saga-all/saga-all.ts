@@ -34,7 +34,9 @@ export class SagaAll implements OnInit {
   //     CRUD
   //---------------
 
-  addSaga() {
+  async addSaga() {
+    if (!await this.authService.isAuthenticated()) return;
+    
     this.router.navigate([`sagas/action/add`]);
   }
 

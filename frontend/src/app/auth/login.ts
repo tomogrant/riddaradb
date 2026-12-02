@@ -1,9 +1,14 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { PageHeader } from '../page-header/page-header';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { AuthService } from './auth.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
+enum LoginStatus {
+  OK = "OK",
+  EXPIRED = "EXPIRED",
+  UNSUCCESSFUL = "UNSUCCESSFUL"
+}
 
 @Component({
   selector: 'app-login',
@@ -13,10 +18,9 @@ import { Router } from '@angular/router';
 })
 export class Login{
 
-  constructor(
-    private authService: AuthService,
-    private router: Router
-  ){}
+    private authService = inject(AuthService);
+    private router = inject(Router);
+    private route = inject(ActivatedRoute);
 
   loginForm = new FormGroup({
     username: new FormControl<string>("", Validators.required),
@@ -31,11 +35,19 @@ export class Login{
     return this.loginForm.get("password") as FormControl;
   }
 
+  loginStatus: LoginStatus = LoginStatus.OK;
+  readonly LoginStatus = LoginStatus;
+
   showValidationErrors: boolean = false;
-  loginUnsuccessful: boolean = false;
 
   ngOnInit(){
     this.authService.initialiseCsrf().subscribe();
+
+    this.route.fragment.subscribe((frag) => {
+     if (frag === "expired"){
+      this.loginStatus = LoginStatus.EXPIRED;
+     }
+    });
   }
 
   redirectToHome(){
@@ -44,11 +56,9 @@ export class Login{
 
   submit(){
     this.showValidationErrors = false;
+    this.loginStatus = LoginStatus.OK;
     this.username.updateValueAndValidity();
     this.password.updateValueAndValidity();
-
-    console.log(this.username.value);
-    console.log(this.password.value);
 
     if (this.loginForm.invalid){
       this.showValidationErrors = true;
@@ -58,10 +68,9 @@ export class Login{
       this.authService.login(this.username.value, this.password.value).subscribe(
         {
           next: () => {
-            this.loginUnsuccessful = false;
             this.redirectToHome();
           },
-          error: () => this.loginUnsuccessful = true
+          error: () => this.loginStatus = LoginStatus.UNSUCCESSFUL
         }
       );
     }

@@ -270,6 +270,7 @@
                 class="form-control"
                 formControlName="authors"
                 id="bib-authors"
+                (keydown.enter)="submitAddOrEdit()"
                 [class.invalid-input]="
                   showValidationErrors &&
                   ((editFormConfig.requireAuthors && authors.invalid && authors.hasError('required')) ||
@@ -306,6 +307,7 @@
                 class="form-control"
                 formControlName="editors"
                 id="bib-editors"
+                (keydown.enter)="submitAddOrEdit()"
                 [class.invalid-input]="
                   showValidationErrors &&
                   ((editFormConfig.requireEditors && editors.invalid && editors.hasError('required')) ||
@@ -342,6 +344,7 @@
                 class="form-control"
                 formControlName="translators"
                 id="bib-translators"
+                (keydown.enter)="submitAddOrEdit()"
                 [class.invalid-input]="
                   showValidationErrors &&
                   ((editFormConfig.requireTranslators && translators.invalid && translators.hasError('required')) ||
@@ -385,6 +388,10 @@
                     keyboard: {
                       bindings: {
                         tab: false,
+                        enter: {
+                          key: 'Enter',
+                          handler: () => submitAddOrEdit()
+                        }
                       },
                     },
                   }"></quill-editor>
@@ -404,6 +411,7 @@
                   class="form-control"
                   formControlName="title"
                   id="bib-title"
+                  (keydown.enter)="submitAddOrEdit()"
                   [class.invalid-input]="editFormConfig.requireTitle && title.invalid && showValidationErrors" />
                 @if (editFormConfig.requireTitle && title.invalid && showValidationErrors) {
                   @if (title.hasError("required")) {
@@ -426,6 +434,7 @@
                 class="form-control"
                 formControlName="url"
                 id="bib-url"
+                (keydown.enter)="submitAddOrEdit()"
                 [class.invalid-input]="url.invalid && showValidationErrors" />
               @if (url.invalid && showValidationErrors) {
                 @if (editFormConfig.requireUrl && url.hasError("required")) {
@@ -452,6 +461,7 @@
                 class="form-control"
                 formControlName="bookEditors"
                 id="bib-book-editors"
+                (keydown.enter)="submitAddOrEdit()"
                 [class.invalid-input]="
                   editFormConfig.requireBookEditors && bookEditors.invalid && showValidationErrors
                 " />
@@ -484,6 +494,7 @@
                 class="form-control"
                 formControlName="book"
                 id="bib-book"
+                (keydown.enter)="submitAddOrEdit()"
                 [class.invalid-input]="editFormConfig.requireBook && book.invalid && showValidationErrors" />
               @if (editFormConfig.requireBook && book.invalid && showValidationErrors) {
                 @if (book.hasError("required")) {
@@ -508,6 +519,7 @@
                 class="form-control"
                 formControlName="volume"
                 id="bib-volume"
+                (keydown.enter)="submitAddOrEdit()"
                 [class.invalid-input]="volume.invalid && showValidationErrors" />
               @if (volume.invalid && showValidationErrors) {
                 @if (volume.hasError("numericError")) {
@@ -526,6 +538,7 @@
                 class="form-control"
                 formControlName="numOfVolumes"
                 id="bib-num-of-volumes"
+                (keydown.enter)="submitAddOrEdit()"
                 [class.invalid-input]="numOfVolumes.invalid && showValidationErrors" />
               @if (numOfVolumes.invalid && showValidationErrors) {
                 @if (numOfVolumes.hasError("numericError")) {
@@ -547,6 +560,7 @@
                 class="form-control"
                 formControlName="placeOfPublication"
                 id="bib-place-of-publication"
+                (keydown.enter)="submitAddOrEdit()"
                 [class.invalid-input]="
                   editFormConfig.requirePlaceOfPublication && placeOfPublication.invalid && showValidationErrors
                 " />
@@ -576,6 +590,7 @@
                 class="form-control"
                 formControlName="publisher"
                 id="bib-publisher"
+                (keydown.enter)="submitAddOrEdit()"
                 [class.invalid-input]="editFormConfig.requirePublisher && publisher.invalid && showValidationErrors" />
               @if (editFormConfig.requirePublisher && publisher.invalid && showValidationErrors) {
                 @if (publisher.hasError("required")) {
@@ -603,6 +618,7 @@
                 class="form-control"
                 formControlName="publicationYear"
                 id="bib-publication-year"
+                (keydown.enter)="submitAddOrEdit()"
                 [class.invalid-input]="publicationYear.invalid && showValidationErrors" />
               @if (publicationYear.invalid && showValidationErrors) {
                 @if (publicationYear.hasError("pattern")) {
@@ -628,6 +644,7 @@
                 class="form-control"
                 formControlName="pageNumbers"
                 id="bib-book"
+                (keydown.enter)="submitAddOrEdit()"
                 [class.invalid-input]="pageNumbers.invalid && showValidationErrors" />
               @if (pageNumbers.invalid && showValidationErrors) {
                 @if (pageNumbers.hasError("pageNumError")) {
