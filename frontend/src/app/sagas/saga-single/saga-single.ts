@@ -36,6 +36,7 @@ import { CharactersService } from "../../characters/characters.service";
 import { LocationsService } from "../../locations/locations.service";
 import { ICharacterName } from "../../characters/ICharacterName";
 import { ILocationName } from "../../locations/ILocationName";
+import { normaliseText } from "../../shared/text-normaliser";
 
 @Component({
   selector: "app-saga-entry",
@@ -426,12 +427,14 @@ export class SagaSingle implements OnInit {
 
   updateBibFilter(searchTerm: string = "") {
     this.filteredBibVms = this.bibVms.filter((bib) => {
-      const searchableEntry = bib.bibliographyEntry
-        .replaceAll("<i>", "")
-        .replaceAll("</i>", "")
-        .replaceAll("<em>", "")
-        .replaceAll("</em>", "");
-      return searchableEntry.toLowerCase().includes(searchTerm.toLowerCase());
+      const searchableEntry = normaliseText(
+        bib.bibliographyEntry
+          .replaceAll("<i>", "")
+          .replaceAll("</i>", "")
+          .replaceAll("<em>", "")
+          .replaceAll("</em>", ""),
+      );
+      return searchableEntry.toLowerCase().includes(normaliseText(searchTerm));
     });
   }
 
@@ -441,7 +444,7 @@ export class SagaSingle implements OnInit {
       //Index is the second argument of map().
       .map((form, index) => ({ form: form, index: index }))
       //Filter to only include those MS forms whose shelfmark matches query
-      .filter((form) => String(form.form.get("shelfmark")?.value).trim().toLowerCase().includes(searchTerm));
+      .filter((form) => normaliseText(form.form.get("shelfmark")?.value).includes(normaliseText(searchTerm)));
   }
 
   locationChecked(sagaVersionForm: FormGroup, locationId: number) {
@@ -467,11 +470,13 @@ export class SagaSingle implements OnInit {
 
   updateLocationFilter(locationForm: FormGroup) {
     const trackingId = locationForm.get("trackingId")!.value;
-    const searchTerm = String(locationForm.get("locationFilter")!.value).trim().toLowerCase();
+    const searchTerm = normaliseText(locationForm.get("locationFilter")!.value);
 
     this.filteredLocations.set(
       trackingId,
-      this.locations.filter((loc) => loc.name.includes(searchTerm) || loc.translation.includes(searchTerm)),
+      this.locations.filter(
+        (loc) => normaliseText(loc.name).includes(searchTerm) || normaliseText(loc.translation).includes(searchTerm),
+      ),
     );
   }
 
@@ -497,11 +502,11 @@ export class SagaSingle implements OnInit {
 
   updateCharacterFilter(locationForm: FormGroup) {
     const trackingId = locationForm.get("trackingId")!.value;
-    const searchTerm = String(locationForm.get("characterFilter")!.value).trim().toLowerCase();
+    const searchTerm = normaliseText(locationForm.get("characterFilter")!.value);
 
     this.filteredCharacters.set(
       trackingId,
-      this.characters.filter((char) => char.name.includes(searchTerm)),
+      this.characters.filter((char) => normaliseText(char.name).includes(searchTerm)),
     );
   }
 

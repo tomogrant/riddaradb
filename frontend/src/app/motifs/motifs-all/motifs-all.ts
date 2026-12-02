@@ -10,6 +10,7 @@ import { QuillModule } from "ngx-quill";
 import { IMotifForm } from "../common/IMotifForm";
 import { PageHeader } from "../../page-header/page-header";
 import { AuthService } from "../../auth/auth.service";
+import { normaliseText } from "../../shared/text-normaliser";
 
 @Component({
   selector: "app-motifs-all",
@@ -53,7 +54,7 @@ export class MotifsAll {
   $sagas = computed(() => this.motifStore.$sagaTitles());
   $filteredSagas = computed(() => {
     const sagas = this.$sagas();
-    return sagas.filter(saga => saga.title.includes(this.filterForm.filterTerm().value().toLowerCase().trim()));
+    return sagas.filter(saga => normaliseText(saga.title).includes(normaliseText(this.filterForm.filterTerm().value())));
   });
   $sagaMap = computed(() => new Map(this.$sagas().map((saga) => [saga.id, saga])));
 

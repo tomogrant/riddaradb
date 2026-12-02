@@ -10,6 +10,7 @@ import { IBibVm } from "../common/IBibVm";
 import { debounceTime, distinctUntilChanged } from "rxjs";
 import { PageHeader } from "../../page-header/page-header";
 import { AuthService } from "../../auth/auth.service";
+import { normaliseText } from "../../shared/text-normaliser";
 
 @Component({
   selector: "app-bibs",
@@ -50,7 +51,7 @@ export class BibAll {
 
     this.filter.valueChanges
       .pipe(debounceTime(250), distinctUntilChanged())
-      .subscribe((value) => this.updateFilter(value));
+      .subscribe((value) => this.updateFilter(normaliseText(value)));
   }
 
   async addBib() {
@@ -63,11 +64,11 @@ export class BibAll {
     //Filtered, alphabetised results based on search term.
     const filteredResults = this.bibsVm
       .filter(bib => {
-        const searchableEntry = bib.bibliographyEntry
+        const searchableEntry = normaliseText(bib.bibliographyEntry
           .replaceAll("<i>", "")
           .replaceAll("</i>", "")
           .replaceAll("<em>", "")
-          .replaceAll("</em>", "");
+          .replaceAll("</em>", ""));
          return searchableEntry.toLowerCase().includes(searchTerm.toLowerCase())
       })
       .sort((a, b) => a.bibliographyEntry.localeCompare(b.bibliographyEntry));

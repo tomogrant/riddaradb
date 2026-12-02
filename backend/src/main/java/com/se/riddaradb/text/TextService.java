@@ -2,8 +2,10 @@ package com.se.riddaradb.text;
 
 import com.se.riddaradb.exceptions.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional
 public class TextService {
 
     final TextRepository textRepository;
@@ -15,21 +17,23 @@ public class TextService {
     }
 
     public TextDto getHomeText(){
-        TextEntity textEntity = textRepository.findById(1).orElseThrow(() ->
-                new ResourceNotFoundException("Text entity not found"));
+        TextEntity textEntity = textRepository.findById(1).orElseGet(() ->
+                textRepository.saveAndFlush(new TextEntity(1, "", ""))
+        );
 
         return new TextDto(textEntity.getHomeText());
     }
 
     public TextDto getAboutText(){
-        TextEntity textEntity = textRepository.findById(1).orElseThrow(() ->
-                new ResourceNotFoundException("Text entity not found"));
+        TextEntity textEntity = textRepository.findById(1).orElseGet(() ->
+                textRepository.saveAndFlush(new TextEntity(1, "", ""))
+        );
 
         return new TextDto(textEntity.getAboutText());
     }
 
     public TextDto saveHomeText(TextDto homeText){
-        TextEntity textEntity = textRepository.findById(1).orElse(new TextEntity());
+        TextEntity textEntity = textRepository.findById(1).orElseThrow(() -> new ResourceNotFoundException("Text entity not found"));
 
         textEntity.setHomeText(homeText.getText());
 
@@ -37,7 +41,7 @@ public class TextService {
     }
 
     public TextDto saveAboutText(TextDto aboutText){
-        TextEntity textEntity = textRepository.findById(1).orElse(new TextEntity());
+        TextEntity textEntity = textRepository.findById(1).orElseThrow(() -> new ResourceNotFoundException("Text entity not found"));
 
         textEntity.setAboutText(aboutText.getText());
 

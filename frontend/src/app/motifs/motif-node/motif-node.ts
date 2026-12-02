@@ -3,6 +3,17 @@ import { MotifStore } from "../common/motif.store";
 import { MotifModalService } from "../common/motif-modal.service";
 import { RouterLink } from "@angular/router";
 import { AuthService } from "../../auth/auth.service";
+import { buildHighlightRedex, normaliseText } from "../../shared/text-normaliser";
+
+interface MotifSagaVersion {
+  sagaVersionId: number;
+  sagaTitle: string;
+  sagaAbbreviation: string;
+  published: boolean;
+  sagaId: number;
+  pageChapterNumber: string | null;
+  inBoberg: boolean;
+}
 
 @Component({
   selector: "app-motif-node",
@@ -46,7 +57,7 @@ export class MotifNode {
     const node = this.$node();
     if (!node) return;
 
-    const sagaVersions = [];
+    const sagaVersions: MotifSagaVersion[] = [];
 
     for (const sagaMotif of node.motifSagas) {
       const saga = this.$sagas().find((saga) => saga.id === sagaMotif.sagaVersionId);
@@ -85,9 +96,9 @@ export class MotifNode {
 
     const node = this.$node();
 
-    //If node has at least one child AND no children have been assigned OR the amount of 
+    //If node has at least one child AND no children have been assigned OR the amount of
     //assigned children is less than the total amount, then assign all children.
-    if (node?.childCount && (!node?.childIds || node?.childIds.length < node?.childCount)){
+    if (node?.childCount && (!node?.childIds || node?.childIds.length < node?.childCount)) {
       this.motifStore.getMotifChildren(this.$nodeId());
     }
   }
@@ -97,17 +108,17 @@ export class MotifNode {
   }
 
   async openAddModal() {
-    if (!await this.authService.isAuthenticated()) return;
+    if (!(await this.authService.isAuthenticated())) return;
     this.motifModalService.openAddModal(this.$nodeId());
   }
 
   async openEditModal() {
-    if (!await this.authService.isAuthenticated()) return;
+    if (!(await this.authService.isAuthenticated())) return;
     this.motifModalService.openEditModal(this.$nodeId());
   }
 
   async openDeleteModal() {
-    if (!await this.authService.isAuthenticated()) return;
+    if (!(await this.authService.isAuthenticated())) return;
     this.motifModalService.openDeleteModal(this.$nodeId());
   }
 
@@ -150,34 +161,32 @@ export class MotifNode {
   }
 
   highlightText(textToHighlight: string | undefined) {
-    if (textToHighlight && textToHighlight.length > 0) {
-      const escapedTerm = this.$searchTerm().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      var re = new RegExp(escapedTerm, "gi");
+    if (textToHighlight && textToHighlight.length > 0 && this.$searchTerm()) {
+      var re = buildHighlightRedex(this.$searchTerm());
       return textToHighlight.replace(re, (match) => `<mark>${match}</mark>`);
     } else {
       return "";
     }
   }
 
-  highlightAbbreviation(textToHighlight: string | undefined) {
+  highlightAbbreviation(saga: MotifSagaVersion) {
+    const rawSearchTerm = this.$searchTerm();
+    const abbreviation = saga.sagaAbbreviation;
 
-    if (textToHighlight && textToHighlight.length > 0) {
-      const escapedTerm = this.$searchTerm().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      var re = new RegExp(escapedTerm, "gi");
+    if (abbreviation && abbreviation.length > 0 && rawSearchTerm) {
+      var re = buildHighlightRedex(rawSearchTerm);
 
       //First look for a match with the abbreviation itself
-      if (textToHighlight.match(re)) {
-        return textToHighlight.replace(re, (match) => `<mark>${match}</mark>`);
+      if (re.test(abbreviation)) {
+        return abbreviation.replace(re, (match) => `<mark>${match}</mark>`);
+      } else {
+        //Then look for a match with the saga title
+        const match = normaliseText(saga.sagaTitle).includes(normaliseText(rawSearchTerm));
+        if (match) {
+          return `<mark>${abbreviation}</mark>`;
+        }
       }
-     else {
-      //Then look for a match with the saga title
-      const match = this.$assignedSagas()?.some((saga) => 
-        saga.sagaTitle.toLowerCase().includes(this.$searchTerm().toLowerCase()));
-      if (match) {
-        return `<mark>${textToHighlight}</mark>`;
-      } 
     }
-  }
-    return textToHighlight;
+    return abbreviation;
   }
 }

@@ -16,9 +16,9 @@ public interface MotifRepository extends JpaRepository<MotifEntity, Integer> {
 
     List<MotifEntity> findByMotifCodeContainsIgnoreCase(String searchTerm);
 
-    List<MotifEntity> findByMotifNameContainsIgnoreCase(String searchTerm);
+    List<MotifEntity> findByMotifNameNormalisedContains(String searchTerm);
 
-    List<MotifEntity> findByDescriptionContainsIgnoreCase(String searchTerm);
+    List<MotifEntity> findByDescriptionNormalisedContains(String searchTerm);
 
 
 }

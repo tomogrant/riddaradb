@@ -44,7 +44,7 @@
                       <i
                         ><a
                           [routerLink]="['/sagas', saga.sagaId]"
-                          [innerHTML]="this.highlightAbbreviation(saga.sagaAbbreviation)">
+                          [innerHTML]="this.highlightAbbreviation(saga)">
                         </a>
                       </i>
                       @if (!saga.published) {

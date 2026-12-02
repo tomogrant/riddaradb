@@ -1,5 +1,6 @@
 package com.se.riddaradb.motif;
 
+import com.se.riddaradb.global.TextNormaliser;
 import com.se.riddaradb.sagaversion.SagaVersionMotifEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -37,6 +38,12 @@ public class MotifEntity {
     @OneToMany(mappedBy = "motifEntity", orphanRemoval = true)
     private Set<SagaVersionMotifEntity> sagaVersionMotifEntities = new HashSet<>();
 
+    //Fields for motif lookup
+    @Column(columnDefinition = "TEXT")
+    private String motifNameNormalised;
+    @Column(columnDefinition = "TEXT")
+    private String descriptionNormalised;
+
     protected MotifEntity() {
     }
 
@@ -48,6 +55,13 @@ public class MotifEntity {
         this.motifCode = motifCode;
         this.motifName = motifName;
         this.description = description;
+    }
+
+    @PrePersist
+    @PreUpdate
+    private void normaliseFields(){
+        motifNameNormalised = TextNormaliser.normalise(motifName);
+        descriptionNormalised = TextNormaliser.normalise(description);
     }
 
     public void addChildMotif(MotifEntity childMotif){
@@ -109,5 +123,13 @@ public class MotifEntity {
 
     public void setSagaVersionMotifEntities(Set<SagaVersionMotifEntity> sagaVersionMotifEntities) {
         this.sagaVersionMotifEntities = sagaVersionMotifEntities;
+    }
+
+    public String getMotifNameNormalised() {
+        return motifNameNormalised;
+    }
+
+    public String getDescriptionNormalised() {
+        return descriptionNormalised;
     }
 }

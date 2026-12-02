@@ -2,6 +2,7 @@ package com.se.riddaradb.motif;
 
 import com.se.riddaradb.exceptions.ResourceNotFoundException;
 import com.se.riddaradb.exceptions.TooManyResultsException;
+import com.se.riddaradb.global.TextNormaliser;
 import com.se.riddaradb.sagaversion.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -201,25 +202,28 @@ public class MotifService {
     }
 
     Set<MotifSearchResult> search(String searchTerm){
+
+        var normalisedSearchTerm = TextNormaliser.normalise(searchTerm);
+
         Set<MotifSearchResult> searchResults = new HashSet<>();
 
         Set<Integer> motifIds = new HashSet<>();
-        motifRepository.findByMotifCodeContainsIgnoreCase(searchTerm).forEach(motif
+        motifRepository.findByMotifCodeContainsIgnoreCase(normalisedSearchTerm).forEach(motif
                 -> motifIds.add(motif.getId()));
 
-        motifRepository.findByMotifNameContainsIgnoreCase(searchTerm).forEach(motif
+        motifRepository.findByMotifNameNormalisedContains(normalisedSearchTerm).forEach(motif
                 -> motifIds.add(motif.getId()));
 
-        motifRepository.findByDescriptionContainsIgnoreCase(searchTerm).forEach(motif
+        motifRepository.findByDescriptionNormalisedContains(normalisedSearchTerm).forEach(motif
                 -> motifIds.add(motif.getId()));
 
-        sagaVersionRepository.findByTitleContainsIgnoreCase(searchTerm).forEach(sagaVersion ->{
+        sagaVersionRepository.findByTitleNormalisedContains(normalisedSearchTerm).forEach(sagaVersion ->{
             sagaVersion.getSagaVersionMotifEntities().forEach(sagaMotif -> {
                 motifIds.add(sagaMotif.getMotifEntity().getId());
             });
         });
 
-        sagaVersionRepository.findByAbbreviationContainsIgnoreCase(searchTerm).forEach(sagaVersion ->{
+        sagaVersionRepository.findByAbbreviationNormalisedContains(normalisedSearchTerm).forEach(sagaVersion ->{
             sagaVersion.getSagaVersionMotifEntities().forEach(sagaMotif -> {
                 motifIds.add(sagaMotif.getMotifEntity().getId());
             });

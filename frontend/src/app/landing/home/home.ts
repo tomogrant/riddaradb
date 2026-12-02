@@ -38,6 +38,7 @@ export class Home {
     this.initialising = true;
     this.landingService.getHomeText().subscribe({
       next: (receivedText) => {
+        console.log("DATA: " + JSON.stringify(receivedText));
         this.initialising = false;
         this.homeText = { ...receivedText };
       },
@@ -79,6 +80,7 @@ export class Home {
 
     this.landingService.saveHomeText(textToSave).subscribe({
       next: (data) => {
+        console.log("DATA: " + JSON.stringify(data));
         this.loading = false;
         this.homeText = { ...data };
         this.text.setValue(this.homeText.text);

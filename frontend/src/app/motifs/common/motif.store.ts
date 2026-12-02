@@ -320,7 +320,7 @@ export class MotifStore {
 
       if (!children.length) return next;
 
-      const sortedChildren = children.sort((a, b) => a.motifCode.localeCompare(b.motifCode));
+      const sortedChildren = children.sort((a, b) => a.motifCode.localeCompare(b.motifCode, undefined, {numeric: true}));
 
       //Add child node to $motifNodes if not present already
       for (var child of sortedChildren) {
@@ -647,7 +647,7 @@ export class MotifStore {
 
       if (!children) return next;
 
-      const sortedChildren = children.sort((a, b) => a.motifCode.localeCompare(b.motifCode));
+      const sortedChildren = children.sort((a, b) => a.motifCode.localeCompare(b.motifCode, undefined, {numeric: true}));
 
       for (var child of sortedChildren) {
         if (child.id == null) return next;

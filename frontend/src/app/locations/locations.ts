@@ -23,6 +23,7 @@ import { CharactersService } from "../characters/characters.service";
 import { ICharacterName } from "../characters/ICharacterName";
 import { debounce, form, FormField } from "@angular/forms/signals";
 import { ActivatedRoute, RouterLink } from "@angular/router";
+import { normaliseText } from "../shared/text-normaliser";
 
 @Component({
   selector: "app-locations",
@@ -89,7 +90,7 @@ export class Locations implements OnInit {
   $filteredLocations = computed(() => {
     let results = this.$locations();
     const filters = this.$filters();
-    const searchTerm = this.$searchForm.searchTerm().value().toLowerCase().trim();
+    const searchTerm = normaliseText(this.$searchForm.searchTerm().value());
 
     results = results.filter(
       (location) =>
@@ -100,9 +101,9 @@ export class Locations implements OnInit {
         (!filters.sagaVersionFilter.length ||
           location.sagaVersionIds.some((id) => filters.sagaVersionFilter.includes(id))) &&
         //Search bar
-        (location.name.trim().toLowerCase().includes(searchTerm) ||
-          location.translation.trim().toLowerCase().includes(searchTerm) ||
-          location.notes.trim().toLowerCase().includes(searchTerm)),
+        (normaliseText(location.name).includes(searchTerm) ||
+          normaliseText(location.translation).includes(searchTerm) ||
+          normaliseText(location.notes).includes(searchTerm)),
     );
 
     return results;
@@ -265,7 +266,7 @@ export class Locations implements OnInit {
 
   async editLocation(id: number) {
     if (!await this.authService.isAuthenticated()) return;
-    
+
     this.mode = Mode.EDIT;
     this.editForm.reset();
     this.updateSagaVersionFormFilter("");
@@ -460,12 +461,12 @@ export class Locations implements OnInit {
   updateCharacterFormFilter(searchTerm: string) {
     this.filteredCharacters = this.characterForms.controls
       .map((form, index) => ({ form: form, index: index }))
-      .filter((form) => String(form.form.get("name")?.value).toLowerCase().includes(searchTerm));
+      .filter((form) => normaliseText(String(form.form.get("name")?.value)).includes(normaliseText(searchTerm)));
   }
 
   updateSagaVersionFormFilter(searchTerm: string) {
     this.filteredSagaVersionTitles = this.$sagaVersionTitles().filter((saga) =>
-      String(saga.title).toLowerCase().includes(searchTerm),
+      normaliseText(saga.title).includes(normaliseText(searchTerm)),
     );
   }
 

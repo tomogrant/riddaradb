@@ -12,6 +12,12 @@ public class TextEntity {
 
     public TextEntity(){}
 
+    public TextEntity(Integer id, String homeText, String aboutText){
+        this.id = id;
+        this.homeText = homeText;
+        this.aboutText = aboutText;
+    }
+
     @Id
     private Integer id = 1;
 

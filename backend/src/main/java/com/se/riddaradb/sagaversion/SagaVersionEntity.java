@@ -1,6 +1,7 @@
 package com.se.riddaradb.sagaversion;
 
 import com.se.riddaradb.character.CharacterEntity;
+import com.se.riddaradb.global.TextNormaliser;
 import com.se.riddaradb.location.LocationEntity;
 import com.se.riddaradb.motif.MotifEntity;
 import com.se.riddaradb.saga.SagaEntity;
@@ -52,7 +53,10 @@ public class SagaVersionEntity {
             joinColumns = @JoinColumn(name = "sagaversion_id"),
             inverseJoinColumns = @JoinColumn(name = "location_id"))
     private Set<LocationEntity> locationEntities = new HashSet<>();
-    
+
+    //Normalised fields for motif lookup
+    private String titleNormalised;
+    private String abbreviationNormalised;
 
     public SagaVersionEntity() {
     }
@@ -63,6 +67,13 @@ public class SagaVersionEntity {
         this.abbreviation = abbreviation;
         this.description = description;
         this.date = date;
+    }
+
+    @PrePersist
+    @PreUpdate
+    private void normaliseFields(){
+        titleNormalised = TextNormaliser.normalise(title);
+        abbreviationNormalised = TextNormaliser.normalise(abbreviation);
     }
 
     public void detachAllEntities(){
@@ -181,5 +192,13 @@ public class SagaVersionEntity {
 
     public void setLocationEntities(Set<LocationEntity> locationEntities) {
         this.locationEntities = locationEntities;
+    }
+
+    public String getTitleNormalised() {
+        return titleNormalised;
+    }
+
+    public String getAbbreviationNormalised() {
+        return abbreviationNormalised;
     }
 }

@@ -7,7 +7,7 @@ import java.util.List;
 
 @Repository
 public interface SagaVersionRepository extends JpaRepository<SagaVersionEntity, Integer> {
-    List<SagaVersionEntity> findByTitleContainsIgnoreCase(String searchTerm);
+    List<SagaVersionEntity> findByTitleNormalisedContains(String searchTerm);
 
-    List<SagaVersionEntity> findByAbbreviationContainsIgnoreCase(String searchTerm);
+    List<SagaVersionEntity> findByAbbreviationNormalisedContains(String searchTerm);
 }
