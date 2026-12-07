@@ -5,6 +5,7 @@ import com.se.riddaradb.exceptions.ResourceNotFoundException;
 import com.se.riddaradb.sagaversion.SagaVersionEntity;
 import com.se.riddaradb.sagaversion.SagaVersionRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
 import java.util.HashSet;
@@ -13,6 +14,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+@Transactional
 @Service
 public class LocationService {
 

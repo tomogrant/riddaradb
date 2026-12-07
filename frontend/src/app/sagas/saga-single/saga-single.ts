@@ -89,6 +89,8 @@ export class SagaSingle implements OnInit {
 
   showValidationErrors: boolean = false;
 
+  citation: string = "";
+  citationFallback: string = "";
   copyButtonClicked: boolean = false;
   date: string = formatDate(Date.now(), "longDate", "en-UK");
 
@@ -368,18 +370,15 @@ export class SagaSingle implements OnInit {
     }
   }
 
-  copyReference() {
-    var ref: string =
-      this.sagaEntry.pageAuthor +
-      ", '" +
-      this.sagaEntry.title +
-      "', riddaraDB: Database of Medieval Icelandic Romance," +
-      " ed. Tom Grant and Jonathan Y. H. Hui." +
-      " Last accessed: " +
-      this.date +
-      ".";
+  async copyReference() {
+    const richBlob = new Blob([this.citation], { type: "text/html" });
+    const plainBlob = new Blob([this.citationFallback], { type: "text/plain" });
+    const clipboardItem = new ClipboardItem({
+      "text/html": richBlob,
+      "text/plain": plainBlob,
+    });
 
-    navigator.clipboard.writeText(ref);
+    await navigator.clipboard.write([clipboardItem]);
     this.copyButtonClicked = true;
   }
 
@@ -857,14 +856,14 @@ export class SagaSingle implements OnInit {
     const idParam = this.route.snapshot.paramMap.get("id");
     const id = this.parameterValid(idParam);
 
-    if (id !== null && Number.isFinite(id)) {
+    if (id !== null) {
       //If saga id is valid, get saga
       this.sagasService.getSagaById(id).subscribe({
         next: (receivedEntry) => {
           if (this.$loggedIn() || receivedEntry.published) {
             this.sagaEntry = this.sagaMapper.mapSagaResponseDtoToVm(receivedEntry);
-            this.pageTitle.setTitle("riddaraDB - " + this.sagaEntry.title);
-
+            this.pageTitle.setTitle("RiddaraDB - " + this.sagaEntry.title);
+            this.setCitation();
             this.getSupportingData();
 
             this.initialising = false;
@@ -882,6 +881,17 @@ export class SagaSingle implements OnInit {
       console.log("Parameter is incorrect");
       this.navigateToSagasAllPage();
     }
+  }
+
+  setCitation() {
+    this.citation =
+      `${this.sagaEntry.pageAuthor}, <i>${this.sagaEntry.title}</i>, ` +
+      `<i>RiddaraDB: Database of Medieval Scandinavian Romance</i>, ed. Tom Grant and Jonathan Y. H. Hui. ` +
+      `Last accessed: ${this.date}.`;
+    this.citationFallback =
+      `${this.sagaEntry.pageAuthor}, ${this.sagaEntry.title}, ` +
+      `RiddaraDB: Database of Medieval Scandinavian Romance, ed. Tom Grant and Jonathan Y. H. Hui. ` +
+      `Last accessed: ${this.date}.`;
   }
 
   getSupportingData() {

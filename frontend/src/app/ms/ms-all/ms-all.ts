@@ -151,7 +151,7 @@ export class MsAll {
 
   async editRepository(id: number) {
     if (!await this.authService.isAuthenticated()) return;
-    
+
     this.mode = Mode.EDIT;
     this.editForm.reset();
     this.showValidationErrors = false;
@@ -337,13 +337,13 @@ export class MsAll {
           },
           error: (err) => {
             this.initialising = false;
-            console.log("Error fetching mss: " + err);
+            console.log("Error fetching mss: " + JSON.stringify(err));
           },
         });
       },
       error: (err) => {
         this.initialising = false;
-        console.log("Error fetching repositories: " + err);
+        console.log("Error fetching repositories: " + JSON.stringify(err));
       },
     });
   }

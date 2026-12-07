@@ -166,19 +166,20 @@ export class MsSingle {
 
     const sagaForm = new FormGroup({
       trackingId: new FormControl(this.index++),
-      sagaId: new FormControl(saga.id),
-      sagaTitle: new FormControl(saga.title),
+      sagaId: new FormControl(saga.id, {nonNullable: true}),
+      sagaTitle: new FormControl(saga.title, {nonNullable: true}),
       folioNumber: new FormControl<string | null>(
         {
-          value: msSaga?.folioNumber ?? null,
+          value: msSaga?.folioNumber ?? "",
           disabled: !selected,
         },
-        Validators.required,
+        {nonNullable: true, validators: Validators.required},
       ),
       note: new FormControl<string | null>({
-        value: msSaga?.note ?? null,
+        value: msSaga?.note ?? "",
         disabled: !selected,
-      }),
+      },
+    {nonNullable: true}),
       selected: new FormControl<boolean>(selected),
     });
 
@@ -271,13 +272,13 @@ export class MsSingle {
       entryLink: String(formValue.entryLink)?.trim(),
       description: formValue.description
         ? formValue.description.replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ").trim()
-        : null,
+        : "",
       msSagaDtos: formValue.msSagas
         .filter((saga) => saga["selected"])
         .map((saga) => ({
           sagaId: saga["sagaId"],
           folioNumber: String(saga["folioNumber"]).trim(),
-          note: saga["note"] == null ? null : String(saga["note"]).trim(),
+          note: String(saga["note"]).trim(),
         })),
       msRepositoryId: this.activeMs.msRepositoryId,
     };

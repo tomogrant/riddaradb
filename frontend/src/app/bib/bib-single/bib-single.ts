@@ -789,7 +789,6 @@ export class BibSingle {
         this.loading = false;
         this.closeAddEditModal();
         console.log("bib posted: " + receivedBib);
-        //TODO: Make sure you optimistically update this rather than just going back to the page.
         if (receivedBib.id != null) this.navigateToBibEntryPage(receivedBib.id);
       },
       error: (err) => {

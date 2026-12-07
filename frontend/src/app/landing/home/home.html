@@ -1,23 +1,32 @@
-<app-page-header backgroundImg="vignette.jpg"> <i>riddara</i>DB </app-page-header>
+<app-page-header backgroundImg="landing.jpg">Home</app-page-header>
 
 <div class="card-body page-container">
-  @if ($isAdmin()) {
-    <div class="row mb-3">
+  @if (initialising) {
+    <div class="row">
       <div class="col">
-        <button (click)="openEditModal()" type="button" class="btn btn-secondary">Edit</button>
+        <div class="spinner-border spinner-border-lg" role="status"> </div>
+      </div>
+    </div>
+  } @else {
+    <div class="row">
+      <div class="col">
+        <img src="/img/home.png" class="d-block mx-auto home-img"/>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <div [innerHTML]="homeText.text"></div>
       </div>
     </div>
   }
 
-  <div class="row">
+@if ($isAdmin()) {
+  <div class="row mt-3">
     <div class="col">
-      @if (initialising) {
-        <div class="spinner-border spinner-border-lg" role="status"> </div>
-      } @else {
-        <div [innerHTML]="homeText.text"></div>
-      }
+      <button (click)="openEditModal()" type="button" class="btn btn-secondary">Edit</button>
     </div>
   </div>
+}
 </div>
 
 <!--Edit modal-->

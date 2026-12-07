@@ -281,6 +281,7 @@ export class Locations implements OnInit {
         name: this.location.name,
         translation: this.location.translation,
         continent: this.mapContinentToUi(this.location.continent),
+        notes: this.location.notes,
         sagaVersionIds: this.location.sagaVersionIds,
       });
 
@@ -664,24 +665,6 @@ export class Locations implements OnInit {
       error: (err) => console.log("problem with deleting location: " + JSON.stringify(err)),
     });
   }
-
-  // locationUnique(): ValidatorFn {
-  //   return (control: AbstractControl): ValidationErrors | null => {
-  //     const name = String(control.value ?? "")
-  //       .trim()
-  //       .toLowerCase();
-
-  //     if (!name) {
-  //       return null;
-  //     }
-
-  //     const duplicate = this.$locations().find(
-  //       (loc) => loc.name.trim().toLowerCase() === name && loc.id !== control.parent?.get("id")?.value,
-  //     );
-
-  //     return duplicate ? { locationNotUnique: true } : null;
-  //   };
-  // }
 
   continentNotSelected(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {

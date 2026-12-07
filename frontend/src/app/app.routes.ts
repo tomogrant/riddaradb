@@ -53,37 +53,39 @@ export const siteLockedGuard: CanActivateFn = () => {
   return !configService.getConfig()?.siteLocked || authService.$loggedIn() ? true : router.createUrlTree(["login"]);
 };
 
+let siteTitle = "RiddaraDB"
+
 export const routes: Routes = [
-  { path: "login", component: Login, title: "riddaraDB - Log in" },
+  { path: "login", component: Login, title: `${siteTitle} - Log in` },
   {
     path: "",
     canActivateChild: [siteLockedGuard],
     children: [
       { path: "", redirectTo: "/home", pathMatch: "full" },
-      { path: "home", component: Home, title: "riddaraDB - Home" },
+      { path: "home", component: Home, title: `${siteTitle} - Home` },
 
-      { path: "about", component: About, title: "riddaraDB - About" },
+      { path: "about", component: About, title: `${siteTitle} - About` },
 
-      { path: "sagas", component: SagaAll, title: "riddaraDB - Sagas" },
+      { path: "sagas", component: SagaAll, title: `${siteTitle} - Sagas` },
       { path: "sagas/:id", component: SagaSingle },
-      { path: "sagas/action/:mode", component: SagaSingle, title: "riddaraDB - Sagas" },
+      { path: "sagas/action/:mode", component: SagaSingle, title: `${siteTitle} - Sagas` },
 
-      { path: "bib", component: BibAll, title: "riddaraDB - Bibliography" },
-      { path: "bib/:id", component: BibSingle, title: "riddaraDB - Bibliography entry" },
-      { path: "bib/action/:mode", component: BibSingle, title: "riddaraDB - Bibliography" },
+      { path: "bib", component: BibAll, title: `${siteTitle} - Bibliography` },
+      { path: "bib/:id", component: BibSingle, title: `${siteTitle} - Bibliography entry` },
+      { path: "bib/action/:mode", component: BibSingle, title: `${siteTitle} - Bibliography` },
 
-      { path: "motifs", component: MotifsAll, title: "riddaraDB - Folkloric motifs" },
-      { path: "motifs/:searchterm", component: MotifsAll, title: "riddaraDB - Folkloric motifs" },
+      { path: "motifs", component: MotifsAll, title: `${siteTitle} - Folkloric motifs` },
+      { path: "motifs/:searchterm", component: MotifsAll, title: `${siteTitle} - Folkloric motifs` },
 
-      { path: "ms", component: MsAll, title: "riddaraDB - Manuscripts" },
-      { path: "ms/:id", component: MsSingle, title: "riddaraDB - Manuscript entry" },
-      { path: "ms/action/:mode/:repoid", component: MsSingle, title: "riddaraDB - Manuscripts" },
+      { path: "ms", component: MsAll, title: `${siteTitle} - Manuscripts` },
+      { path: "ms/:id", component: MsSingle, title: `${siteTitle} - Manuscript entry` },
+      { path: "ms/action/:mode/:repoid", component: MsSingle, title: `${siteTitle} - Manuscripts` },
 
-      { path: "characters", component: Characters, title: "riddaraDB - Characters" },
+      { path: "characters", component: Characters, title: `${siteTitle} - Characters` },
 
-      { path: "locations", component: Locations, title: "riddaraDB - Locations" },
+      { path: "locations", component: Locations, title: `${siteTitle} - Locations` },
 
-      { path: "admin", component: Admin, canActivate: [adminGuard], title: "riddaraDB - Admin" },
+      { path: "admin", component: Admin, canActivate: [adminGuard], title: `${siteTitle} - Admin` },
     ],
   },
 ];

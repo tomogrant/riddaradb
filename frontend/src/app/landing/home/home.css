@@ -1,0 +1,9 @@
+.home-img{
+  max-width: 200px;
+}
+
+@media (min-width: 768px){
+  .home-img {
+    max-width: 500px;
+  }
+}

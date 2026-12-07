@@ -75,7 +75,7 @@ export class Home {
   saveText() {
     this.loading = true;
     const textToSave: IText = {
-      text: this.text.value.replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ")
+      text: this.text.value ? this.text.value.replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ") : ""
     };
 
     this.landingService.saveHomeText(textToSave).subscribe({

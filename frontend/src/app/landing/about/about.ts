@@ -75,7 +75,7 @@ export class About {
     this.loading = true;
 
     const textToSave: IText = {
-      text: this.text.value.replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ")
+      text: this.text.value ? this.text.value.replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ") : ""
     };
 
     this.landingService.saveAboutText(textToSave).subscribe({

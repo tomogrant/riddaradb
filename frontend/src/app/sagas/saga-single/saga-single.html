@@ -1,4 +1,4 @@
-<app-page-header backgroundImg="vignette.jpg">
+<app-page-header backgroundImg="sagas.png">
   @if (initialising) {
     <div class="spinner-border spinner-border-lg" role="status"> </div>
   } @else {
@@ -905,12 +905,7 @@
         <button (click)="closeCiteModal()" type="button" class="btn-close" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <span>{{ sagaEntry.pageAuthor }}, </span>
-        <span
-          ><i> '{{ sagaEntry.title }}',</i></span
-        >
-        <span><i> riddaraDB: Database of Medieval Icelandic Romance</i>, ed. Tom Grant and Jonathan Y. H. Hui.</span>
-        <span> Last accessed: {{ date }}.</span>
+        <span [innerHTML]="citation"></span>
       </div>
       <div class="modal-footer">
         <button (click)="closeCiteModal()" type="button" class="btn btn-secondary">Back</button>
