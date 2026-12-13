@@ -1,16 +1,23 @@
 package com.se.riddaradb.ms;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import java.util.Set;
 
 public class MsRepositoryDto {
 
     private Integer id;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     @NotBlank
     private String name;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     @NotBlank
     private String city;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     @NotBlank
     private String country;
     private Set<Integer> msIds;

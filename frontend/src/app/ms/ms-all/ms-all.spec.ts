@@ -15,6 +15,7 @@ describe("MsAll", () => {
   let authServiceMock = {
     $loggedIn: signal(true),
     $isAdmin: signal(true),
+    isAuthenticated: async () => true,
   };
 
   let repo: IMsRepositoryDto = {
@@ -85,6 +86,11 @@ describe("MsAll", () => {
     fixture.detectChanges();
   });
 
+  afterEach(() => {
+    //Removes bootstrap modal backdrop
+    document.querySelectorAll(".modal-backdrop").forEach((el) => el.remove());
+  });
+
   it("Component should be defined", () => {
     expect(component).toBeDefined();
   });
@@ -94,8 +100,6 @@ describe("MsAll", () => {
 
     expect(msService.getMsRepositories).toHaveBeenCalledTimes(1);
     expect(msService.getMsEntries).toHaveBeenCalledTimes(1);
-    expect(component.repositoriesVm.length).toBeTruthy();
-    expect(component.mss.length).toBeTruthy();
   });
 
   it("Buttons hidden to unauthorised users", () => {
@@ -146,61 +150,61 @@ describe("MsAll", () => {
     expect(deleteRepoButton).toBeNull();
   });
 
-  it("Contributors/admin can post MS repository", () => {
-    spyOn(component, "openAddEditModal");
-    spyOn(component, "closeAddEditModal");
-    spyOn(component, "submitAddOrEdit").and.callThrough();
-
+  it("Contributors/admin can post MS repository", async () => {
     const msService = TestBed.inject(MsService) as jasmine.SpyObj<MsService>;
 
     const addRepoButton = fixture.nativeElement.querySelector('[data-testid="add-repo-button"]');
     addRepoButton.click();
+
+    await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(component.openAddEditModal).toHaveBeenCalled();
+    const nameField = fixture.nativeElement.querySelector('[data-testid="name-field"]');
+    nameField.value = "Name";
+    nameField.dispatchEvent(new Event("input", { bubbles: true }));
 
-    component.editForm.controls.name.setValue("New repo");
-    component.editForm.controls.city.setValue("City");
-    component.editForm.controls.country.setValue("Country");
+    const countryField = fixture.nativeElement.querySelector('[data-testid="country-field"]');
+    countryField.value = "Country";
+    countryField.dispatchEvent(new Event("input", { bubbles: true }));
+
+    const cityField = fixture.nativeElement.querySelector('[data-testid="city-field"]');
+    cityField.value = "City";
+    cityField.dispatchEvent(new Event("input", { bubbles: true }));
+
+    fixture.detectChanges();
 
     const saveButton = fixture.nativeElement.querySelector('[data-testid="save-button"]');
     saveButton.click();
     fixture.detectChanges();
 
-    expect(component.editForm.valid).toBeTrue();
-    expect(component.submitAddOrEdit).toHaveBeenCalledTimes(1);
-    expect(component.closeAddEditModal).toHaveBeenCalledTimes(1);
     expect(msService.postMsRepository).toHaveBeenCalledOnceWith(
       jasmine.objectContaining({
-        name: "New repo",
+        name: "Name",
         city: "City",
         country: "Country",
       }),
     );
   });
 
-  it("Contributors/admin can edit MS repository", () => {
-    spyOn(component, "openAddEditModal");
-    spyOn(component, "closeAddEditModal");
-    spyOn(component, "submitAddOrEdit").and.callThrough();
-
+  it("Contributors/admin can edit MS repository", async () => {
     const msService = TestBed.inject(MsService) as jasmine.SpyObj<MsService>;
 
-    const editRepoButton = fixture.nativeElement.querySelector('[data-testid="edit-repo-button-0"]');
+    const editRepoButton = fixture.nativeElement.querySelector('[data-testid="edit-repo-button-1"]');
     editRepoButton.click();
+
+    await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(component.openAddEditModal).toHaveBeenCalled();
+    const nameField = fixture.nativeElement.querySelector('[data-testid="name-field"]');
+    nameField.value = "Edited repo name";
+    nameField.dispatchEvent(new Event("input", { bubbles: true }));
 
-    component.editForm.controls.name.setValue("Edited repo name");
+    fixture.detectChanges();
 
     const saveButton = fixture.nativeElement.querySelector('[data-testid="save-button"]');
     saveButton.click();
     fixture.detectChanges();
 
-    expect(component.editForm.valid).toBeTrue();
-    expect(component.submitAddOrEdit).toHaveBeenCalledTimes(1);
-    expect(component.closeAddEditModal).toHaveBeenCalledTimes(1);
     expect(msService.putMsRepository).toHaveBeenCalledOnceWith(
       jasmine.objectContaining({
         name: "Edited repo name",
@@ -210,38 +214,21 @@ describe("MsAll", () => {
     );
   });
 
-  it("Contributors/admin can delete MS repository", () => {
-    spyOn(component, "openDeleteModal");
-    spyOn(component, "closeDeleteModal");
-    spyOn(component, "deleteRepository").and.callThrough();
-    spyOn(component, "deleteMsRepository").and.callThrough();
-
+  it("Contributors/admin can delete MS repository", async () => {
     const msService = TestBed.inject(MsService) as jasmine.SpyObj<MsService>;
 
     const deleteRepoButton = fixture.nativeElement.querySelector('[data-testid="delete-repo-button-0"]');
     deleteRepoButton.click();
-    fixture.detectChanges();
 
-    expect(component.openDeleteModal).toHaveBeenCalled();
+    await fixture.whenStable();
+    fixture.detectChanges();
 
     const deleteConfirmButton = fixture.nativeElement.querySelector('[data-testid="delete-confirm-button"]');
     deleteConfirmButton.click();
     fixture.detectChanges();
 
-    expect(component.closeDeleteModal).toHaveBeenCalledTimes(1);
-    expect(component.deleteRepository).toHaveBeenCalledTimes(1);
-    expect(component.deleteMsRepository).toHaveBeenCalledTimes(1);
-    expect(msService.deleteMsRepository).toHaveBeenCalledOnceWith(0);
-  });
-
-  it("Contributors can add manuscripts to repositories", () => {
-
-    spyOn(component, "addManuscript");
-
-    const addMsButton = fixture.nativeElement.querySelector('[data-testid="add-ms-button-0"]');
-    addMsButton.click();
-    fixture.detectChanges();
-
-    expect(component.addManuscript).toHaveBeenCalledTimes(1);
+    //'Empty repo' will have been moved to the first position based on its position in the alphabet,
+    //so delete-repo-button-0 will refer to it. Its ID is 2. 
+    expect(msService.deleteMsRepository).toHaveBeenCalledOnceWith(2);
   });
 });

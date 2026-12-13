@@ -3,6 +3,7 @@ package com.se.riddaradb.motif;
 import com.se.riddaradb.sagaversion.SagaVersionMotifDto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -10,14 +11,23 @@ import java.util.Set;
 public class MotifDto {
 
     private Integer id;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     @NotBlank
     private String motifCode;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     @NotBlank
     private String motifName;
+
+    @Size(max = 5000, message = "Field exceeds 5000 characters")
     @NotNull
     private String description;
+
     private Integer parentId;
+
     private Integer childCount;
+
     private Set<MotifSagaVersionDto> motifSagas = new HashSet<>();
 
     public MotifDto(Integer id, String motifCode, String motifName, String description, Integer childCount) {

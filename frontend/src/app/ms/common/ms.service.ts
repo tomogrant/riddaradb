@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from "@angular/common/http";
-import { Injectable } from "@angular/core";
-import { Observable, catchError, tap, throwError } from "rxjs";
+import { inject, Injectable } from "@angular/core";
+import { Observable, catchError, shareReplay, tap, throwError } from "rxjs";
 import { IMs } from "./IMs";
 import { IMsRepositoryVm } from "./IMsRepositoryVm";
 import { IMsRepositoryDto } from "./IMsRepositoryDto";
@@ -9,16 +9,31 @@ import { IMsRepositoryDto } from "./IMsRepositoryDto";
   providedIn: "root",
 })
 export class MsService {
-  msMain = "/api/ms";
-  msRepoMain = "/api/msrepository"
-  constructor(private httpClient: HttpClient) {}
+  private msMain = "/api/ms";
+  private msRepoMain = "/api/msrepository";
+  private httpClient = inject(HttpClient);
+  private msRepos?: Observable<IMsRepositoryDto[]>;
+  private mss?: Observable<IMs[]>;
+
+  invalidateCache() {
+    this.msRepos = undefined;
+    this.mss = undefined;
+  }
 
   //GET MS REPOSITORIES
   getMsRepositories(): Observable<IMsRepositoryDto[]> {
-    return this.httpClient.get<IMsRepositoryDto[]>(`${this.msRepoMain}/getmsrepositories`).pipe(
-      tap((data) => console.log("All MS repository data got: " + JSON.stringify(data))),
-      catchError(this.errorHandler),
-    );
+    if (!this.msRepos) {
+      this.msRepos = this.httpClient.get<IMsRepositoryDto[]>(`${this.msRepoMain}/getmsrepositories`).pipe(
+        tap((data) => console.log("All MS repository data got: " + JSON.stringify(data))),
+        catchError((err) => {
+          this.invalidateCache();
+          return this.errorHandler(err);
+        }),
+        shareReplay({ bufferSize: 1, refCount: false }),
+      );
+    }
+
+    return this.msRepos;
   }
 
   //GET MS REPOSITORY BY ID
@@ -50,18 +65,25 @@ export class MsService {
   //DELETE MS REPOSITORY BY ID
   deleteMsRepository(id: number): Observable<null> {
     console.log("request sent: " + `${this.msRepoMain}/deletemsrepository/${id}`);
-    return this.httpClient.delete<null>(`${this.msRepoMain}/deletemsrepository/${id}`).pipe(
-      catchError(this.errorHandler)
-    );
+    return this.httpClient
+      .delete<null>(`${this.msRepoMain}/deletemsrepository/${id}`)
+      .pipe(catchError(this.errorHandler));
   }
 
   //GET ALL MS ENTRIES
   getMsEntries(): Observable<IMs[]> {
-    //Gets an observable of type IMS[]. Can be accessed and subscribed to by other classes to access data.
-    return this.httpClient.get<IMs[]>(`${this.msMain}/getmsentries`).pipe(
-      tap((data) => console.log("All MS data got: " + JSON.stringify(data))),
-      catchError(this.errorHandler),
-    );
+    if (!this.mss) {
+      this.mss = this.httpClient.get<IMs[]>(`${this.msMain}/getmsentries`).pipe(
+        tap((data) => console.log("All MS data got: " + JSON.stringify(data))),
+        catchError((err) => {
+          this.invalidateCache();
+          return this.errorHandler(err);
+        }),
+        shareReplay({ bufferSize: 1, refCount: false }),
+      );
+    }
+
+    return this.mss;
   }
 
   //GET MS ENTRY BY ID

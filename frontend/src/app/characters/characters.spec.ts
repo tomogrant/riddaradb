@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { ComponentFixture, fakeAsync, flushMicrotasks, TestBed, tick } from "@angular/core/testing";
 
 import { Characters } from "./characters";
 import { signal } from "@angular/core";
@@ -14,6 +14,10 @@ import { ICharacter } from "./ICharacter";
 import { Species } from "./Species";
 import { Sex } from "./Sex";
 
+//Important lessons learnt:
+// - Add an async isAuthenticated to every test and await this in all tests which mutate data
+// - 
+
 describe("Characters", () => {
   let component: Characters;
   let fixture: ComponentFixture<Characters>;
@@ -22,6 +26,7 @@ describe("Characters", () => {
 
   let authServiceMock = {
     $loggedIn: signal(true),
+    isAuthenticated: async () => true,
   };
 
   let sagaVersion: ISagaVersionTitleDto = {
@@ -107,6 +112,11 @@ describe("Characters", () => {
     }).compileComponents();
   });
 
+  afterEach(() => {
+    //Removes bootstrap modal backdrop
+    document.querySelectorAll(".modal-backdrop").forEach((el) => el.remove());
+  });
+
   it("Should get characters, location names and saga version titles on init", async () => {
     fixture = TestBed.createComponent(Characters);
     component = fixture.componentInstance;
@@ -115,105 +125,144 @@ describe("Characters", () => {
     const locationsService = TestBed.inject(LocationsService) as jasmine.SpyObj<LocationsService>;
     const charactersService = TestBed.inject(CharactersService) as jasmine.SpyObj<CharactersService>;
 
-    spyOn(component, "getCharacters").and.callThrough();
-    spyOn(component, "getLocationNames").and.callThrough();
-    spyOn(component, "getSagaVersionTitles").and.callThrough();
-
     fixture.detectChanges();
     await fixture.whenStable();
-
-    expect(component.getCharacters).toHaveBeenCalledTimes(1);
-    expect(component.getLocationNames).toHaveBeenCalledTimes(1);
-    expect(component.getSagaVersionTitles).toHaveBeenCalledTimes(1);
 
     expect(sagaService.getSagaVersionTitles).toHaveBeenCalledTimes(1);
     expect(locationsService.getLocationNames).toHaveBeenCalledTimes(1);
     expect(charactersService.getCharacters).toHaveBeenCalledTimes(1);
   });
 
-  it("Should scroll to entry if fragment is not null", async () => {
+  it("Should scroll to entry if fragment is not null", fakeAsync(() => {
     fixture = TestBed.createComponent(Characters);
-    component = fixture.componentInstance;
-    spyOn(component, "scrollToCharacter");
-
     fixture.detectChanges();
+    
+    flushMicrotasks();
+    fixture.detectChanges();
+
+    var character: HTMLElement = fixture.nativeElement.querySelector('[data-testid="entry-1"]');
+    expect(character).toBeTruthy();
+
+    tick(100);
+    expect(character.classList.contains("highlight-row")).toBeTrue();
+  }));
+
+  it("Can clear species filter", async () => {
+    fixture = TestBed.createComponent(Characters);
+    fixture.detectChanges();
+
     await fixture.whenStable();
-    console.log(component.fragment);
-    expect(component.scrollToCharacter).toHaveBeenCalledTimes(1);
-  });
-
-  it("Can clear species filter", () => {
-    fixture = TestBed.createComponent(Characters);
-    component = fixture.componentInstance;
     fixture.detectChanges();
 
-    component.$filters.update((current) => ({
-      ...current,
-      speciesFilter: ["Species"],
-    }));
+    var character = fixture.nativeElement.querySelector('[data-testid="entry-1"]');
+    expect(character).toBeTruthy();
+
+    //Apply filter
+    const speciesCheckbox = fixture.nativeElement.querySelector('[data-testid="species-checkbox-2"]');
+    speciesCheckbox.click();
+    fixture.detectChanges();
+
+    //Sex UNKNOWN not present in character; character is expected to be filtered out
+    character = fixture.nativeElement.querySelector('[data-testid="entry-1"]');
+    expect(character).toBeNull();
 
     const clearFilterButton = fixture.nativeElement.querySelector('[data-testid="clear-species-filter-button"]');
     clearFilterButton.click();
     fixture.detectChanges();
 
-    expect(component.$filters().speciesFilter).toHaveSize(0);
+    //Filter is cleared; saga shoudl return
+    character = fixture.nativeElement.querySelector('[data-testid="entry-1"]');
+    expect(character).toBeTruthy();
   });
 
-  it("Can clear sex filter", () => {
+  it("Can clear sex filter", async () => {
     fixture = TestBed.createComponent(Characters);
-    component = fixture.componentInstance;
     fixture.detectChanges();
 
-    component.$filters.update((current) => ({
-      ...current,
-      sexFilter: ["Sex"],
-    }));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    var character = fixture.nativeElement.querySelector('[data-testid="entry-1"]');
+    expect(character).toBeTruthy();
+
+    //Apply filter
+    const sexCheckbox = fixture.nativeElement.querySelector('[data-testid="sex-checkbox-2"]');
+    sexCheckbox.click();
+    fixture.detectChanges();
+
+    //Sex UNKNOWN not present in character; character is expected to be filtered out
+    character = fixture.nativeElement.querySelector('[data-testid="entry-1"]');
+    expect(character).toBeNull();
 
     const clearFilterButton = fixture.nativeElement.querySelector('[data-testid="clear-sex-filter-button"]');
     clearFilterButton.click();
     fixture.detectChanges();
 
-    expect(component.$filters().sexFilter).toHaveSize(0);
+    //Filter is cleared; saga shoudl return
+    character = fixture.nativeElement.querySelector('[data-testid="entry-1"]');
+    expect(character).toBeTruthy();
   });
 
-  it("Can clear saga version filter", () => {
+  it("Can clear saga version filter", async () => {
     fixture = TestBed.createComponent(Characters);
-    component = fixture.componentInstance;
     fixture.detectChanges();
 
-    component.$filters.update((current) => ({
-      ...current,
-      sagaVersionFilter: [1],
-    }));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    var character = fixture.nativeElement.querySelector('[data-testid="entry-1"]');
+    expect(character).toBeTruthy();
+
+    //Apply filter
+    const sagaCheckbox = fixture.nativeElement.querySelector('[data-testid="saga-checkbox-0"]');
+    sagaCheckbox.click();
+    fixture.detectChanges();
+
+    //Saga ID not present in character; character is expected to be filtered out
+    character = fixture.nativeElement.querySelector('[data-testid="entry-1"]');
+    expect(character).toBeNull();
 
     const clearFilterButton = fixture.nativeElement.querySelector('[data-testid="clear-saga-version-filter-button"]');
     clearFilterButton.click();
     fixture.detectChanges();
 
-    expect(component.$filters().sagaVersionFilter).toHaveSize(0);
+    //Filter is cleared; saga shoudl return
+    character = fixture.nativeElement.querySelector('[data-testid="entry-1"]');
+    expect(character).toBeTruthy();
   });
 
-  it("Can clear all filters", () => {
+  it("Can clear all filters", async () => {
     fixture = TestBed.createComponent(Characters);
-    component = fixture.componentInstance;
     fixture.detectChanges();
 
-    component.$searchForm.searchTerm().value.set("Term");
+    await fixture.whenStable();
+    fixture.detectChanges();
 
-    component.$filters.update(() => ({
-      speciesFilter: ["Species"],
-      sexFilter: ["Sex"],
-      sagaVersionFilter: [1],
-    }));
+    var character = fixture.nativeElement.querySelector('[data-testid="entry-1"]');
+    expect(character).toBeTruthy();
+
+    //Apply filters
+    const speciesCheckbox = fixture.nativeElement.querySelector('[data-testid="species-checkbox-0"]');
+    speciesCheckbox.click();
+
+    const sexCheckbox = fixture.nativeElement.querySelector('[data-testid="sex-checkbox-0"]');
+    sexCheckbox.click();
+
+    const sagaCheckbox = fixture.nativeElement.querySelector('[data-testid="saga-checkbox-0"]');
+    sagaCheckbox.click();
+    fixture.detectChanges();
+
+    //Saga ID not present in saga; saga is expected to be filtered out
+    character = fixture.nativeElement.querySelector('[data-testid="entry-1"]');
+    expect(character).toBeNull();
 
     const clearFilterButton = fixture.nativeElement.querySelector('[data-testid="clear-all-filters-button"]');
     clearFilterButton.click();
     fixture.detectChanges();
 
-    expect(component.$filters().speciesFilter).toHaveSize(0);
-    expect(component.$filters().sexFilter).toHaveSize(0);
-    expect(component.$filters().sagaVersionFilter).toHaveSize(0);
-    expect(component.$searchForm.searchTerm().value()).toBeFalsy();
+    //Filter is cleared; saga shoudl return
+    character = fixture.nativeElement.querySelector('[data-testid="entry-1"]');
+    expect(character).toBeTruthy();
   });
 
   it("Post character should call service and return data", async () => {
@@ -222,42 +271,49 @@ describe("Characters", () => {
 
     const charactersService = TestBed.inject(CharactersService) as jasmine.SpyObj<CharactersService>;
 
-    spyOn(component, "submitAddOrEdit").and.callThrough();
-    spyOn(component, "postCharacter").and.callThrough();
-    spyOn(component, "openAddEditModal");
-    spyOn(component, "closeAddEditModal");
-
     fixture.detectChanges();
     await fixture.whenStable();
 
     const addButton = fixture.nativeElement.querySelector('[data-testid="add-button"]');
     addButton.click();
+
+    //The add button checks asynchronously whether the user is logged in, so
+    //it's necessary to wait here
+    await fixture.whenStable();
     fixture.detectChanges();
 
-    component.id.setValue(null);
-    component.name.setValue("Name");
-    component.species.setValue("Human");
-    component.sex.setValue("Male");
-    component.notes.setValue("Notes");
+    const nameField = fixture.nativeElement.querySelector('[data-testid="name-field"]');
+    nameField.value = "Name";
+    nameField.dispatchEvent(new Event("input", { bubbles: true }));
+
+    const speciesField = fixture.nativeElement.querySelector('[data-testid="species-field"]');
+    speciesField.value = "Human";
+    speciesField.dispatchEvent(new Event("change", { bubbles: true }));
+
+    const sexField = fixture.nativeElement.querySelector('[data-testid="sex-field"]');
+    sexField.value = "Male";
+    sexField.dispatchEvent(new Event("change", { bubbles: true }));
+
+    const notesField = fixture.nativeElement.querySelector('[data-testid="notes-field"]');
+    notesField.value = "Notes";
+    notesField.dispatchEvent(new Event("input", { bubbles: true }));
+
+    fixture.detectChanges();
 
     const saveButton = fixture.nativeElement.querySelector('[data-testid="save-button"]');
     saveButton.click();
     fixture.detectChanges();
 
-    expect(component.editForm.valid).toBeTrue();
-    expect(component.submitAddOrEdit).toHaveBeenCalledTimes(1);
-    expect(component.postCharacter).toHaveBeenCalledTimes(1);
-    expect(component.openAddEditModal).toHaveBeenCalledTimes(1);
-    expect(component.closeAddEditModal).toHaveBeenCalledTimes(1);
-
     expect(charactersService.postCharacter).toHaveBeenCalledTimes(1);
-    expect(charactersService.postCharacter).toHaveBeenCalledOnceWith(jasmine.objectContaining({
-      id: null,
-      name: "Name",
-      species: Species.HUMAN,
-      sex: Sex.MALE,
-      notes: "Notes"
-    }));
+    expect(charactersService.postCharacter).toHaveBeenCalledOnceWith(
+      jasmine.objectContaining({
+        id: null,
+        name: "Name",
+        species: Species.HUMAN,
+        sex: Sex.MALE,
+        notes: "Notes",
+      }),
+    );
   });
 
   it("Put character should call service and return data", async () => {
@@ -265,11 +321,6 @@ describe("Characters", () => {
     component = fixture.componentInstance;
 
     const charactersService = TestBed.inject(CharactersService) as jasmine.SpyObj<CharactersService>;
-
-    spyOn(component, "submitAddOrEdit").and.callThrough();
-    spyOn(component, "updateCharacter").and.callThrough();
-    spyOn(component, "openAddEditModal");
-    spyOn(component, "closeAddEditModal");
 
     fixture.detectChanges();
     await fixture.whenStable();
@@ -280,30 +331,41 @@ describe("Characters", () => {
     editButton.click();
     fixture.detectChanges();
 
-    component.id.setValue(1);
-    component.name.setValue("Updated name");
-    component.species.setValue("Troll");
-    component.sex.setValue("Female");
-    component.notes.setValue("Edited notes");
+    //The edit button checks asynchronously whether the user is logged in, so
+    //it's necessary to wait here
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const nameField = fixture.nativeElement.querySelector('[data-testid="name-field"]');
+    nameField.value = "Updated name";
+    nameField.dispatchEvent(new Event("input", { bubbles: true }));
+
+    const speciesField = fixture.nativeElement.querySelector('[data-testid="species-field"]');
+    speciesField.value = "Troll";
+    speciesField.dispatchEvent(new Event("change", { bubbles: true }));
+
+    const sexField = fixture.nativeElement.querySelector('[data-testid="sex-field"]');
+    sexField.value = "Female";
+    sexField.dispatchEvent(new Event("change", { bubbles: true }));
+
+    const notesField = fixture.nativeElement.querySelector('[data-testid="notes-field"]');
+    notesField.value = "Edited notes";
+    notesField.dispatchEvent(new Event("input", { bubbles: true }));
 
     const saveButton = fixture.nativeElement.querySelector('[data-testid="save-button"]');
     saveButton.click();
     fixture.detectChanges();
 
-    expect(component.editForm.valid).toBeTrue();
-    expect(component.submitAddOrEdit).toHaveBeenCalledTimes(1);
-    expect(component.updateCharacter).toHaveBeenCalledTimes(1);
-    expect(component.openAddEditModal).toHaveBeenCalledTimes(1);
-    expect(component.closeAddEditModal).toHaveBeenCalledTimes(1);
-
     expect(charactersService.putCharacter).toHaveBeenCalledTimes(1);
-    expect(charactersService.putCharacter).toHaveBeenCalledOnceWith(jasmine.objectContaining({
-      id: 1,
-      name: "Updated name",
-      species: Species.TROLL,
-      sex: Sex.FEMALE,
-      notes: "Edited notes"
-    }));
+    expect(charactersService.putCharacter).toHaveBeenCalledOnceWith(
+      jasmine.objectContaining({
+        id: 1,
+        name: "Updated name",
+        species: Species.TROLL,
+        sex: Sex.FEMALE,
+        notes: "Edited notes",
+      }),
+    );
   });
 
   it("Delete character should call service", async () => {
@@ -311,10 +373,6 @@ describe("Characters", () => {
     component = fixture.componentInstance;
 
     const charactersService = TestBed.inject(CharactersService) as jasmine.SpyObj<CharactersService>;
-
-    spyOn(component, "deleteCharacter").and.callThrough();
-    spyOn(component, "openDeleteModal");
-    spyOn(component, "closeDeleteModal");
 
     fixture.detectChanges();
     await fixture.whenStable();
@@ -325,14 +383,14 @@ describe("Characters", () => {
     deleteButton.click();
     fixture.detectChanges();
 
+    //The delete button checks asynchronously whether the user is logged in, so
+    //it's necessary to wait here
+    await fixture.whenStable();
+    fixture.detectChanges();
+
     const deleteConfirmButton = fixture.nativeElement.querySelector('[data-testid="delete-confirm-button"]');
     deleteConfirmButton.click();
     fixture.detectChanges();
-
-    expect(component.deleteCharacter).toHaveBeenCalledTimes(1);
-    expect(component.openDeleteModal).toHaveBeenCalledTimes(1);
-    expect(component.openDeleteModal).toHaveBeenCalledWith(1);
-    expect(component.closeDeleteModal).toHaveBeenCalledTimes(1);
 
     expect(charactersService.deleteCharacter).toHaveBeenCalledTimes(1);
   });

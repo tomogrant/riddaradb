@@ -1,27 +1,63 @@
 package com.se.riddaradb.bib;
 
+import jakarta.validation.constraints.Size;
+
 import java.util.HashSet;
 import java.util.Set;
 
 public class BibDto {
+
     private Integer id;
+
     private BibEntity.PublicationType publicationType;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     private String authors;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     private String editors;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     private String translators;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     private String title;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     private String url;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     private String bookEditors;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     private String book;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     private String bookSeries;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     private String volume;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     private String numOfVolumes;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     private String placeOfPublication;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     private String publisher;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     private String publicationYear;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     private String pageNumbers;
+
     private Boolean recommended;
+
+    @Size(max = 50000, message = "Field exceeds 50000 characters")
     private String description;
+
     private Set<Integer> sagaIds;
 
     protected BibDto(){

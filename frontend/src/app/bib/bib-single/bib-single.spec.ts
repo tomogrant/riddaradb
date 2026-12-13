@@ -14,35 +14,35 @@ describe("BibSingle", () => {
 
   let authServiceMock = {
     $loggedIn: signal(true),
+    isAuthenticated: async () => true,
   };
 
   let bib: IBib = {
     id: 1,
-    publicationType: PublicationType.OTHER,
-    authors: "T. Grant",
-    editors: "J. Hui",
-    translators: "B. Allport",
+    publicationType: PublicationType.MONOGRAPH,
+    authors: "Grant, T.",
+    editors: "",
+    translators: "",
     title: "Title",
-    url: "www.url.com",
-    bookEditors: "E. Editor",
-    book: "Book name",
+    url: "",
+    bookEditors: "",
+    book: "",
     bookSeries: "Book series",
     volume: "1",
     numOfVolumes: "1",
     placeOfPublication: "Cambridge",
     publisher: "Cambridge University Press",
     publicationYear: "2026",
-    pageNumbers: "10-15",
+    pageNumbers: "",
     sagaIds: [],
     recommended: false,
     description: "Description",
   };
 
-
   let saga: ISagaTitleDto = {
     id: 1,
     title: "Example saga title",
-    published: true
+    published: true,
   };
 
   let sagas: ISagaTitleDto[] = [saga];
@@ -99,32 +99,29 @@ describe("BibSingle", () => {
     }).compileComponents();
   });
 
+  afterEach(() => {
+    //Removes bootstrap modal backdrop
+    document.querySelectorAll(".modal-backdrop").forEach((el) => el.remove());
+  });
+
   it("ngOnInit should return bibliography entries when not in add mode", () => {
     const fixture = TestBed.createComponent(BibSingle);
-    const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.activeBib).toEqual(bib);
-    expect(component.activeBibVm).toEqual(
-      jasmine.objectContaining({
-        id: bib.id,
-      }),
-    );
-    expect(component.sagas).toBeTruthy();
+    const bibService = TestBed.inject(BibService) as jasmine.SpyObj<BibService>;
+
+    expect(bibService.getBibEntryById).toHaveBeenCalledWith(bib.id!);
   });
 
   ["1.5", "", "1 ", "0", "abc", undefined].forEach((invalidParam) => {
     it(`Invalid parameter ${invalidParam} should not fetch saga`, () => {
       activatedRouteMock.snapshot.paramMap = convertToParamMap({ id: invalidParam });
       const fixture = TestBed.createComponent(BibSingle);
-      const component = fixture.componentInstance;
 
       const bibService = TestBed.inject(BibService) as jasmine.SpyObj<BibService>;
-      spyOn(component, "navigateToBibAllPage");
 
       fixture.detectChanges();
 
-      expect(component.navigateToBibAllPage).toHaveBeenCalled();
       expect(bibService.getBibEntryById).not.toHaveBeenCalled();
     });
   });
@@ -153,57 +150,81 @@ describe("BibSingle", () => {
     expect(deleteButton).not.toBeNull();
   });
 
-  it("Add modal posts bib entry", () => {
+  it("Add modal posts bib entry", async () => {
     activatedRouteMock.snapshot.paramMap = convertToParamMap({ mode: "add" });
     const fixture = TestBed.createComponent(BibSingle);
-    const component = fixture.componentInstance;
     const bibService = TestBed.inject(BibService) as jasmine.SpyObj<BibService>;
-    //We don't want the add modal to actually open
-    spyOn(component, "openAddEditModal");
-    spyOn(component, "closeAddEditModal");
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const typeField = fixture.nativeElement.querySelector('[data-testid="type-field"]');
+    typeField.value = "Monograph";
+    typeField.dispatchEvent(new Event("change", { bubbles: true }));
 
     fixture.detectChanges();
 
-    component.type.setValue(PublicationType.OTHER);
-    fixture.detectChanges();
+    const titleField = fixture.nativeElement.querySelector('[data-testid="title-field"]');
+    titleField.value = "Title";
+    titleField.dispatchEvent(new Event("input", { bubbles: true }));
 
-    component.authors.setValue("Author");
-    component.title.setValue("Title");
+    const authorsField = fixture.nativeElement.querySelector('[data-testid="authors-field"]');
+    authorsField.value = "Author";
+    authorsField.dispatchEvent(new Event("input", { bubbles: true }));
+
+    const publisherField = fixture.nativeElement.querySelector('[data-testid="publisher-field"]');
+    publisherField.value = "Publisher";
+    publisherField.dispatchEvent(new Event("input", { bubbles: true }));
+
+    const placeOfPublicationField = fixture.nativeElement.querySelector('[data-testid="place-of-publication-field"]');
+    placeOfPublicationField.value = "Place";
+    placeOfPublicationField.dispatchEvent(new Event("input", { bubbles: true }));
+
+    const publicationYearField = fixture.nativeElement.querySelector('[data-testid="publication-year-field"]');
+    publicationYearField.value = "2000";
+    publicationYearField.dispatchEvent(new Event("input", { bubbles: true }));
+
+    fixture.detectChanges();
 
     const saveButton = fixture.nativeElement.querySelector('[data-testid="save-button"]');
     saveButton.click();
     fixture.detectChanges();
 
-    expect(component.sagas).toBeTruthy();
-    expect(component.editForm.valid).toBeTrue();
-    expect(component.openAddEditModal).toHaveBeenCalledTimes(1);
-    expect(component.closeAddEditModal).toHaveBeenCalledTimes(1);
     expect(bibService.postBib).toHaveBeenCalledTimes(1);
     expect(bibService.postBib).toHaveBeenCalledWith(
       jasmine.objectContaining({
         id: null,
+        publicationType: PublicationType.MONOGRAPH,
         title: "Title",
         authors: "Author",
+        publicationYear: "2000",
+        publisher: "Publisher",
+        placeOfPublication: "Place",
       }),
     );
   });
 
-  it("Edit modal populates and updates bib entry", () => {
+  it("Edit modal populates and updates bib entry", async () => {
     const fixture = TestBed.createComponent(BibSingle);
-    const component = fixture.componentInstance;
     const bibService = TestBed.inject(BibService) as jasmine.SpyObj<BibService>;
-    spyOn(component, "openAddEditModal");
-    spyOn(component, "closeAddEditModal");
     //Runs ngOnInit
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     //Gets button by data-testid, clicks button, and triggers change detection which runs
     //this.type.valueChanges.pipe().
     const editButton = fixture.nativeElement.querySelector('[data-testid="edit-button"]');
     editButton.click();
+    await fixture.whenStable();
     fixture.detectChanges();
 
-    component.title.setValue("New title");
+    const titleField = fixture.nativeElement.querySelector('[data-testid="title-field"]');
+    titleField.value = "New title";
+    titleField.dispatchEvent(new Event("input", { bubbles: true }));
+
+    fixture.detectChanges();
 
     //Clicks the save button
     const saveButton = fixture.nativeElement.querySelector('[data-testid="save-button"]');
@@ -212,39 +233,34 @@ describe("BibSingle", () => {
 
     //Expects edit form to be valid, bib service to have updated entry and to have
     //returned the updated bib object
-    expect(component.editForm.valid).toBeTrue();
-    expect(component.openAddEditModal).toHaveBeenCalled();
-    expect(component.closeAddEditModal).toHaveBeenCalled();
     expect(bibService.putBib).toHaveBeenCalledTimes(1);
     expect(bibService.putBib).toHaveBeenCalledWith(
       jasmine.objectContaining({
-        publicationType: PublicationType.OTHER,
+        publicationType: PublicationType.MONOGRAPH,
         id: 1,
         title: "New title",
       }),
     );
   });
 
-  it("Delete modal deletes bib entry", () => {
+  it("Delete modal deletes bib entry", async () => {
     const fixture = TestBed.createComponent(BibSingle);
-    const component = fixture.componentInstance;
     const bibService = TestBed.inject(BibService) as jasmine.SpyObj<BibService>;
-    spyOn(component, "openDeleteModal");
-    spyOn(component, "closeDeleteModal");
 
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     const deleteButton = fixture.nativeElement.querySelector('[data-testid="delete-button"]');
     const deleteConfirmButton = fixture.nativeElement.querySelector('[data-testid="delete-confirm-button"]');
 
     deleteButton.click();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     deleteConfirmButton.click();
     fixture.detectChanges();
 
-    expect(component.openDeleteModal).toHaveBeenCalled();
-    expect(component.closeDeleteModal).toHaveBeenCalled();
     expect(bibService.deleteBib).toHaveBeenCalledTimes(1);
     expect(bibService.deleteBib).toHaveBeenCalledWith(1);
   });

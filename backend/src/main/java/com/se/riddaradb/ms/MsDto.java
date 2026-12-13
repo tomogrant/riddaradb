@@ -1,40 +1,54 @@
 package com.se.riddaradb.ms;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.util.HashSet;
 import java.util.Set;
 
 public class MsDto {
-        private Integer id;
-        @NotNull
-        private String name;
-        @NotBlank
-        private String shelfmark;
-        @NotBlank
-        private String date;
-        @NotNull
-        private String entryLink;
-        @NotNull
-        private String description;
-        private Set<MsSagaDto> msSagaDtos = new HashSet<>();
-        private Integer msRepositoryId;
 
-        protected MsDto(){
-        }
+    private Integer id;
 
-        public MsDto(Integer id,
-                     String name,
-                     String shelfmark,
-                     String date,
-                     String entryLink,
-                     String description) {
-            this.id = id;
-            this.name = name;
-            this.shelfmark = shelfmark;
-            this.date = date;
-            this.entryLink = entryLink;
-            this.description = description;
+    @Size(max = 255, message = "Field exceeds 255 characters")
+    @NotNull
+    private String name;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
+    @NotBlank
+    private String shelfmark;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
+    @NotBlank
+    private String date;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
+    @NotNull
+    private String entryLink;
+
+    @Size(max = 50000, message = "Field exceeds 50000 characters")
+    @NotNull
+    private String description;
+
+    private Set<MsSagaDto> msSagaDtos = new HashSet<>();
+
+    private Integer msRepositoryId;
+
+    protected MsDto(){
+    }
+
+    public MsDto(Integer id,
+                 String name,
+                 String shelfmark,
+                 String date,
+                 String entryLink,
+                 String description) {
+        this.id = id;
+        this.name = name;
+        this.shelfmark = shelfmark;
+        this.date = date;
+        this.entryLink = entryLink;
+        this.description = description;
     }
 
     public Integer getId() {

@@ -54,18 +54,6 @@ describe("SagaService", () => {
     expect(service).toBeTruthy();
   });
 
-  it("getSagas should return data", () => {
-    service.getSagas().subscribe((result) => {
-      expect(result).toBeTruthy();
-      expect(result.length).toBeGreaterThanOrEqual(1);
-    });
-
-    const req = httpMock.expectOne(getUrl);
-    expect(req.request.method).toBe("GET");
-
-    req.flush(sagaResponseDtos);
-  });
-
   it("getSagaById should return data", () => {
     service.getSagaById(1).subscribe((result) => {
       expect(result).toBeTruthy();

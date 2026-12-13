@@ -1,9 +1,16 @@
 package com.se.riddaradb.character;
 
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
 public class CharacterLocationDto {
 
     Integer locationId;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
+    @NotNull
     String locationName;
+
     Boolean significantAssociation;
 
     public CharacterLocationDto(){}

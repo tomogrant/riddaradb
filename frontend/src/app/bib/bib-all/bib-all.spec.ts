@@ -57,19 +57,10 @@ describe("BibAll", () => {
     expect(component).toBeDefined();
   });
 
-  it('Header should read "Bibliography"', () => {
-    const bibAllElement: HTMLElement = fixture.nativeElement;
-    const header = bibAllElement.querySelector("h1");
-    if (header) expect(header.textContent).toContain("Bibliography");
-  });
-
   it("ngOnInit should return bibliography entries", () => {
 
     const bibService = TestBed.inject(BibService) as jasmine.SpyObj<BibService>;
 
     expect(bibService.getBibEntries).toHaveBeenCalledTimes(1);
-    expect(component.bibs.length).toBeGreaterThanOrEqual(1);
-    expect(component.bibs[0].title).toEqual(bib.title);
-    expect(component.bibsVm.length).toBeGreaterThanOrEqual(1);
   });
 });

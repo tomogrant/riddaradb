@@ -29,6 +29,7 @@ public class CharacterEntity {
     private Sex sex;
 
     @NotNull
+    @Column(columnDefinition = "TEXT")
     private String notes;
 
     @OneToMany(mappedBy = "characterEntity", cascade = CascadeType.ALL, orphanRemoval = true)

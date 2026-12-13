@@ -1,8 +1,15 @@
 package com.se.riddaradb.ms;
 
+import jakarta.validation.constraints.Size;
+
 public class MsSagaDto {
+
     private Integer sagaId;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     private String folioNumber;
+
+    @Size(max = 30, message = "Field exceeds 30 characters")
     private String note;
 
     public MsSagaDto(Integer sagaId, String folioNumber, String note) {

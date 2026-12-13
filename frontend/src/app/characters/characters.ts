@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, Signal, signal } from "@angular/core";
+import { Component, computed, DestroyRef, inject, OnInit, Signal, signal } from "@angular/core";
 import { PageHeader } from "../page-header/page-header";
 import { ISagaVersionTitleDto } from "../sagas/common/ISagaVersionTitleDto";
 import { SagaService } from "../sagas/common/saga.service";
@@ -25,6 +25,7 @@ import { ILocationName } from "../locations/ILocationName";
 import { Species } from "./Species";
 import { Sex } from "./Sex";
 import { normaliseText } from "../shared/text-normaliser";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 
 @Component({
   selector: "app-locations",
@@ -38,17 +39,18 @@ export class Characters implements OnInit {
   private authService = inject(AuthService);
   private charactersService = inject(CharactersService);
   private route = inject(ActivatedRoute);
+  private destroyRef = inject(DestroyRef);
 
-  $loggedIn = computed(() => this.authService.$loggedIn());
+  protected $loggedIn = computed(() => this.authService.$loggedIn());
 
-  fragment: string | null = null;
+  protected fragment: string | null = null;
 
-  character: ICharacter = this.initialiseCharacter();
-  characterToDelete: number = 0;
-  charactersPerPage: number = 50;
-  $currentPage = signal<number>(1);
+  protected character: ICharacter = this.initialiseCharacter();
+  private characterToDelete: number = 0;
+  protected charactersPerPage: number = 50;
+  protected $currentPage = signal<number>(1);
 
-  $pageText = computed(() => {
+  protected $pageText = computed(() => {
     const currentPage = this.$currentPage();
     const totalLength = this.$filteredCharacters().length;
 
@@ -58,40 +60,40 @@ export class Characters implements OnInit {
     return totalLength ? `Displaying ${bottomRange}-${topRange} of ${totalLength} characters.` : "";
   });
 
-  filteredLocations: {
+  protected filteredLocations: {
     form: FormGroup;
     index: number;
   }[] = [];
 
-  filteredSagaVersionTitles: ISagaVersionTitleDto[] = [];
+  protected filteredSagaVersionTitles: ISagaVersionTitleDto[] = [];
 
-  locations: ILocationName[] = [];
-  charTrackingId: number = 0;
+  protected locations: ILocationName[] = [];
+  protected charTrackingId: number = 0;
 
-  $sagaVersionTitles = signal<ISagaVersionTitleDto[]>([]);
+  protected $sagaVersionTitles = signal<ISagaVersionTitleDto[]>([]);
 
-  selectASpeciesText: string = "Select a species:";
-  speciesUi: string[] = [];
-  selectASexText: string = "Select a sex:";
-  sexUi: string[] = [];
+  protected selectASpeciesText: string = "Select a species:";
+  protected speciesUi: string[] = [];
+  protected selectASexText: string = "Select a sex:";
+  protected sexUi: string[] = [];
 
-  readonly Mode = Mode;
-  mode: Mode = Mode.NONE;
+  protected readonly Mode = Mode;
+  protected mode: Mode = Mode.NONE;
 
-  initialising: boolean = false;
-  loading: boolean = false;
-  showValidationErrors: boolean = false;
+  protected initialising: boolean = false;
+  protected loading: boolean = false;
+  protected showValidationErrors: boolean = false;
 
-  $characters = signal<ICharacter[]>([]);
+  protected $characters = signal<ICharacter[]>([]);
 
-  $filters = signal({
+  private $filters = signal({
     speciesFilter: [] as string[],
     sexFilter: [] as string[],
     sagaVersionFilter: [] as number[],
   });
 
   //Filtered characters
-  $filteredCharacters = computed(() => {
+  private $filteredCharacters = computed(() => {
     let results = this.$characters();
     const filters = this.$filters();
     const searchTerm = normaliseText(this.$searchForm.searchTerm().value());
@@ -100,7 +102,7 @@ export class Characters implements OnInit {
       (character) =>
         //Species filter
         (!filters.speciesFilter.length || filters.speciesFilter.includes(this.mapSpeciesToUi(character.species))) &&
-        //Species filter
+        //Sex filter
         (!filters.sexFilter.length || filters.sexFilter.includes(this.mapSexToUi(character.sex))) &&
         //Saga version filter
         (!filters.sagaVersionFilter.length ||
@@ -114,7 +116,7 @@ export class Characters implements OnInit {
   });
 
   //Characters coupled with saga versions for display
-  $charactersDisplay = computed(() => {
+  private $charactersWithSagas = computed(() => {
     return [...this.$filteredCharacters()].map((character) => ({
       ...character,
       sagaVersions: this.$sagaVersionTitles().filter((sagaVersion) =>
@@ -124,20 +126,20 @@ export class Characters implements OnInit {
   });
 
   //Characters and sagas paginated
-  $charactersPaginated = computed(() => {
+  protected $charactersPaginated = computed(() => {
     const startIndex = (this.$currentPage() - 1) * this.charactersPerPage;
     const endIndex = startIndex + this.charactersPerPage;
 
-    return this.$charactersDisplay().slice(startIndex, endIndex);
+    return this.$charactersWithSagas().slice(startIndex, endIndex);
   });
 
-  $totalPages: Signal<number> = computed(() => {
-    const pages = Math.ceil(this.$charactersDisplay().length / this.charactersPerPage);
+  protected $totalPages: Signal<number> = computed(() => {
+    const pages = Math.ceil(this.$charactersWithSagas().length / this.charactersPerPage);
 
     return pages ? pages : 1;
   });
 
-  $pagesIterable = computed(() => {
+  protected $pagesIterable = computed(() => {
     return Array.from(
       {
         length: this.$totalPages(),
@@ -146,28 +148,28 @@ export class Characters implements OnInit {
     );
   });
 
-  $speciesFilterActive = computed(() => {
+  protected $speciesFilterActive = computed(() => {
     return this.$filters().speciesFilter.length > 0;
   });
 
-  $sexFilterActive = computed(() => {
+  protected $sexFilterActive = computed(() => {
     return this.$filters().sexFilter.length > 0;
   });
 
-  $sagaVersionFilterActive = computed(() => {
+  protected $sagaVersionFilterActive = computed(() => {
     return this.$filters().sagaVersionFilter.length > 0;
   });
 
   //Forms
-  $searchModel = signal({
+  protected $searchModel = signal({
     searchTerm: "",
   });
 
-  $searchForm = form(this.$searchModel, (schemaPath) => {
+  protected $searchForm = form(this.$searchModel, (schemaPath) => {
     debounce(schemaPath.searchTerm, 250);
   });
 
-  editForm = new FormGroup({
+  protected editForm = new FormGroup({
     id: new FormControl<number | null>({ value: null, disabled: true }),
     name: new FormControl<string>("", {
       nonNullable: true,
@@ -188,39 +190,39 @@ export class Characters implements OnInit {
     sagaVersionIds: new FormControl<number[]>([], { nonNullable: true }),
   });
 
-  get id(): FormControl<number | null> {
+  protected get id(): FormControl<number | null> {
     return this.editForm.controls.id;
   }
 
-  get name(): FormControl<string> {
+  protected get name(): FormControl<string> {
     return this.editForm.controls.name;
   }
 
-  get species(): FormControl<string> {
+  protected get species(): FormControl<string> {
     return this.editForm.controls.species;
   }
 
-  get sex(): FormControl<string> {
+  protected get sex(): FormControl<string> {
     return this.editForm.controls.sex;
   }
 
-  get notes(): FormControl<string> {
+  protected get notes(): FormControl<string> {
     return this.editForm.controls.notes;
   }
 
-  get locationFormFilter(): FormControl<string> {
+  protected get locationFormFilter(): FormControl<string> {
     return this.editForm.controls.locationFormFilter;
   }
 
-  get locationForms(): FormArray<FormGroup> {
+  protected get locationForms(): FormArray<FormGroup> {
     return this.editForm.controls.locationForms;
   }
 
-  get sagaVersionFormFilter(): FormControl<string> {
+  protected get sagaVersionFormFilter(): FormControl<string> {
     return this.editForm.controls.sagaVersionFormFilter;
   }
 
-  get sagaVersionIds(): FormControl<number[]> {
+  protected get sagaVersionIds(): FormControl<number[]> {
     return this.editForm.controls.sagaVersionIds;
   }
 
@@ -228,7 +230,7 @@ export class Characters implements OnInit {
     this.initialise();
   }
 
-  async initialise() {
+  private async initialise() {
     this.route.fragment.subscribe((frag) => {
       this.fragment = frag;
     });
@@ -249,11 +251,11 @@ export class Characters implements OnInit {
       this.sexUi.push(this.mapSexToUi(sex));
     });
 
-    this.locationFormFilter.valueChanges.pipe(debounceTime(250), distinctUntilChanged()).subscribe({
+    this.locationFormFilter.valueChanges.pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (value) => this.updateLocationFormFilter(value ? String(value).trim().toLowerCase() : ""),
     });
 
-    this.sagaVersionFormFilter.valueChanges.pipe(debounceTime(250), distinctUntilChanged()).subscribe({
+    this.sagaVersionFormFilter.valueChanges.pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (value) => this.updateSagaVersionFormFilter(value ? String(value).trim().toLowerCase() : ""),
     });
 
@@ -274,7 +276,7 @@ export class Characters implements OnInit {
     }
   }
 
-  async addCharacter() {
+  protected async addCharacter() {
     if (!await this.authService.isAuthenticated()) return;
 
     this.mode = Mode.ADD;
@@ -286,7 +288,7 @@ export class Characters implements OnInit {
     this.openAddEditModal();
   }
 
-  async editCharacter(id: number) {
+  protected async editCharacter(id: number) {
     if (!await this.authService.isAuthenticated()) return;
 
     this.mode = Mode.EDIT;
@@ -314,15 +316,15 @@ export class Characters implements OnInit {
     }
   }
 
-  mapSpeciesToUi(species: Species): string {
+  protected mapSpeciesToUi(species: Species): string {
     return (String(species).charAt(0) + String(species.slice(1).toLowerCase())).replace("_", " ");
   }
 
-  mapSpeciesFromUi(species: string): Species {
+  protected mapSpeciesFromUi(species: string): Species {
     return species.toUpperCase().replace(" ", "_") as Species;
   }
 
-  mapSexToUi(sex: Sex): string {
+  protected mapSexToUi(sex: Sex): string {
     if (sex === "N_A") {
       return "N/A";
     } else {
@@ -330,11 +332,11 @@ export class Characters implements OnInit {
     }
   }
 
-  mapSexFromUi(sex: string): Sex {
+  protected mapSexFromUi(sex: string): Sex {
     return sex.toUpperCase().replace("/", "_") as Sex;
   }
 
-  scrollToCharacter() {
+  private scrollToCharacter() {
     setTimeout(() => {
       const characterRowId = `entry-${this.fragment}`;
       const characterRow = document.getElementById(characterRowId);
@@ -346,13 +348,13 @@ export class Characters implements OnInit {
     }, 100);
   }
 
-  goToPage(page: number) {
+  protected goToPage(page: number) {
     if (page >= 1 && page <= this.$totalPages()) {
       this.$currentPage.update(() => page);
     }
   }
 
-  clearAllFilters() {
+  protected clearAllFilters() {
     this.$filters.update((current) => {
       return {
         ...current,
@@ -366,7 +368,7 @@ export class Characters implements OnInit {
     this.$currentPage.set(1);
   }
 
-  toggleSpeciesFilter(species: string) {
+  protected toggleSpeciesFilter(species: string) {
     this.$filters.update((current) => {
       const speciesFilter = current.speciesFilter.includes(species)
         ? current.speciesFilter.filter((speciesInFilter) => speciesInFilter !== species)
@@ -378,7 +380,7 @@ export class Characters implements OnInit {
     });
   }
 
-  toggleSexFilter(sex: string) {
+  protected toggleSexFilter(sex: string) {
     this.$filters.update((current) => {
       const sexFilter = current.sexFilter.includes(sex)
         ? current.sexFilter.filter((sexInFilter) => sexInFilter !== sex)
@@ -390,15 +392,15 @@ export class Characters implements OnInit {
     });
   }
 
-  speciesCheckboxChecked(species: string) {
+  protected speciesCheckboxChecked(species: string) {
     return this.$filters().speciesFilter.includes(species);
   }
 
-  sexCheckboxChecked(sex: string) {
+  protected sexCheckboxChecked(sex: string) {
     return this.$filters().sexFilter.includes(sex);
   }
 
-  clearSpeciesFilter() {
+  protected clearSpeciesFilter() {
     this.$filters.update((current) => ({
       ...current,
       speciesFilter: [],
@@ -407,7 +409,7 @@ export class Characters implements OnInit {
     this.$currentPage.set(1);
   }
 
-  clearSexFilter() {
+  protected clearSexFilter() {
     this.$filters.update((current) => ({
       ...current,
       sexFilter: [],
@@ -416,7 +418,7 @@ export class Characters implements OnInit {
     this.$currentPage.set(1);
   }
 
-  toggleSagaVersionFilter(sagaVersionId: number) {
+  protected toggleSagaVersionFilter(sagaVersionId: number) {
     this.$filters.update((current) => {
       const sagaVersionFilter = current.sagaVersionFilter.includes(sagaVersionId)
         ? current.sagaVersionFilter.filter((idInFilter) => idInFilter !== sagaVersionId)
@@ -428,11 +430,11 @@ export class Characters implements OnInit {
     });
   }
 
-  sagaVersionCheckboxChecked(sagaVersionId: number) {
+  protected sagaVersionCheckboxChecked(sagaVersionId: number) {
     return this.$filters().sagaVersionFilter.includes(sagaVersionId);
   }
 
-  clearSagaVersionFilter() {
+  protected clearSagaVersionFilter() {
     this.$filters.update((current) => ({
       ...current,
       sagaVersionFilter: [],
@@ -441,7 +443,7 @@ export class Characters implements OnInit {
     this.$currentPage.set(1);
   }
 
-  initialiseCharacter(): ICharacter {
+  private initialiseCharacter(): ICharacter {
     return {
       id: null,
       name: "",
@@ -453,7 +455,7 @@ export class Characters implements OnInit {
     };
   }
 
-  populateLocationForms() {
+  private populateLocationForms() {
     this.locationForms.clear();
     this.locations.forEach((loc) => {
       const locationForm = this.createLocationForm(loc);
@@ -464,7 +466,7 @@ export class Characters implements OnInit {
     });
   }
 
-  createLocationForm(location: ILocationName): FormGroup {
+  private createLocationForm(location: ILocationName): FormGroup {
     const locAssignedToChar = this.character.characterLocationDtos.find((loc) => loc.locationId == location.id);
     const selected = !!locAssignedToChar;
 
@@ -480,8 +482,8 @@ export class Characters implements OnInit {
     });
   }
 
-  configureLocationForm(form: FormGroup) {
-    form.get("selected")?.valueChanges.subscribe((selected) => {
+  private configureLocationForm(form: FormGroup) {
+    form.get("selected")?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((selected) => {
       const significantAssociation = form.get("significantAssociation");
 
       if (selected) {
@@ -493,32 +495,32 @@ export class Characters implements OnInit {
     });
   }
 
-  updateLocationFormFilter(searchTerm: string) {
+  private updateLocationFormFilter(searchTerm: string) {
     const term = normaliseText(searchTerm);
     this.filteredLocations = this.locationForms.controls
       .map((form, index) => ({ form: form, index: index }))
       .filter((form) => normaliseText(String(form.form.get("name")?.value)).includes(term));
   }
 
-  updateSagaVersionFormFilter(searchTerm: string) {
+  protected updateSagaVersionFormFilter(searchTerm: string) {
     const term = normaliseText(searchTerm);
     this.filteredSagaVersionTitles = this.$sagaVersionTitles().filter((saga) =>
       normaliseText(saga.title).includes(term),
     );
   }
 
-  sagaVersionChecked(id: number): boolean {
+  protected sagaVersionChecked(id: number): boolean {
     return this.sagaVersionIds.value.includes(id);
   }
 
-  toggleSagaVersion(id: number) {
+  protected toggleSagaVersion(id: number) {
     const ids: number[] = this.sagaVersionIds.value;
 
     //If sagaIds form includes id, filter it out. If not, add it.
     this.sagaVersionIds.setValue(ids.includes(id) ? ids.filter((idsInForm) => idsInForm !== id) : [...ids, id]);
   }
 
-  openAddEditModal() {
+  protected openAddEditModal() {
     var addEditModal = document.getElementById("addEditCharacter");
     if (addEditModal != null) {
       var modal = Modal.getOrCreateInstance(addEditModal);
@@ -528,7 +530,7 @@ export class Characters implements OnInit {
     }
   }
 
-  closeAddEditModal() {
+  protected closeAddEditModal() {
     var addEditModal = document.getElementById("addEditCharacter");
     if (addEditModal != null) {
       var modal = Modal.getInstance(addEditModal);
@@ -538,7 +540,7 @@ export class Characters implements OnInit {
     }
   }
 
-  async openDeleteModal(id: number) {
+  protected async openDeleteModal(id: number) {
     if (!await this.authService.isAuthenticated()) return;
 
     this.characterToDelete = id;
@@ -549,7 +551,7 @@ export class Characters implements OnInit {
     }
   }
 
-  closeDeleteModal() {
+  protected closeDeleteModal() {
     var deleteModal = document.getElementById("deleteCharacter");
     if (deleteModal != null) {
       var modal = Modal.getInstance(deleteModal);
@@ -557,7 +559,7 @@ export class Characters implements OnInit {
     }
   }
 
-  hideAccordion() {
+  private hideAccordion() {
     const accordions = document.querySelectorAll("#addEditCharacter .accordion-collapse");
 
     accordions.forEach((element) => {
@@ -566,7 +568,7 @@ export class Characters implements OnInit {
     });
   }
 
-  submitAddOrEdit() {
+  protected submitAddOrEdit() {
     this.name.updateValueAndValidity();
     this.species.updateValueAndValidity();
     this.sex.updateValueAndValidity();
@@ -597,7 +599,7 @@ export class Characters implements OnInit {
     }
   }
 
-  async getCharacters() {
+  private async getCharacters() {
     const characters = await firstValueFrom(this.charactersService.getCharacters()).catch((err) => {
       console.log("Error fetching characters: " + JSON.stringify(err));
     });
@@ -607,7 +609,7 @@ export class Characters implements OnInit {
     }
   }
 
-  async getLocationNames() {
+  private async getLocationNames() {
     const locations = await firstValueFrom(this.locationsService.getLocationNames()).catch((err) => {
       console.log("Error fetching characters: " + JSON.stringify(err));
     });
@@ -617,7 +619,7 @@ export class Characters implements OnInit {
     }
   }
 
-  async getSagaVersionTitles() {
+  private async getSagaVersionTitles() {
     const sagaVersionTitles = await firstValueFrom(this.sagaService.getSagaVersionTitles()).catch((err) => {
       console.log("Error fatching sagas: " + JSON.stringify(err));
     });
@@ -632,10 +634,11 @@ export class Characters implements OnInit {
     }
   }
 
-  postCharacter() {
+  private postCharacter() {
     this.loading = true;
     this.charactersService.postCharacter(this.character).subscribe({
       next: (character) => {
+        this.charactersService.invalidateCache();
         this.loading = false;
         this.closeAddEditModal();
         console.log("Saved successfully: " + JSON.stringify(character));
@@ -656,10 +659,11 @@ export class Characters implements OnInit {
     });
   }
 
-  updateCharacter() {
+  private updateCharacter() {
     this.loading = true;
     this.charactersService.putCharacter(this.character).subscribe({
       next: (character) => {
+        this.charactersService.invalidateCache();
         this.loading = false;
         this.closeAddEditModal();
         console.log("Updated successfully: " + JSON.stringify(character));
@@ -684,11 +688,12 @@ export class Characters implements OnInit {
     });
   }
 
-  deleteCharacter() {
+  protected deleteCharacter() {
     this.closeDeleteModal();
 
     this.charactersService.deleteCharacter(this.characterToDelete).subscribe({
       next: () => {
+        this.charactersService.invalidateCache();
         const deletedCharacterIndex = this.$characters().findIndex((char) => char.id === this.characterToDelete);
         if (deletedCharacterIndex >= 0) {
           this.$characters.update((current) => {
@@ -702,7 +707,7 @@ export class Characters implements OnInit {
     });
   }
 
-  speciesNotSelected(): ValidatorFn {
+  private speciesNotSelected(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       const value = control.value;
 
@@ -718,7 +723,7 @@ export class Characters implements OnInit {
     };
   }
 
-  sexNotSelected(): ValidatorFn {
+  private sexNotSelected(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       const value = control.value;
 

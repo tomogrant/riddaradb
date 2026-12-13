@@ -240,6 +240,8 @@
                   class="form-control"
                   formControlName="pageAuthor"
                   placeholder="Page author"
+                  maxlength="255"
+                  data-testid="page-author-field"
                   [class.invalid-input]="pageAuthor.invalid && showValidationErrors" />
                 @if (translatedTitle.invalid && showValidationErrors) {
                   @if (pageAuthor.hasError("required")) {
@@ -259,6 +261,8 @@
                   class="form-control"
                   formControlName="title"
                   placeholder="Original title"
+                  maxlength="255"
+                  data-testid="title-field"
                   [class.invalid-input]="title.invalid && showValidationErrors" />
                 @if (title.invalid && showValidationErrors) {
                   @if (title.hasError("required")) {
@@ -282,6 +286,8 @@
                   class="form-control"
                   formControlName="translatedTitle"
                   placeholder="Translated title"
+                  maxlength="255"
+                  data-testid="translated-title-field"
                   [class.invalid-input]="translatedTitle.invalid && showValidationErrors" />
                 @if (translatedTitle.invalid && showValidationErrors) {
                   @if (translatedTitle.hasError("required")) {
@@ -305,6 +311,7 @@
                       class="form-control"
                       formControlName="abbreviation"
                       placeholder="Abbreviation"
+                      maxlength="15"
                       [class.invalid-input]="sagaVersionForms.controls[0].invalid && showValidationErrors" />
                     @if (sagaVersionForms.controls[0].get("abbreviation")?.invalid && showValidationErrors) {
                       @if (sagaVersionForms.controls[0].get("abbreviation")?.hasError("required")) {
@@ -369,6 +376,7 @@
                       ['bold', 'italic', 'underline'],
                       [{ list: 'ordered' }, { list: 'bullet' }],
                       [{ script: 'sub' }, { script: 'super' }],
+                      ['link']
                     ],
                   }"></quill-editor>
               </div>
@@ -461,6 +469,7 @@
                                   type="text"
                                   class="form-control"
                                   formControlName="folioNumber"
+                                  maxlength="255"
                                   [class.invalid-input]="
                                     msForm.form.get('folioNumber')?.invalid && showValidationErrors
                                   " />
@@ -474,7 +483,7 @@
                               </div>
 
                               <div class="col">
-                                <input type="text" class="form-control" formControlName="note" />
+                                <input type="text" class="form-control" formControlName="note" maxlength="30"/>
                               </div>
                             </div>
                           }
@@ -618,6 +627,8 @@
                           formControlName="title"
                           id="saga-version-title"
                           placeholder="Saga version title"
+                          maxlength="255"
+                          [attr.data-testid]="'saga-version-title-' + i"
                           [class.invalid-input]="sagaVersionForm.get('title')?.invalid && showValidationErrors" />
                         @if (sagaVersionForm.get("title")?.invalid && showValidationErrors) {
                           @if (sagaVersionForm.get("title")?.hasError("required")) {
@@ -643,6 +654,8 @@
                           class="form-control"
                           formControlName="abbreviation"
                           placeholder="Abbreviation"
+                          maxlength="15"
+                          [attr.data-testid]="'saga-version-abbreviation-' + i"
                           [class.invalid-input]="
                             sagaVersionForm.get('abbreviation')?.invalid && showValidationErrors
                           " />
@@ -663,6 +676,7 @@
                           class="form-select"
                           formControlName="date"
                           id="saga-version-date"
+                          [attr.data-testid]="'saga-version-date-' + i"
                           [class.invalid-input]="sagaVersionForm.get('date')?.invalid && showValidationErrors">
                           <option [value]="selectADateText" disabled>{{ selectADateText }}</option>
                           @for (sagaDate of sagaDatesUi; track $index) {
@@ -705,6 +719,7 @@
                               ['bold', 'italic', 'underline'],
                               [{ list: 'ordered' }, { list: 'bullet' }],
                               [{ script: 'sub' }, { script: 'super' }],
+                              ['link']
                             ],
                           }"></quill-editor>
                       </div>

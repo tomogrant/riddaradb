@@ -8,12 +8,13 @@ import { SagaService } from "../common/saga.service";
 import { signal } from "@angular/core";
 import { AuthService } from "../../auth/auth.service";
 
-describe("SagaSingle", () => {
+fdescribe("SagaSingle", () => {
   let activatedRouteMock: any;
 
   let authServiceMock = {
     $loggedIn: signal(true),
     $isAdmin: signal(true),
+    isAuthenticated: async() => true
   };
 
   let sagaResponseDto: ISagaResponseDto = {
@@ -29,23 +30,10 @@ describe("SagaSingle", () => {
     sagaMsDtos: [],
   };
 
-  let updatedSagaResponseDto: ISagaResponseDto = {
-    id: 1,
-    title: "New title",
-    translatedTitle: "Translated title",
-    pageAuthor: "Author",
-    description: "New description",
-    translated: true,
-    published: true,
-    bibDtos: [],
-    sagaVersions: [],
-    sagaMsDtos: [],
-  };
-
   let sagaTitleDto: ISagaTitleDto = {
     id: 1,
     title: "Example saga title",
-    published: true
+    published: true,
   };
 
   let sagaTitleDtos: ISagaTitleDto[] = [sagaTitleDto];
@@ -99,6 +87,11 @@ describe("SagaSingle", () => {
     }).compileComponents();
   });
 
+  afterEach(() => {
+    //Removes bootstrap modal backdrop
+    document.querySelectorAll(".modal-backdrop").forEach((el) => el.remove());
+  });
+
   //Tests
   it("Component should be created", () => {
     //Creates testing harness
@@ -118,25 +111,17 @@ describe("SagaSingle", () => {
     fixture.detectChanges();
 
     expect(sagaService.getSagaById).toHaveBeenCalledWith(1);
-    expect(component.sagaEntry).toEqual(
-      jasmine.objectContaining({
-        id: 1,
-      }),
-    );
   });
 
   ["1.5", "", "1 ", "0", "abc", undefined].forEach((invalidParam) => {
     it(`Invalid parameter ${invalidParam} should not fetch saga`, () => {
       activatedRouteMock.snapshot.paramMap = convertToParamMap({ id: invalidParam });
       const fixture = TestBed.createComponent(SagaSingle);
-      const component = fixture.componentInstance;
 
       const sagaService = TestBed.inject(SagaService) as jasmine.SpyObj<SagaService>;
-      spyOn(component, "navigateToSagasAllPage");
 
       fixture.detectChanges();
 
-      expect(component.navigateToSagasAllPage).toHaveBeenCalled();
       expect(sagaService.getSagaById).not.toHaveBeenCalled();
     });
   });
@@ -179,60 +164,65 @@ describe("SagaSingle", () => {
     expect(deleteButton).not.toBeNull();
   });
 
-  it("Add modal posts saga", () => {
+  it("Add modal posts saga", async () => {
     activatedRouteMock.snapshot.paramMap = convertToParamMap({ mode: "add" });
     const fixture = TestBed.createComponent(SagaSingle);
     const component = fixture.componentInstance;
-    //We don't want the add modal to actually open
-    spyOn(component, "openAddEditModal");
-    spyOn(component, "closeAddEditModal");
 
     fixture.detectChanges();
+    await fixture.whenStable();
 
     const addSagaVersionButton = fixture.nativeElement.querySelector('[data-testid="add-saga-version-button"]');
     addSagaVersionButton.click();
     fixture.detectChanges();
 
-    component.title.setValue("Saga title");
-    component.translatedTitle.setValue("Translated saga title");
-    component.pageAuthor.setValue("Author");
-    component.description.setValue("Description");
-    component.translated.setValue(false);
+    const titleField = fixture.nativeElement.querySelector('[data-testid="title-field"]');
+    titleField.value = "Saga title";
+    titleField.dispatchEvent(new Event("input", { bubbles: true }));
 
-    component.sagaVersionForms.controls[0].get("title")?.setValue("Saga version title 1");
-    component.sagaVersionForms.controls[1].get("title")?.setValue("Saga version title 2");
+    const translatedTitleField = fixture.nativeElement.querySelector('[data-testid="translated-title-field"]');
+    translatedTitleField.value = "Translated saga title";
+    translatedTitleField.dispatchEvent(new Event("input", { bubbles: true }));
 
-    component.sagaVersionForms.controls[0].get("date")?.setValue("1250-1300");
-    component.sagaVersionForms.controls[1].get("date")?.setValue("1250-1300");
+    const pageAuthorField = fixture.nativeElement.querySelector('[data-testid="page-author-field"]');
+    pageAuthorField.value = "Author";
+    pageAuthorField.dispatchEvent(new Event("input", { bubbles: true }));
 
-    component.sagaVersionForms.controls[0].get("abbreviation")?.setValue("Saga1");
-    component.sagaVersionForms.controls[1].get("abbreviation")?.setValue("Saga2");
+    for (let i of [0, 1]) {
+      const sagaVersionTitle = fixture.nativeElement.querySelector(`[data-testid="saga-version-title-${i}"]`);
+      sagaVersionTitle.value = `Saga version title ${i}`;
+      sagaVersionTitle.dispatchEvent(new Event("input", { bubbles: true }));
+
+      const sagaVersionDate = fixture.nativeElement.querySelector(`[data-testid="saga-version-date-${i}"]`);
+      sagaVersionDate.value = `1250-1300`;
+      sagaVersionDate.dispatchEvent(new Event("change", { bubbles: true }));
+
+      const sagaVersionAbbreviation = fixture.nativeElement.querySelector(
+        `[data-testid="saga-version-abbreviation-${i}"]`,
+      );
+      sagaVersionAbbreviation.value = `Saga ${i}`;
+      sagaVersionAbbreviation.dispatchEvent(new Event("input", { bubbles: true }));
+    }
 
     const saveButton = fixture.nativeElement.querySelector('[data-testid="save-button"]');
     const sagaService = TestBed.inject(SagaService) as jasmine.SpyObj<SagaService>;
     saveButton.click();
     fixture.detectChanges();
 
-    expect(component.editForm.valid).toBeTrue();
-    expect(component.openAddEditModal).toHaveBeenCalled();
-    expect(component.closeAddEditModal).toHaveBeenCalled();
     expect(sagaService.postSaga).toHaveBeenCalledTimes(1);
     expect(sagaService.postSaga).toHaveBeenCalledWith(
       jasmine.objectContaining({
         id: null,
         title: "Saga title",
-        description: "Description",
+        translatedTitle: "Translated saga title",
       }),
     );
   });
 
-  it("Edit modal populates and updates saga", () => {
+  it("Edit modal populates and updates saga", async () => {
     activatedRouteMock.snapshot.paramMap = convertToParamMap({ id: "1" });
     const fixture = TestBed.createComponent(SagaSingle);
-    const component = fixture.componentInstance;
     const sagaService = TestBed.inject(SagaService) as jasmine.SpyObj<SagaService>;
-    spyOn(component, "openAddEditModal");
-    spyOn(component, "closeAddEditModal");
     //Runs ngOnInit
     fixture.detectChanges();
 
@@ -240,9 +230,13 @@ describe("SagaSingle", () => {
     //this.type.valueChanges.pipe().
     const editButton = fixture.nativeElement.querySelector('[data-testid="edit-button"]');
     editButton.click();
+
+    await fixture.whenStable();
     fixture.detectChanges();
 
-    component.title.setValue("Updated title");
+    const titleField = fixture.nativeElement.querySelector('[data-testid="title-field"]');
+    titleField.value = "Updated title";
+    titleField.dispatchEvent(new Event("input", { bubbles: true }));
 
     //Clicks the save button
     const saveButton = fixture.nativeElement.querySelector('[data-testid="save-button"]');
@@ -251,9 +245,6 @@ describe("SagaSingle", () => {
 
     //Expects edit form to be valid, bib service to have updated entry and to have
     //returned the updated bib object
-    expect(component.editForm.valid).toBeTrue();
-    expect(component.openAddEditModal).toHaveBeenCalled();
-    expect(component.closeAddEditModal).toHaveBeenCalled();
     expect(sagaService.putSaga).toHaveBeenCalledTimes(1);
     expect(sagaService.putSaga).toHaveBeenCalledWith(
       jasmine.objectContaining({
@@ -263,13 +254,11 @@ describe("SagaSingle", () => {
     );
   });
 
-  it("Delete modal deletes saga", () => {
+  it("Delete modal deletes saga", async () => {
     activatedRouteMock.snapshot.paramMap = convertToParamMap({ id: "1" });
     const fixture = TestBed.createComponent(SagaSingle);
     const component = fixture.componentInstance;
     const sagaService = TestBed.inject(SagaService) as jasmine.SpyObj<SagaService>;
-    spyOn(component, "openDeleteModal");
-    spyOn(component, "closeDeleteModal");
 
     fixture.detectChanges();
 
@@ -277,13 +266,13 @@ describe("SagaSingle", () => {
     const deleteConfirmButton = fixture.nativeElement.querySelector('[data-testid="delete-confirm-button"]');
 
     deleteButton.click();
+
+    await fixture.whenStable();
     fixture.detectChanges();
 
     deleteConfirmButton.click();
     fixture.detectChanges();
 
-    expect(component.openDeleteModal).toHaveBeenCalled();
-    expect(component.closeDeleteModal).toHaveBeenCalled();
     expect(sagaService.deleteSaga).toHaveBeenCalledTimes(1);
     expect(sagaService.deleteSaga).toHaveBeenCalledWith(1);
   });

@@ -1,6 +1,6 @@
 import { Component, inject, effect, computed, signal } from "@angular/core";
 import { ActivatedRoute, ParamMap, RouterLink } from "@angular/router";
-import { debounce, form, FormField, required } from "@angular/forms/signals";
+import { debounce, form, FormField, maxLength, required } from "@angular/forms/signals";
 import { MotifNode } from "../motif-node/motif-node";
 import { Modal } from "bootstrap";
 import { MotifStore } from "../common/motif.store";
@@ -42,25 +42,27 @@ export class MotifsAll {
   private route = inject(ActivatedRoute);
   private authService = inject(AuthService);
 
-  $loggedIn = computed(() => this.authService.$loggedIn());
+  protected $loggedIn = computed(() => this.authService.$loggedIn());
 
-  readonly Mode = Mode;
+  protected readonly Mode = Mode;
 
-  showValidationErrors: boolean = false;
-  $initialising = computed(() => this.motifStore.$initialising());
-  $requestLoading = computed(() => this.motifStore.$requestLoading());
-  $searchLoading = computed(() => this.motifStore.$searchLoading());
-  $searchActive = computed(() => this.motifStore.$searchActive());
-  $sagas = computed(() => this.motifStore.$sagaTitles());
-  $filteredSagas = computed(() => {
+  protected showValidationErrors: boolean = false;
+  protected $initialising = computed(() => this.motifStore.$initialising());
+  protected $requestLoading = computed(() => this.motifStore.$requestLoading());
+  protected $searchLoading = computed(() => this.motifStore.$searchLoading());
+  protected $searchActive = computed(() => this.motifStore.$searchActive());
+  private $sagas = computed(() => this.motifStore.$sagaTitles());
+  protected $filteredSagas = computed(() => {
     const sagas = this.$sagas();
-    return sagas.filter(saga => normaliseText(saga.title).includes(normaliseText(this.filterForm.filterTerm().value())));
+    return sagas.filter((saga) =>
+      normaliseText(saga.title).includes(normaliseText(this.filterForm.filterTerm().value())),
+    );
   });
-  $sagaMap = computed(() => new Map(this.$sagas().map((saga) => [saga.id, saga])));
+  protected $sagaMap = computed(() => new Map(this.$sagas().map((saga) => [saga.id, saga])));
 
   //Array signal for convenient display of pinboard.
   //There were too many data sources so this centralises everything.
-  $pinnedNodesDisplay = computed(() => {
+  protected $pinnedNodesDisplay = computed(() => {
     return Array.from(this.$pinnedNodes().values()).map((node) => ({
       ...node,
       motifSagas: node.motifSagas
@@ -74,36 +76,38 @@ export class MotifsAll {
     }));
   });
 
-  $editModel = signal<IMotifForm>(this.createNewMotifForm());
+  protected $editModel = signal<IMotifForm>(this.createNewMotifForm());
 
-  editForm = form(this.$editModel, (fieldPath) => {
-    (required(fieldPath.motifCode),
-      { message: "Motif code is required." },
-      required(fieldPath.motifName),
-      { message: "Motif name is required." });
+  protected editForm = form(this.$editModel, (fieldPath) => {
+    required(fieldPath.motifCode, { message: "Motif code is required." });
+    required(fieldPath.motifName, { message: "Motif name is required." });
+
+    maxLength(fieldPath.motifCode, 255);
+    maxLength(fieldPath.motifName, 255);
+    maxLength(fieldPath.description, 5000);
   });
 
-  $searchModel = signal({
+  protected $searchModel = signal({
     searchTerm: "",
   });
 
-  $filterModel = signal({
+  protected $filterModel = signal({
     filterTerm: "",
   });
 
-  searchForm = form(this.$searchModel);
-  filterForm = form(this.$filterModel, (schemaPath) => {
+  protected searchForm = form(this.$searchModel);
+  protected filterForm = form(this.$filterModel, (schemaPath) => {
     debounce(schemaPath.filterTerm, 250);
   });
 
   //SIGNALS
-  $rootIds = this.motifStore.$rootIds;
-  $modalState = computed(() => this.motifModalService.$modalState());
-  $pinnedNodes = computed(() => this.motifStore.$pinnedNodes());
-  $searchMessage = computed(() => this.motifStore.$searchMessage());
-  $showColourCoding = computed(() => this.motifStore.$showColourCoding());
+  protected $rootIds = this.motifStore.$rootIds;
+  protected $modalState = computed(() => this.motifModalService.$modalState());
+  protected $pinnedNodes = computed(() => this.motifStore.$pinnedNodes());
+  protected $searchMessage = computed(() => this.motifStore.$searchMessage());
+  protected $showColourCoding = computed(() => this.motifStore.$showColourCoding());
 
-  readonly selectedSagaMap = computed(() => {
+  protected readonly selectedSagaMap = computed(() => {
     const map = new Map<
       number,
       {
@@ -127,7 +131,7 @@ export class MotifsAll {
   //In the case of editing or deleting, this is the ID of the motif to be edited.
   //If adding a root node via this page, the ID is null as it neither exists
   //nor has a parent.
-  $currentNode = computed(() => {
+  protected $currentNode = computed(() => {
     const state = this.$modalState();
 
     if (state?.motifId == null) {
@@ -141,7 +145,7 @@ export class MotifsAll {
     this.initialise();
   }
 
-  async initialise() {
+  private async initialise() {
     this.searchForm.searchTerm().value.set("");
     await this.motifStore.initialise();
 
@@ -152,7 +156,7 @@ export class MotifsAll {
     this.motifStore.search(searchTerm, true);
   }
 
-  createNewMotifForm(): IMotifForm {
+  private createNewMotifForm(): IMotifForm {
     return {
       motifCode: "",
       motifName: "",
@@ -161,7 +165,7 @@ export class MotifsAll {
     };
   }
 
-  updateSelection(id: number) {
+  protected updateSelection(id: number) {
     //Called when a checkbox next to a saga is clicked. Gets ID from DOM.
     //Removes saga (id, pageChapterNumber) from array or adds
     //with an empty pageChapterNumber
@@ -191,7 +195,7 @@ export class MotifsAll {
     });
   }
 
-  updateBoberg(id: number) {
+  protected updateBoberg(id: number) {
     this.$editModel.update((current) => ({
       ...current,
       sagas: current.sagas.map((saga) => (saga.sagaVersionId === id ? { ...saga, inBoberg: !saga.inBoberg } : saga)),
@@ -199,7 +203,7 @@ export class MotifsAll {
   }
 
   //Called when a page/chapter number field associated with a saga changes
-  updatePageChapterNumber(id: number, pageChapterNumber: string) {
+  protected updatePageChapterNumber(id: number, pageChapterNumber: string) {
     this.$editModel.update((current) => {
       return {
         ...current,
@@ -210,44 +214,44 @@ export class MotifsAll {
     });
   }
 
-  submitSearchRequest() {
+  protected submitSearchRequest() {
     this.motifStore.search(this.$searchModel().searchTerm.trim(), false);
   }
 
-  clearSearch() {
+  protected clearSearch() {
     this.searchForm.searchTerm().value.set("");
     this.motifStore.clearSearch();
   }
 
-  collapseAll() {
+  protected collapseAll() {
     this.motifStore.collapseAll();
   }
 
-  toggleColourCoding() {
+  protected toggleColourCoding() {
     this.motifStore.toggleColourCoding();
   }
 
-  togglePinnedNode(id: number) {
+  protected togglePinnedNode(id: number) {
     this.motifStore.togglePinnedNode(id);
   }
 
-  movePinnedNode(id: number, direction: number) {
+  protected movePinnedNode(id: number, direction: number) {
     this.motifStore.movePinnedNode(id, direction);
   }
 
-  clearPinnedNodes() {
+  protected clearPinnedNodes() {
     this.closeClearPinboardModal();
     this.motifStore.clearPinnedNodes();
   }
 
-  async openAddModal() {
-    if (!await this.authService.isAuthenticated()) return;
+  protected async openAddModal() {
+    if (!(await this.authService.isAuthenticated())) return;
     //No motif ID is passed in here, as we
     //are adding a new root motif
     this.motifModalService.openAddModal();
   }
 
-  setForm() {
+  private setForm() {
     this.showValidationErrors = false;
     this.filterForm.filterTerm().value.set("");
     const currentNode = this.$currentNode();
@@ -266,7 +270,7 @@ export class MotifsAll {
     }
   }
 
-  openAddEditModal() {
+  protected openAddEditModal() {
     const templateModal = document.getElementById("editAddModal");
 
     if (templateModal != null) {
@@ -277,7 +281,7 @@ export class MotifsAll {
     }
   }
 
-  closeAddEditModal() {
+  protected closeAddEditModal() {
     const templateModal = document.getElementById("editAddModal");
 
     if (templateModal != null) {
@@ -288,7 +292,7 @@ export class MotifsAll {
     }
   }
 
-  openDeleteModal() {
+  protected openDeleteModal() {
     const templateModal = document.getElementById("deleteModal");
 
     if (templateModal != null) {
@@ -299,7 +303,7 @@ export class MotifsAll {
     }
   }
 
-  closeModals() {
+  private closeModals() {
     const addEditModal = document.getElementById("editAddModal");
     const deleteModal = document.getElementById("deleteModal");
 
@@ -318,7 +322,7 @@ export class MotifsAll {
     }
   }
 
-  openClearPinboardModal() {
+  protected openClearPinboardModal() {
     const clearPinboardModal = document.getElementById("pinboardModal");
 
     if (clearPinboardModal != null) {
@@ -329,22 +333,22 @@ export class MotifsAll {
     }
   }
 
-  closeClearPinboardModal() {
+  protected closeClearPinboardModal() {
     const clearPinboardModal = document.getElementById("pinboardModal");
 
     if (clearPinboardModal != null) {
       var modal = Modal.getOrCreateInstance(clearPinboardModal);
       if (modal != null) {
-        modal.show();
+        modal.hide();
       }
     }
   }
 
-  setModalStateToClose() {
+  protected setModalStateToClose() {
     this.motifModalService.closeModal();
   }
 
-  submitForm() {
+  protected submitForm() {
     const currentNode = this.$currentNode();
 
     if (this.editForm.motifCode().valid() && this.editForm.motifName().valid()) {
@@ -376,7 +380,7 @@ export class MotifsAll {
     }
   }
 
-  deleteMotif() {
+  protected deleteMotif() {
     const motifId = this.$currentNode()?.id;
 
     if (!motifId) return;

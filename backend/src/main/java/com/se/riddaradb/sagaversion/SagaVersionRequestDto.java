@@ -1,6 +1,7 @@
 package com.se.riddaradb.sagaversion;
 
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -8,16 +9,24 @@ import java.util.Set;
 public class SagaVersionRequestDto {
 
     private Integer id;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     @NotNull
     private String title;
+    @Size(max = 15, message = "Field exceeds 15 characters")
     @NotNull
     private String abbreviation;
+
+    @Size(max = 100000, message = "Field exceeds 255 characters")
     @NotNull
     private String description;
     @NotNull
     private SagaDate date;
+
     private Integer sagaId;
+
     private Set<Integer> characterIds;
+
     private Set<Integer> locationIds;
 
     public SagaVersionRequestDto(Integer id, String title, String abbreviation, String description, SagaDate date) {

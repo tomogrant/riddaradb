@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, Signal, signal } from "@angular/core";
+import { Component, computed, DestroyRef, inject, OnInit, Signal, signal } from "@angular/core";
 import { PageHeader } from "../page-header/page-header";
 import { ILocation } from "./ILocation";
 import { LocationsService } from "./locations.service";
@@ -24,6 +24,7 @@ import { ICharacterName } from "../characters/ICharacterName";
 import { debounce, form, FormField } from "@angular/forms/signals";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import { normaliseText } from "../shared/text-normaliser";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 
 @Component({
   selector: "app-locations",
@@ -37,17 +38,18 @@ export class Locations implements OnInit {
   private authService = inject(AuthService);
   private charactersService = inject(CharactersService);
   private route = inject(ActivatedRoute);
+  private destroyRef = inject(DestroyRef);
 
-  $loggedIn = computed(() => this.authService.$loggedIn());
+  protected $loggedIn = computed(() => this.authService.$loggedIn());
 
-  fragment: string | null = null;
+  private fragment: string | null = null;
 
-  location: ILocation = this.initialiseLocation();
-  locationToDelete: number = 0;
-  locationsPerPage: number = 50;
-  $currentPage = signal<number>(1);
+  private location: ILocation = this.initialiseLocation();
+  private locationToDelete: number = 0;
+  protected locationsPerPage: number = 50;
+  protected $currentPage = signal<number>(1);
 
-  $pageText = computed(() => {
+  protected $pageText = computed(() => {
     const currentPage = this.$currentPage();
     const totalLength = this.$filteredLocations().length;
 
@@ -57,37 +59,37 @@ export class Locations implements OnInit {
     return totalLength ? `Displaying ${bottomRange}-${topRange} of ${totalLength} locations.` : "";
   });
 
-  filteredCharacters: {
+  protected filteredCharacters: {
     form: FormGroup;
     index: number;
   }[] = [];
 
-  filteredSagaVersionTitles: ISagaVersionTitleDto[] = [];
+  protected filteredSagaVersionTitles: ISagaVersionTitleDto[] = [];
 
-  characters: ICharacterName[] = [];
-  charTrackingId: number = 0;
+  private characters: ICharacterName[] = [];
+  protected charTrackingId: number = 0;
 
-  $sagaVersionTitles = signal<ISagaVersionTitleDto[]>([]);
+  protected $sagaVersionTitles = signal<ISagaVersionTitleDto[]>([]);
 
-  selectAContinentText: string = "Select a continent:";
-  continentsUi: string[] = [];
+  protected selectAContinentText: string = "Select a continent:";
+  protected continentsUi: string[] = [];
 
-  readonly Mode = Mode;
-  mode: Mode = Mode.NONE;
+  protected readonly Mode = Mode;
+  protected mode: Mode = Mode.NONE;
 
-  initialising: boolean = false;
-  loading: boolean = false;
-  showValidationErrors: boolean = false;
+  protected initialising: boolean = false;
+  protected loading: boolean = false;
+  protected showValidationErrors: boolean = false;
 
-  $locations = signal<ILocation[]>([]);
+  protected $locations = signal<ILocation[]>([]);
 
-  $filters = signal({
+  protected $filters = signal({
     continentsFilter: [] as string[],
     sagaVersionFilter: [] as number[],
   });
 
   //Filtered locations
-  $filteredLocations = computed(() => {
+  private $filteredLocations = computed(() => {
     let results = this.$locations();
     const filters = this.$filters();
     const searchTerm = normaliseText(this.$searchForm.searchTerm().value());
@@ -110,7 +112,7 @@ export class Locations implements OnInit {
   });
 
   //Locations coupled with saga versions for display
-  $locationsDisplay = computed(() => {
+  private $locationsWithSagas = computed(() => {
     return [...this.$filteredLocations()].map((location) => ({
       ...location,
       sagaVersions: this.$sagaVersionTitles().filter((sagaVersion) => location.sagaVersionIds.includes(sagaVersion.id)),
@@ -118,20 +120,20 @@ export class Locations implements OnInit {
   });
 
   //Locations and sagas paginated
-  $locationsPaginated = computed(() => {
+  protected $locationsPaginated = computed(() => {
     const startIndex = (this.$currentPage() - 1) * this.locationsPerPage;
     const endIndex = startIndex + this.locationsPerPage;
 
-    return this.$locationsDisplay().slice(startIndex, endIndex);
+    return this.$locationsWithSagas().slice(startIndex, endIndex);
   });
 
-  $totalPages: Signal<number> = computed(() => {
-    const pages = Math.ceil(this.$locationsDisplay().length / this.locationsPerPage);
+  protected $totalPages: Signal<number> = computed(() => {
+    const pages = Math.ceil(this.$locationsWithSagas().length / this.locationsPerPage);
 
     return pages ? pages : 1;
   });
 
-  $pagesIterable = computed(() => {
+  protected $pagesIterable = computed(() => {
     return Array.from(
       {
         length: this.$totalPages(),
@@ -140,24 +142,24 @@ export class Locations implements OnInit {
     );
   });
 
-  $continentFilterActive = computed(() => {
+  protected $continentFilterActive = computed(() => {
     return this.$filters().continentsFilter.length > 0;
   });
 
-  $sagaVersionFilterActive = computed(() => {
+  protected $sagaVersionFilterActive = computed(() => {
     return this.$filters().sagaVersionFilter.length > 0;
   });
 
   //Forms
-  $searchModel = signal({
+  protected $searchModel = signal({
     searchTerm: "",
   });
 
-  $searchForm = form(this.$searchModel, (schemaPath) => {
+  protected $searchForm = form(this.$searchModel, (schemaPath) => {
     debounce(schemaPath.searchTerm, 250);
   });
 
-  editForm = new FormGroup({
+  protected editForm = new FormGroup({
     id: new FormControl<number | null>({ value: null, disabled: true }),
     name: new FormControl<string>("", {
       nonNullable: true,
@@ -175,39 +177,39 @@ export class Locations implements OnInit {
     sagaVersionIds: new FormControl<number[]>([], { nonNullable: true }),
   });
 
-  get id(): FormControl<number | null> {
+  protected get id(): FormControl<number | null> {
     return this.editForm.controls.id;
   }
 
-  get name(): FormControl<string> {
+  protected get name(): FormControl<string> {
     return this.editForm.controls.name;
   }
 
-  get translation(): FormControl<string> {
+  protected get translation(): FormControl<string> {
     return this.editForm.controls.translation;
   }
 
-  get continent(): FormControl<string> {
+  protected get continent(): FormControl<string> {
     return this.editForm.controls.continent;
   }
 
-  get notes(): FormControl<string> {
+  protected get notes(): FormControl<string> {
     return this.editForm.controls.notes;
   }
 
-  get characterFormFilter(): FormControl<string> {
+  protected get characterFormFilter(): FormControl<string> {
     return this.editForm.controls.characterFormFilter;
   }
 
-  get characterForms(): FormArray<FormGroup> {
+  protected get characterForms(): FormArray<FormGroup> {
     return this.editForm.controls.characterForms;
   }
 
-  get sagaVersionFormFilter(): FormControl<string> {
+  protected get sagaVersionFormFilter(): FormControl<string> {
     return this.editForm.controls.sagaVersionFormFilter;
   }
 
-  get sagaVersionIds(): FormControl<number[]> {
+  protected get sagaVersionIds(): FormControl<number[]> {
     return this.editForm.controls.sagaVersionIds;
   }
 
@@ -215,7 +217,7 @@ export class Locations implements OnInit {
     this.initialise();
   }
 
-  async initialise() {
+  private async initialise() {
     this.route.fragment.subscribe((frag) => {
       this.fragment = frag;
     });
@@ -232,11 +234,11 @@ export class Locations implements OnInit {
       this.continentsUi.push(this.mapContinentToUi(continent));
     });
 
-    this.characterFormFilter.valueChanges.pipe(debounceTime(250), distinctUntilChanged()).subscribe({
+    this.characterFormFilter.valueChanges.pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (value) => this.updateCharacterFormFilter(value ? String(value).trim().toLowerCase() : ""),
     });
 
-    this.sagaVersionFormFilter.valueChanges.pipe(debounceTime(250), distinctUntilChanged()).subscribe({
+    this.sagaVersionFormFilter.valueChanges.pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (value) => this.updateSagaVersionFormFilter(value ? String(value).trim().toLowerCase() : ""),
     });
 
@@ -252,7 +254,7 @@ export class Locations implements OnInit {
     }
   }
 
-  async addLocation() {
+  protected async addLocation() {
     if (!await this.authService.isAuthenticated()) return;
 
     this.mode = Mode.ADD;
@@ -264,7 +266,7 @@ export class Locations implements OnInit {
     this.openAddEditModal();
   }
 
-  async editLocation(id: number) {
+  protected async editLocation(id: number) {
     if (!await this.authService.isAuthenticated()) return;
 
     this.mode = Mode.EDIT;
@@ -292,7 +294,7 @@ export class Locations implements OnInit {
     }
   }
 
-  mapContinentToUi(continent: Continent): string {
+  protected mapContinentToUi(continent: Continent): string {
     switch (continent) {
       case Continent.EUROPE:
         return "Europe";
@@ -308,7 +310,7 @@ export class Locations implements OnInit {
     }
   }
 
-  mapContinentFromUi(continent: string): Continent {
+  protected mapContinentFromUi(continent: string): Continent {
     switch (continent) {
       case "Europe":
         return Continent.EUROPE;
@@ -324,7 +326,7 @@ export class Locations implements OnInit {
     }
   }
 
-  scrollToLocation() {
+  private scrollToLocation() {
     setTimeout(() => {
       const locationRowId = `entry-${this.fragment}`;
       const locationRow = document.getElementById(locationRowId);
@@ -336,13 +338,13 @@ export class Locations implements OnInit {
     }, 100);
   }
 
-  goToPage(page: number) {
+  protected goToPage(page: number) {
     if (page >= 1 && page <= this.$totalPages()) {
       this.$currentPage.update(() => page);
     }
   }
 
-  clearAllFilters() {
+  protected clearAllFilters() {
     this.$filters.update((current) => {
       return {
         ...current,
@@ -355,7 +357,7 @@ export class Locations implements OnInit {
     this.$currentPage.set(1);
   }
 
-  toggleContinentFilter(continent: string) {
+  protected toggleContinentFilter(continent: string) {
     this.$filters.update((current) => {
       const continentsFilter = current.continentsFilter.includes(continent)
         ? current.continentsFilter.filter((continentInFilter) => continentInFilter !== continent)
@@ -367,11 +369,11 @@ export class Locations implements OnInit {
     });
   }
 
-  continentCheckboxChecked(continent: string) {
+  protected continentCheckboxChecked(continent: string) {
     return this.$filters().continentsFilter.includes(continent);
   }
 
-  clearContinentFilter() {
+  protected clearContinentFilter() {
     this.$filters.update((current) => ({
       ...current,
       continentsFilter: [],
@@ -380,7 +382,7 @@ export class Locations implements OnInit {
     this.$currentPage.set(1);
   }
 
-  toggleSagaVersionFilter(sagaVersionId: number) {
+  protected toggleSagaVersionFilter(sagaVersionId: number) {
     this.$filters.update((current) => {
       const sagaVersionFilter = current.sagaVersionFilter.includes(sagaVersionId)
         ? current.sagaVersionFilter.filter((idInFilter) => idInFilter !== sagaVersionId)
@@ -392,11 +394,11 @@ export class Locations implements OnInit {
     });
   }
 
-  sagaVersionCheckboxChecked(sagaVersionId: number) {
+  protected sagaVersionCheckboxChecked(sagaVersionId: number) {
     return this.$filters().sagaVersionFilter.includes(sagaVersionId);
   }
 
-  clearSagaVersionFilter() {
+  protected clearSagaVersionFilter() {
     this.$filters.update((current) => ({
       ...current,
       sagaVersionFilter: [],
@@ -405,7 +407,7 @@ export class Locations implements OnInit {
     this.$currentPage.set(1);
   }
 
-  initialiseLocation(): ILocation {
+  private initialiseLocation(): ILocation {
     return {
       id: null,
       name: "",
@@ -417,7 +419,7 @@ export class Locations implements OnInit {
     };
   }
 
-  populateCharacterForms() {
+  private populateCharacterForms() {
     this.characterForms.clear();
     this.characters.forEach((char) => {
       const characterForm = this.createCharacterForm(char);
@@ -428,7 +430,7 @@ export class Locations implements OnInit {
     });
   }
 
-  createCharacterForm(char: ICharacterName): FormGroup {
+  private createCharacterForm(char: ICharacterName): FormGroup {
     const charAssignedToLocation = this.location.locationCharacterDtos.find(
       (character) => character.characterId == char.id,
     );
@@ -446,8 +448,8 @@ export class Locations implements OnInit {
     });
   }
 
-  configureCharacterForm(form: FormGroup) {
-    form.get("selected")?.valueChanges.subscribe((selected) => {
+  private configureCharacterForm(form: FormGroup) {
+    form.get("selected")?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((selected) => {
       const significantAssociation = form.get("significantAssociation");
 
       if (selected) {
@@ -459,30 +461,30 @@ export class Locations implements OnInit {
     });
   }
 
-  updateCharacterFormFilter(searchTerm: string) {
+  private updateCharacterFormFilter(searchTerm: string) {
     this.filteredCharacters = this.characterForms.controls
       .map((form, index) => ({ form: form, index: index }))
       .filter((form) => normaliseText(String(form.form.get("name")?.value)).includes(normaliseText(searchTerm)));
   }
 
-  updateSagaVersionFormFilter(searchTerm: string) {
+  protected updateSagaVersionFormFilter(searchTerm: string) {
     this.filteredSagaVersionTitles = this.$sagaVersionTitles().filter((saga) =>
       normaliseText(saga.title).includes(normaliseText(searchTerm)),
     );
   }
 
-  sagaVersionChecked(id: number): boolean {
+  protected sagaVersionChecked(id: number): boolean {
     return this.sagaVersionIds.value.includes(id);
   }
 
-  toggleSagaVersion(id: number) {
+  protected toggleSagaVersion(id: number) {
     const ids: number[] = this.sagaVersionIds.value;
 
     //If sagaIds form includes id, filter it out. If not, add it.
     this.sagaVersionIds.setValue(ids.includes(id) ? ids.filter((idsInForm) => idsInForm !== id) : [...ids, id]);
   }
 
-  openAddEditModal() {
+  protected openAddEditModal() {
     var addEditModal = document.getElementById("addEditLocation");
     if (addEditModal != null) {
       var modal = Modal.getOrCreateInstance(addEditModal);
@@ -492,7 +494,7 @@ export class Locations implements OnInit {
     }
   }
 
-  closeAddEditModal() {
+  protected closeAddEditModal() {
     var addEditModal = document.getElementById("addEditLocation");
     if (addEditModal != null) {
       var modal = Modal.getInstance(addEditModal);
@@ -502,7 +504,7 @@ export class Locations implements OnInit {
     }
   }
 
-  async openDeleteModal(id: number) {
+  protected async openDeleteModal(id: number) {
     if (!await this.authService.isAuthenticated()) return;
 
     this.locationToDelete = id;
@@ -513,7 +515,7 @@ export class Locations implements OnInit {
     }
   }
 
-  closeDeleteModal() {
+  protected closeDeleteModal() {
     var deleteModal = document.getElementById("deleteLocation");
     if (deleteModal != null) {
       var modal = Modal.getInstance(deleteModal);
@@ -521,7 +523,7 @@ export class Locations implements OnInit {
     }
   }
 
-  hideAccordion() {
+  private hideAccordion() {
     const accordions = document.querySelectorAll("#addEditLocation .accordion-collapse");
 
     accordions.forEach((element) => {
@@ -530,7 +532,7 @@ export class Locations implements OnInit {
     });
   }
 
-  submitAddOrEdit() {
+  protected submitAddOrEdit() {
     this.name.updateValueAndValidity();
     this.translation.updateValueAndValidity();
     this.continent.updateValueAndValidity();
@@ -561,7 +563,7 @@ export class Locations implements OnInit {
     }
   }
 
-  async getLocations() {
+  private async getLocations() {
     const locations = await firstValueFrom(this.locationsService.getLocations()).catch((err) => {
       console.log("Error fetching locations: " + JSON.stringify(err));
     });
@@ -571,7 +573,7 @@ export class Locations implements OnInit {
     }
   }
 
-  async getCharacterNames() {
+  private async getCharacterNames() {
     const characters = await firstValueFrom(this.charactersService.getCharacterNames()).catch((err) => {
       console.log("Error fetching characters: " + JSON.stringify(err));
     });
@@ -581,7 +583,7 @@ export class Locations implements OnInit {
     }
   }
 
-  async getSagaVersionTitles() {
+  private async getSagaVersionTitles() {
     const sagaVersionTitles = await firstValueFrom(this.sagaService.getSagaVersionTitles()).catch((err) => {
       console.log("Error fatching sagas: " + JSON.stringify(err));
     });
@@ -596,10 +598,11 @@ export class Locations implements OnInit {
     }
   }
 
-  postLocation() {
+  private postLocation() {
     this.loading = true;
     this.locationsService.postLocation(this.location).subscribe({
       next: (location) => {
+        this.locationsService.invalidateCache();
         this.loading = false;
         this.closeAddEditModal();
         console.log("Saved successfully: " + JSON.stringify(location));
@@ -620,10 +623,11 @@ export class Locations implements OnInit {
     });
   }
 
-  updateLocation() {
+  private updateLocation() {
     this.loading = true;
     this.locationsService.putLocation(this.location).subscribe({
       next: (location) => {
+        this.locationsService.invalidateCache();
         this.loading = false;
         this.closeAddEditModal();
         console.log("Updated successfully: " + JSON.stringify(location));
@@ -648,11 +652,12 @@ export class Locations implements OnInit {
     });
   }
 
-  deleteLocation() {
+  protected deleteLocation() {
     this.closeDeleteModal();
 
     this.locationsService.deleteLocation(this.locationToDelete).subscribe({
       next: () => {
+        this.locationsService.invalidateCache();
         const deletedLocationIndex = this.$locations().findIndex((loc) => loc.id === this.locationToDelete);
         if (deletedLocationIndex >= 0) {
           this.$locations.update((current) => {
@@ -666,7 +671,7 @@ export class Locations implements OnInit {
     });
   }
 
-  continentNotSelected(): ValidatorFn {
+  private continentNotSelected(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       const value = control.value;
 

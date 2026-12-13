@@ -4,6 +4,7 @@ import com.se.riddaradb.sagaversion.SagaVersionRequestDto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -12,21 +13,33 @@ public class SagaRequestDto {
 
     private Integer id;
 
+    @Size(max = 255, message = "Field exceeds 255 characters")
     @NotBlank
     private String title;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     @NotBlank
     private String translatedTitle;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     @NotBlank
     private String pageAuthor;
+
+    @Size(max = 100000, message = "Field exceeds 100,000 characters")
     @NotNull
     private String description;
+
     @NotNull
     private Boolean translated;
+
     @NotNull
     private Boolean published;
+
     @NotEmpty
     private Set<SagaVersionRequestDto> sagaVersions = new HashSet<>();
+
     private Set<Integer> bibIds = new HashSet<>();
+
     private Set<SagaMsDto> sagaMsDtos = new HashSet<>();
 
     public SagaRequestDto(

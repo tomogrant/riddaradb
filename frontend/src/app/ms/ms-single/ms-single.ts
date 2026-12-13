@@ -1,5 +1,5 @@
 import { FormGroup, FormControl, FormGroupName, FormArray, ReactiveFormsModule, Validators } from "@angular/forms";
-import { Component, computed, inject } from "@angular/core";
+import { Component, computed, DestroyRef, inject } from "@angular/core";
 import { Modal } from "bootstrap";
 import { RouterModule, Router, ActivatedRoute } from "@angular/router";
 import { MsService } from "../common/ms.service";
@@ -16,6 +16,7 @@ import { Title } from "@angular/platform-browser";
 import { PageHeader } from "../../page-header/page-header";
 import { AuthService } from "../../auth/auth.service";
 import { debounceTime, distinctUntilChanged } from "rxjs";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 
 @Component({
   selector: "app-ms-single",
@@ -31,9 +32,10 @@ export class MsSingle {
     private sagaService = inject(SagaService);
     private title = inject(Title);
     private authService = inject(AuthService);
+    private destroyRef = inject(DestroyRef);
 
   //Forms
-  editForm = new FormGroup({
+  protected editForm = new FormGroup({
     id: new FormControl<number | null>({ value: null, disabled: true }),
     name: new FormControl<string>("", {nonNullable: true}),
     shelfmark: new FormControl<string>("", {nonNullable: true, validators: [Validators.required, this.shelfmarkUnique()]}),
@@ -44,66 +46,66 @@ export class MsSingle {
     sagaFilter: new FormControl<string>("", {nonNullable: true})
   });
 
-  get id(): FormControl<number | null> {
+  protected get id(): FormControl<number | null> {
     return this.editForm.controls.id;
   }
 
-  get name(): FormControl<string> {
+  protected get name(): FormControl<string> {
     return this.editForm.controls.name;
   }
 
-  get shelfmark(): FormControl<string> {
+  protected get shelfmark(): FormControl<string> {
     return this.editForm.controls.shelfmark;
   }
 
-  get date(): FormControl<string> {
+  protected get date(): FormControl<string> {
     return this.editForm.controls.date;
   }
 
-  get entryLink(): FormControl<string> {
+  protected get entryLink(): FormControl<string> {
     return this.editForm.controls.entryLink;
   }
 
-  get description(): FormControl<string> {
+  protected get description(): FormControl<string> {
     return this.editForm.controls.description;
   }
 
-  get msSagas(): FormArray<FormGroup> {
+  protected get msSagas(): FormArray<FormGroup> {
     return this.editForm.controls.msSagas;
   }
 
-  get sagaFilter(): FormControl<string> {
+  protected get sagaFilter(): FormControl<string> {
     return this.editForm.controls.sagaFilter
   }
 
-  showValidationErrors: boolean = false;
+  protected showValidationErrors: boolean = false;
 
-  sagas: ISagaTitleDto[] = [];
-  activeMs: IMs = this.initialiseMs();
-  attachedSagas: IMsSaga[] = [];
-  manuscriptsInRepo: IMs[] = [];
-  repo: IMsRepositoryDto = this.initialiseRepository();
-  initialising: boolean = false;
-  loading: boolean = false;
+  private sagas: ISagaTitleDto[] = [];
+  protected activeMs: IMs = this.initialiseMs();
+  protected attachedSagas: IMsSaga[] = [];
+  private manuscriptsInRepo: IMs[] = [];
+  protected repo: IMsRepositoryDto = this.initialiseRepository();
+  protected initialising: boolean = false;
+  protected loading: boolean = false;
 
-  filteredSagaForms: {
+  protected filteredSagaForms: {
     form: FormGroup;
     index: number;
   }[] = [];
 
-  readonly Mode = Mode;
-  mode: Mode = Mode.NONE;
+  protected readonly Mode = Mode;
+  protected mode: Mode = Mode.NONE;
 
-  $loggedIn = computed(() => this.authService.$loggedIn());
-  $isAdmin = computed(() => this.authService.$isAdmin());
+  protected $loggedIn = computed(() => this.authService.$loggedIn());
+  protected $isAdmin = computed(() => this.authService.$isAdmin());
 
-  index: number = 0;
+  private index: number = 0;
 
-  ngOnInit() {
+  public ngOnInit() {
     this.setup();
   }
 
-  setup() {
+  private setup() {
     const mode = this.route.snapshot.paramMap.get("mode");
     const repoId = this.route.snapshot.paramMap.get("repoid");
     this.activeMs.msRepositoryId = Number(repoId);
@@ -137,12 +139,12 @@ export class MsSingle {
       this.navigateToMsAllPage();
     }
 
-    this.sagaFilter.valueChanges.pipe(debounceTime(250), distinctUntilChanged()).subscribe({
+    this.sagaFilter.valueChanges.pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (value) => this.updateSagaFilter(value ? String(value).trim().toLowerCase() : ""),
     });
   }
 
-    parameterValid(param: string | null): number | null {
+  private parameterValid(param: string | null): number | null {
     if (param !== null && /^\d+$/.test(param) && Number.isSafeInteger(Number(param)) && Number(param) > 0) {
       return Number(param);
     } else {
@@ -150,7 +152,7 @@ export class MsSingle {
     }
   }
 
-  initialiseSagaMsForms() {
+  private initialiseSagaMsForms() {
     this.msSagas.clear();
 
     this.sagas.forEach((saga) => {
@@ -161,7 +163,7 @@ export class MsSingle {
     this.updateSagaFilter("");
   }
 
-  createSagaMsFormGroup(saga: ISagaTitleDto, msSaga?: IMsSaga): FormGroup {
+  private createSagaMsFormGroup(saga: ISagaTitleDto, msSaga?: IMsSaga): FormGroup {
     const selected = !!msSaga;
 
     const sagaForm = new FormGroup({
@@ -179,7 +181,7 @@ export class MsSingle {
         value: msSaga?.note ?? "",
         disabled: !selected,
       },
-    {nonNullable: true}),
+    {nonNullable: true, validators: Validators.maxLength(30)}),
       selected: new FormControl<boolean>(selected),
     });
 
@@ -190,8 +192,8 @@ export class MsSingle {
 
   //When the checkbox is checked, makes folio number field available;
   //when unchecked, field is disabled and contents are set to null
-  configureFolioNumberState(form: FormGroup) {
-    form.get("selected")!.valueChanges.subscribe((selected) => {
+  private configureFolioNumberState(form: FormGroup) {
+    form.get("selected")!.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((selected) => {
       const folioNumber = form.get("folioNumber");
       const note = form.get("note");
 
@@ -217,7 +219,7 @@ export class MsSingle {
   //attachedSaga is used for dislaying MS saga data to the user. 
   //If user is logged in, add to array; otherwise, only display saga information
   //if the saga in question is published. 
-  setMsSagaTitles() {
+  private setMsSagaTitles() {
     this.attachedSagas = [];
     this.activeMs.msSagaDtos.forEach((dto) => {
       const saga = this.sagas.find((saga) => dto.sagaId == saga.id);
@@ -231,7 +233,7 @@ export class MsSingle {
     });
   }
 
-  async editMs() {
+  protected async editMs() {
     if (!await this.authService.isAuthenticated()) return;
 
     this.mode = Mode.EDIT;
@@ -249,7 +251,7 @@ export class MsSingle {
     this.openAddEditModal();
   }
 
-  addMs() {
+  protected addMs() {
     this.mode = Mode.ADD;
     this.showValidationErrors = false;
     this.sagaFilter.setValue("");
@@ -257,7 +259,7 @@ export class MsSingle {
     this.openAddEditModal();
   }
 
-  submitAddOrEdit() {
+  protected submitAddOrEdit() {
     this.shelfmark.updateValueAndValidity();
     this.date.updateValueAndValidity();
     this.entryLink.updateValueAndValidity();
@@ -294,7 +296,7 @@ export class MsSingle {
     }
   }
 
-  updateSagaFilter(searchTerm: string = "") {
+  protected updateSagaFilter(searchTerm: string = "") {
     this.filteredSagaForms = this.msSagas.controls
       //Maps MS form and its index into object corresponding with filteredMsForms.
       //Index is the second argument of map().
@@ -303,7 +305,7 @@ export class MsSingle {
       .filter((form) => String(form.form.get("sagaTitle")?.value).trim().toLowerCase().includes(searchTerm));
   }
 
-  getSagas() {
+  private getSagas() {
     this.sagaService.getSagaTitles().subscribe((sagas) => {
       this.sagas = [];
       sagas.forEach((saga) => this.sagas.push(saga));
@@ -318,7 +320,7 @@ export class MsSingle {
     });
   }
 
-  getRepo() {
+  private getRepo() {
     this.msService.getMsRepositoryById(this.activeMs.msRepositoryId).subscribe((repo) => {
       this.repo = repo;
 
@@ -330,17 +332,17 @@ export class MsSingle {
     });
   }
 
-  navigateToMsAllPage() {
+  protected navigateToMsAllPage() {
     this.closeAddEditModal();
     this.router.navigate([`ms`]);
   }
 
-  navigateToMsEntryPage(id: number) {
+  private navigateToMsEntryPage(id: number) {
     this.closeAddEditModal();
     this.router.navigate([`ms/${id}`]);
   }
 
-  openAddEditModal() {
+  protected openAddEditModal() {
     var editAddModal = document.getElementById("addEditMs");
     if (editAddModal != null) {
       var modal = Modal.getOrCreateInstance(editAddModal);
@@ -348,7 +350,7 @@ export class MsSingle {
     }
   }
 
-  closeAddEditModal() {
+  protected closeAddEditModal() {
     var editAddModal = document.getElementById("addEditMs");
     if (editAddModal != null) {
       var modal = Modal.getInstance(editAddModal);
@@ -356,7 +358,7 @@ export class MsSingle {
     }
   }
 
-  async openDeleteModal() {
+  protected async openDeleteModal() {
     if (!await this.authService.isAuthenticated()) return;
 
     var deleteModal = document.getElementById("deleteMs");
@@ -366,7 +368,7 @@ export class MsSingle {
     }
   }
 
-  closeDeleteModal() {
+  protected closeDeleteModal() {
     var deleteModal = document.getElementById("deleteMs");
     if (deleteModal != null) {
       var modal = Modal.getInstance(deleteModal);
@@ -374,11 +376,13 @@ export class MsSingle {
     }
   }
 
-  postMs(payload: IMs) {
+  private postMs(payload: IMs) {
     this.loading = true
     this.msService.postMs(payload).subscribe({
       next: (ms) => {
+        this.msService.invalidateCache();
         this.loading = false;
+        this.closeAddEditModal();
         this.activeMs = ms;
         this.setMsSagaTitles();
         this.activeMs.msSagaDtos.sort((a, b) =>
@@ -396,10 +400,11 @@ export class MsSingle {
     });
   }
 
-  updateMs(payload: IMs) {
+  private updateMs(payload: IMs) {
     this.loading = true;
     this.msService.putMs(payload).subscribe({
       next: (ms) => {
+        this.msService.invalidateCache();
         this.loading = false;
         this.closeAddEditModal();
         this.activeMs = ms;
@@ -417,18 +422,21 @@ export class MsSingle {
     });
   }
 
-  deleteMs() {
+  protected deleteMs() {
     this.closeDeleteModal();
 
     if (this.activeMs.id) {
       this.msService.deleteMs(this.activeMs.id).subscribe({
-        next: () => this.navigateToMsAllPage(),
+        next: () => {
+          this.msService.invalidateCache();
+          this.navigateToMsAllPage()
+        },
         error: (err) => console.log("problem with deleting: " + JSON.stringify(err)),
       });
     }
   }
 
-  initialiseMs(): IMs {
+  private initialiseMs(): IMs {
     return {
       id: null,
       name: "",
@@ -440,7 +448,7 @@ export class MsSingle {
     };
   }
 
-  initialiseRepository() {
+  private initialiseRepository() {
     return {
       id: null,
       name: "",
@@ -450,7 +458,7 @@ export class MsSingle {
     };
   }
 
-  shelfmarkUnique(): ValidatorFn {
+  private shelfmarkUnique(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       const value = String(control.value ?? "")
         .trim()

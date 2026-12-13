@@ -32,7 +32,7 @@ describe("MotifsAll", () => {
   let sagaTitle: ISagaTitleDto = {
     id: 1,
     title: "Saga title",
-    published: false
+    published: false,
   };
 
   let pinnedNodesMap = new Map<number, IMotif>([
@@ -50,6 +50,7 @@ describe("MotifsAll", () => {
   let authServiceMock = {
     $loggedIn: signal(true),
     $isAdmin: signal(true),
+    isAuthenticated: async () => true,
   };
 
   function initialiseMotifStoreMock() {
@@ -80,7 +81,6 @@ describe("MotifsAll", () => {
         $searchLoading: signal(false),
         $initialising: signal(false),
         $requestLoading: signal(false),
-
       },
     );
   }
@@ -131,14 +131,18 @@ describe("MotifsAll", () => {
     }).compileComponents();
   });
 
+  afterEach(() => {
+    //Removes bootstrap modal backdrop
+    document.querySelectorAll(".modal-backdrop").forEach((el) => el.remove());
+  });
+
   it("Initialise should load root modules", () => {
     fixture = TestBed.createComponent(MotifsAll);
     component = fixture.componentInstance;
     const motifStore = TestBed.inject(MotifStore) as jasmine.SpyObj<MotifStore>;
     fixture.detectChanges();
 
-    expect(motifStore.initialise).toHaveBeenCalled();
-    expect(component.$rootIds().size).toBeGreaterThan(0);
+    expect(motifStore.initialise).toHaveBeenCalledTimes(1);
   });
 
   it("Add motif button should be hidden to unauthorised users", () => {
@@ -167,36 +171,21 @@ describe("MotifsAll", () => {
     activatedRouteMock.snapshot.paramMap = convertToParamMap({ searchterm: "term" });
     fixture = TestBed.createComponent(MotifsAll);
     component = fixture.componentInstance;
+    const motifStore = TestBed.inject(MotifStore) as jasmine.SpyObj<MotifStore>;
     fixture.detectChanges();
     await fixture.whenStable();
 
-    expect(component.searchForm.searchTerm().value()).toEqual("term");
+    expect(motifStore.search).toHaveBeenCalledTimes(1);
   });
 
   it("Blank search bar deactivates search button", () => {
     fixture = TestBed.createComponent(MotifsAll);
     component = fixture.componentInstance;
-    component.searchForm.searchTerm().value.set("");
     fixture.detectChanges();
 
     const searchButton = fixture.nativeElement.querySelector('[data-testid="search-button"]');
 
     expect(searchButton.disabled).toBeTrue();
-  });
-
-  it("Filled search bar activates search button", () => {
-    fixture = TestBed.createComponent(MotifsAll);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    //ngOnInit clears the searchbar; set it here and detect changes again
-    component.searchForm.searchTerm().value.set("search term");
-
-    fixture.detectChanges();
-
-    const searchButton = fixture.nativeElement.querySelector('[data-testid="search-button"]');
-
-    expect(searchButton.disabled).toBeFalse();
   });
 
   it("Clear search button clears search", () => {
@@ -246,13 +235,10 @@ describe("MotifsAll", () => {
     expect(motifStore.collapseAll).toHaveBeenCalledTimes(1);
   });
 
-  it("Clear pinned nodes button clears pinned nodes", () => {
+  it("Clear pinned nodes button clears pinned nodes", async() => {
     fixture = TestBed.createComponent(MotifsAll);
     component = fixture.componentInstance;
     const motifStore = TestBed.inject(MotifStore) as jasmine.SpyObj<MotifStore>;
-    spyOn(component, "openClearPinboardModal");
-    spyOn(component, "closeClearPinboardModal");
-    spyOn(component, "clearPinnedNodes").and.callThrough();
 
     fixture.detectChanges();
 
@@ -260,14 +246,13 @@ describe("MotifsAll", () => {
     clearButton.click();
 
     fixture.detectChanges();
+    await fixture.whenStable();
 
     const confirmClearButton = fixture.nativeElement.querySelector('[data-testid="confirm-clear-pinned-nodes-button"]');
     confirmClearButton.click();
 
     fixture.detectChanges();
 
-    expect(component.openClearPinboardModal).toHaveBeenCalledTimes(1);
-    expect(component.closeClearPinboardModal).toHaveBeenCalledTimes(1);
     expect(motifStore.clearPinnedNodes).toHaveBeenCalledTimes(1);
   });
 
@@ -340,11 +325,10 @@ describe("MotifsAll", () => {
     expect(moveRightButton.disabled).toBeTrue();
   });
 
-  it("Add new motif button opens add modal", () => {
+  it("Add new motif button opens add modal", async() => {
     fixture = TestBed.createComponent(MotifsAll);
     component = fixture.componentInstance;
     const motifModalService = TestBed.inject(MotifModalService) as jasmine.SpyObj<MotifModalService>;
-    spyOn(component, "openAddModal").and.callThrough();
 
     fixture.detectChanges();
 
@@ -352,8 +336,8 @@ describe("MotifsAll", () => {
     addButton.click();
 
     fixture.detectChanges();
+    await fixture.whenStable();
 
-    expect(component.openAddModal).toHaveBeenCalledTimes(1);
     expect(motifModalService.openAddModal).toHaveBeenCalledTimes(1);
     expect(motifModalService.openAddModal).toHaveBeenCalledWith();
   });

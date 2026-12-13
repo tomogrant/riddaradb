@@ -2,6 +2,7 @@ package com.se.riddaradb.location;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -9,15 +10,24 @@ import java.util.Set;
 public class LocationDto {
 
     private Integer id;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     @NotBlank
     private String name;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     @NotNull
     private String translation;
+
     @NotNull
     private Continent continent;
+
+    @Size(max = 10000, message = "Field exceeds 10000 characters")
     @NotNull
     private String notes;
+
     private Set<LocationCharacterDto> locationCharacterDtos;
+
     private Set<Integer> sagaVersionIds;
 
     public LocationDto(Integer id, String name, String translation, Continent continent, String notes) {

@@ -7,6 +7,7 @@ import { ISagaVersionTitleDto } from "../../sagas/common/ISagaVersionTitleDto";
 import { IMotifSearchResult } from "./IMotifSearchResult";
 import { HttpErrorResponse } from "@angular/common/http";
 import { MotifModalService } from "./motif-modal.service";
+import { TitleStrategy } from "@angular/router";
 
 @Injectable({
   providedIn: "root",
@@ -53,18 +54,16 @@ export class MotifStore {
     this.$searchMessage.set("");
     this.$showColourCoding.set(false);
 
-    if (!this.$storeInitialised()) {
-      this.$initialising.set(true);
+    this.$initialising.set(true);
 
+    if (!this.motifService.motifCacheValid) {
       await this.getRootMotifs();
-      await this.getSagaTitles();
-
-      this.$pinnedNodes.set(await this.retrievePinnedNodesFromLocalStorage());
-
-      this.$initialising.set(false);
-
-      this.$storeInitialised.set(true);
     }
+    await this.getSagaTitles();
+
+    this.$pinnedNodes.set(await this.retrievePinnedNodesFromLocalStorage());
+
+    this.$initialising.set(false);
   }
 
   //Gets pinned node IDs from local storage and retrieves them from the database.
@@ -320,7 +319,9 @@ export class MotifStore {
 
       if (!children.length) return next;
 
-      const sortedChildren = children.sort((a, b) => a.motifCode.localeCompare(b.motifCode, undefined, {numeric: true}));
+      const sortedChildren = children.sort((a, b) =>
+        a.motifCode.localeCompare(b.motifCode, undefined, { numeric: true }),
+      );
 
       //Add child node to $motifNodes if not present already
       for (var child of sortedChildren) {
@@ -363,11 +364,16 @@ export class MotifStore {
     });
   }
 
+  //Root motifs either not fetched or cache is invalidated by create, update or delete.
+  //Empty the $motifNodes cache and fetch root motifs.
   async getRootMotifs(): Promise<void> {
+    console.log("CACHE EMPTY OR INVALID; FETCHING ROOT MOTIFS");
+
     const roots = await firstValueFrom(this.motifService.getRootMotifs());
 
-    this.$motifNodes.update((current) => {
-      const next = new Map(current);
+    //Empties cache and replaces it with root motifs
+    this.$motifNodes.update(() => {
+      const next = new Map();
 
       for (const root of roots) {
         if (root.id) next.set(root.id, root);
@@ -510,6 +516,7 @@ export class MotifStore {
     this.$requestLoading.set(true);
     this.motifService.postMotif(newMotifNode).subscribe({
       next: (postedMotif) => {
+        this.motifService.invalidateCache();
         this.$requestLoading.set(false);
         this.motifModalService.closeModal();
         console.log("motif posted: " + postedMotif);
@@ -536,6 +543,7 @@ export class MotifStore {
     this.$requestLoading.set(true);
     this.motifService.updateMotif(updatedMotifNode).subscribe({
       next: (updatedMotif) => {
+        this.motifService.invalidateCache();
         this.$requestLoading.set(false);
         this.motifModalService.closeModal();
         //Retain children after edit. Children are not returned by backend API
@@ -628,7 +636,10 @@ export class MotifStore {
 
     console.log("deleting motif " + id);
     this.motifService.deleteMotif(id).subscribe({
-      next: () => this.removePinnedNode(id),
+      next: () => {
+        this.motifService.invalidateCache();
+        this.removePinnedNode(id);
+      },
       error: (err) => console.log("Error deleting motif node: " + JSON.stringify(err.error)),
     });
   }
@@ -647,7 +658,9 @@ export class MotifStore {
 
       if (!children) return next;
 
-      const sortedChildren = children.sort((a, b) => a.motifCode.localeCompare(b.motifCode, undefined, {numeric: true}));
+      const sortedChildren = children.sort((a, b) =>
+        a.motifCode.localeCompare(b.motifCode, undefined, { numeric: true }),
+      );
 
       for (var child of sortedChildren) {
         if (child.id == null) return next;

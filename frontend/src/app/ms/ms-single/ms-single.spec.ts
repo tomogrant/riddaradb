@@ -16,6 +16,7 @@ describe("MsSingle", () => {
   let authServiceMock = {
     $isAdmin: signal(true),
     $loggedIn: signal(true),
+    isAuthenticated: async () => true,
   };
 
   let repo: IMsRepositoryDto = {
@@ -23,8 +24,8 @@ describe("MsSingle", () => {
     name: "Repo name",
     city: "City",
     country: "Country",
-    msIds: []
-  }
+    msIds: [],
+  };
 
   let ms: IMs = {
     id: 1,
@@ -33,14 +34,16 @@ describe("MsSingle", () => {
     date: "1600",
     description: "",
     msSagaDtos: [],
-    msRepositoryId: 1
-  }
+    msRepositoryId: 1,
+  };
+
+  let mss: IMs[] = [ms];
 
   let sagaTitle: ISagaTitleDto = {
     id: 1,
     title: "Saga title",
-    published: true
-  }
+    published: true,
+  };
 
   let sagaTitles: ISagaTitleDto[] = [sagaTitle];
 
@@ -59,13 +62,22 @@ describe("MsSingle", () => {
     authServiceMock.$isAdmin.set(true);
 
     //Sets up the mock BibService instance to be passed to the TestBed
-    const msServiceSpy = jasmine.createSpyObj<MsService>(["getMsEntryById", "postMs", "putMs", "deleteMs", "getMsRepositoryById"]);
+    const msServiceSpy = jasmine.createSpyObj<MsService>([
+      "getMsEntryById",
+      "postMs",
+      "putMs",
+      "deleteMs",
+      "getMsRepositoryById",
+      "getMsEntriesByRepoId",
+      "invalidateCache"
+    ]);
     //When the bib service's getBibEntryById function is called, return the bib entry defined above
     msServiceSpy.getMsEntryById.and.returnValue(of(ms));
     msServiceSpy.postMs.and.returnValue(of(ms));
     msServiceSpy.putMs.and.returnValue(of(ms));
     msServiceSpy.deleteMs.and.returnValue(of(null));
     msServiceSpy.getMsRepositoryById.and.returnValue(of(repo));
+    msServiceSpy.getMsEntriesByRepoId.and.returnValue(of(mss));
 
     //Sets up the mock SagaService instance to be passed to the TestBed
     const sagaServiceSpy = jasmine.createSpyObj<SagaService>(["getSagaTitles"]);
@@ -96,28 +108,29 @@ describe("MsSingle", () => {
     }).compileComponents();
   });
 
+  afterEach(() => {
+    //Removes bootstrap modal backdrop
+    document.querySelectorAll(".modal-backdrop").forEach((el) => el.remove());
+  });
+
   it("ngOnInit should return bibliography entries when not in add mode", () => {
     const fixture = TestBed.createComponent(MsSingle);
-    const component = fixture.componentInstance;
+    const msService = TestBed.inject(MsService) as jasmine.SpyObj<MsService>;
     fixture.detectChanges();
 
-    expect(component.activeMs).toEqual(ms);
-    expect(component.sagas.length).toBeTruthy();
+    expect(msService.getMsEntryById).toHaveBeenCalledTimes(1);
   });
 
   ["1.5", "", "1 ", "0", "abc", undefined].forEach((invalidParam) => {
     it(`Invalid parameter ${invalidParam} should not fetch saga`, () => {
       activatedRouteMock.snapshot.paramMap = convertToParamMap({ id: invalidParam });
       const fixture = TestBed.createComponent(MsSingle);
-      const component = fixture.componentInstance;
 
-      const bibService = TestBed.inject(MsService) as jasmine.SpyObj<MsService>;
-      spyOn(component, "navigateToMsAllPage");
+      const msService = TestBed.inject(MsService) as jasmine.SpyObj<MsService>;
 
       fixture.detectChanges();
 
-      expect(component.navigateToMsAllPage).toHaveBeenCalled();
-      expect(bibService.getMsEntryById).not.toHaveBeenCalled();
+      expect(msService.getMsEntryById).not.toHaveBeenCalled();
     });
   });
 
@@ -148,41 +161,38 @@ describe("MsSingle", () => {
   it("Add modal posts ms entry", () => {
     activatedRouteMock.snapshot.paramMap = convertToParamMap({ mode: "add" });
     const fixture = TestBed.createComponent(MsSingle);
-    const component = fixture.componentInstance;
     const msService = TestBed.inject(MsService) as jasmine.SpyObj<MsService>;
-    //We don't want the add modal to actually open
-    spyOn(component, "openAddEditModal");
-    spyOn(component, "closeAddEditModal");
 
     fixture.detectChanges();
 
-    component.shelfmark.setValue("New shelfmark");
-    component.date.setValue("1500");
+    const shelfmarkField = fixture.nativeElement.querySelector('[data-testid="shelfmark-field"]');
+    shelfmarkField.value = "AM 400 4to";
+    shelfmarkField.dispatchEvent(new Event("input", { bubbles: true }));
+
+    const dateField = fixture.nativeElement.querySelector('[data-testid="date-field"]');
+    dateField.value = "1500";
+    dateField.dispatchEvent(new Event("input", { bubbles: true }));
+
+    fixture.detectChanges();
 
     const saveButton = fixture.nativeElement.querySelector('[data-testid="save-button"]');
     saveButton.click();
     fixture.detectChanges();
 
-    expect(component.activeMs).toBeTruthy();
-    expect(component.editForm.valid).toBeTrue();
-    expect(component.openAddEditModal).toHaveBeenCalledTimes(1);
-    expect(component.closeAddEditModal).toHaveBeenCalledTimes(1);
     expect(msService.postMs).toHaveBeenCalledTimes(1);
     expect(msService.postMs).toHaveBeenCalledWith(
       jasmine.objectContaining({
         id: null,
-        shelfmark: "New shelfmark",
-        date: "1500"
+        shelfmark: "AM 400 4to",
+        date: "1500",
       }),
     );
   });
 
-  it("Edit modal populates and updates bib entry", () => {
+  it("Edit modal populates and updates bib entry", async () => {
     const fixture = TestBed.createComponent(MsSingle);
     const component = fixture.componentInstance;
     const msService = TestBed.inject(MsService) as jasmine.SpyObj<MsService>;
-    spyOn(component, "openAddEditModal");
-    spyOn(component, "closeAddEditModal");
     //Runs ngOnInit
     fixture.detectChanges();
 
@@ -190,9 +200,13 @@ describe("MsSingle", () => {
     //this.type.valueChanges.pipe().
     const editButton = fixture.nativeElement.querySelector('[data-testid="edit-button"]');
     editButton.click();
-    fixture.detectChanges();
 
-    component.shelfmark.setValue("Edited shelfmark");
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const shelfmarkField = fixture.nativeElement.querySelector('[data-testid="shelfmark-field"]');
+    shelfmarkField.value = "Edited shelfmark";
+    shelfmarkField.dispatchEvent(new Event("input", { bubbles: true }));
 
     //Clicks the save button
     const saveButton = fixture.nativeElement.querySelector('[data-testid="save-button"]');
@@ -201,23 +215,18 @@ describe("MsSingle", () => {
 
     //Expects edit form to be valid, bib service to have updated entry and to have
     //returned the updated bib object
-    expect(component.editForm.valid).toBeTrue();
-    expect(component.openAddEditModal).toHaveBeenCalled();
-    expect(component.closeAddEditModal).toHaveBeenCalled();
+
     expect(msService.putMs).toHaveBeenCalledTimes(1);
     expect(msService.putMs).toHaveBeenCalledWith(
       jasmine.objectContaining({
-        shelfmark: "Edited shelfmark"
+        shelfmark: "Edited shelfmark",
       }),
     );
   });
 
-  it("Delete modal deletes bib entry", () => {
+  it("Delete modal deletes bib entry", async () => {
     const fixture = TestBed.createComponent(MsSingle);
-    const component = fixture.componentInstance;
     const msService = TestBed.inject(MsService) as jasmine.SpyObj<MsService>;
-    spyOn(component, "openDeleteModal");
-    spyOn(component, "closeDeleteModal");
 
     fixture.detectChanges();
 
@@ -226,12 +235,11 @@ describe("MsSingle", () => {
 
     deleteButton.click();
     fixture.detectChanges();
+    await fixture.whenStable();
 
     deleteConfirmButton.click();
     fixture.detectChanges();
 
-    expect(component.openDeleteModal).toHaveBeenCalled();
-    expect(component.closeDeleteModal).toHaveBeenCalled();
     expect(msService.deleteMs).toHaveBeenCalledTimes(1);
     expect(msService.deleteMs).toHaveBeenCalledWith(1);
   });

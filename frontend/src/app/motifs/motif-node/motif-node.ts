@@ -23,37 +23,37 @@ interface MotifSagaVersion {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MotifNode {
-  motifStore = inject(MotifStore);
-  motifModalService = inject(MotifModalService);
-  authService = inject(AuthService);
+  private motifStore = inject(MotifStore);
+  private motifModalService = inject(MotifModalService);
+  private authService = inject(AuthService);
 
   //Inputs
-  $nodeId = input.required<number>();
-  $depth = input.required<number>();
+  public $nodeId = input.required<number>();
+  public $depth = input.required<number>();
 
   //Main node signal
-  $node = computed(() => this.motifStore.$motifNodes().get(this.$nodeId()));
+  public $node = computed(() => this.motifStore.$motifNodes().get(this.$nodeId()));
 
   //Booleans
-  $expanded = computed(() => this.motifStore.$expandedNodes().has(this.$nodeId()));
-  $visible = computed(() => this.motifStore.$visibleNodes().has(this.$nodeId()));
-  $result = computed(() => this.motifStore.$resultNodes().has(this.$nodeId()));
+  protected $expanded = computed(() => this.motifStore.$expandedNodes().has(this.$nodeId()));
+  protected $visible = computed(() => this.motifStore.$visibleNodes().has(this.$nodeId()));
+  protected $result = computed(() => this.motifStore.$resultNodes().has(this.$nodeId()));
 
-  $pinnedNode = computed(() => this.motifStore.$pinnedNodes().has(this.$nodeId()));
+  protected $pinnedNode = computed(() => this.motifStore.$pinnedNodes().has(this.$nodeId()));
 
   //UI signals
-  $searchActive = computed(() => this.motifStore.$searchActive());
-  $searchTerm = computed(() => this.motifStore.$searchTerm());
-  $showColourCoding = computed(() => this.motifStore.$showColourCoding());
-  $expandLoading = computed(() => this.motifStore.$expandLoading());
+  protected $searchActive = computed(() => this.motifStore.$searchActive());
+  protected $searchTerm = computed(() => this.motifStore.$searchTerm());
+  protected $showColourCoding = computed(() => this.motifStore.$showColourCoding());
+  protected $expandLoading = computed(() => this.motifStore.$expandLoading());
 
   //Auth signals
-  $loggedIn = computed(() => this.authService.$loggedIn());
-  $isAdmin = computed(() => this.authService.$isAdmin());
+  protected $loggedIn = computed(() => this.authService.$loggedIn());
+  protected $isAdmin = computed(() => this.authService.$isAdmin());
 
   //Sagas
-  $sagas = computed(() => this.motifStore.$sagaTitles());
-  $assignedSagas = computed(() => {
+  private $sagas = computed(() => this.motifStore.$sagaTitles());
+  protected $assignedSagas = computed(() => {
     const node = this.$node();
     if (!node) return;
 
@@ -77,14 +77,14 @@ export class MotifNode {
     return sagaVersions.sort((a, b) => a.sagaAbbreviation.localeCompare(b.sagaAbbreviation));
   });
 
-  nodeColour: string = "";
+  protected nodeColour: string = "";
 
   //Functions
   ngOnInit() {
     this.setBackgroundColour();
   }
 
-  toggleExpand() {
+  protected toggleExpand() {
     if (this.$expanded()) {
       this.motifStore.collapse(this.$nodeId());
       console.log("COLLAPSING");
@@ -103,30 +103,30 @@ export class MotifNode {
     }
   }
 
-  togglePinnedNode() {
+  protected togglePinnedNode() {
     this.motifStore.togglePinnedNode(this.$nodeId());
   }
 
-  async openAddModal() {
+  protected async openAddModal() {
     if (!(await this.authService.isAuthenticated())) return;
     this.motifModalService.openAddModal(this.$nodeId());
   }
 
-  async openEditModal() {
+  protected async openEditModal() {
     if (!(await this.authService.isAuthenticated())) return;
     this.motifModalService.openEditModal(this.$nodeId());
   }
 
-  async openDeleteModal() {
+  protected async openDeleteModal() {
     if (!(await this.authService.isAuthenticated())) return;
     this.motifModalService.openDeleteModal(this.$nodeId());
   }
 
-  resetModal() {
+  private resetModal() {
     this.motifModalService.closeModal();
   }
 
-  setBackgroundColour() {
+  private setBackgroundColour() {
     switch (this.$depth()) {
       case 1:
         this.nodeColour = "rgb(255, 213, 213)";
@@ -160,7 +160,7 @@ export class MotifNode {
     }
   }
 
-  highlightText(textToHighlight: string | undefined) {
+  protected highlightText(textToHighlight: string | undefined) {
     if (textToHighlight && textToHighlight.length > 0 && this.$searchTerm()) {
       var re = buildHighlightRedex(this.$searchTerm());
       return textToHighlight.replace(re, (match) => `<mark>${match}</mark>`);
@@ -169,7 +169,7 @@ export class MotifNode {
     }
   }
 
-  highlightAbbreviation(saga: MotifSagaVersion) {
+  protected highlightAbbreviation(saga: MotifSagaVersion) {
     const rawSearchTerm = this.$searchTerm();
     const abbreviation = saga.sagaAbbreviation;
 

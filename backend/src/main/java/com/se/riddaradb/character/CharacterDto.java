@@ -2,6 +2,7 @@ package com.se.riddaradb.character;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -10,15 +11,22 @@ public class CharacterDto {
 
     private Integer id;
 
+    @Size(max = 255, message = "Field exceeds 255 characters")
     @NotBlank
     private String name;
+
     @NotNull
     private Species species;
+
     @NotNull
     private Sex sex;
+
+    @Size(max = 10000, message = "Field exceeds 10000 characters")
     @NotNull
     private String notes;
+
     private Set<CharacterLocationDto> characterLocationDtos;
+
     private Set<Integer> sagaVersionIds;
 
     public CharacterDto(Integer id, String name, Species species, Sex sex, String notes) {

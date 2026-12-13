@@ -3,6 +3,7 @@ package com.se.riddaradb.auth.user;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Size;
 
 import java.util.Set;
 
@@ -19,6 +20,7 @@ public class UserEntity {
     private String username;
 
     @Column(unique = true)
+    @Size(max = 50, message = "Email too long")
     @NotBlank
     private String email;
 

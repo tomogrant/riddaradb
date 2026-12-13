@@ -38,6 +38,7 @@ describe("MotifNode", () => {
   let authServiceMock = {
     $loggedIn: signal(true),
     $isAdmin: signal(true),
+    isAuthenticated: async() => true
   };
 
   function initialiseMotifStoreMock() {
@@ -193,62 +194,62 @@ describe("MotifNode", () => {
     expect(deleteButton).not.toBeNull();
   });
 
-  it("User can add new motif", () => {
+  it("User can add new motif", async() => {
     fixture = TestBed.createComponent(MotifNode, {
       bindings: [inputBinding("$depth", () => 1), inputBinding("$nodeId", () => 1)],
     });
     component = fixture.componentInstance;
 
     const motifModalService = TestBed.inject(MotifModalService) as jasmine.SpyObj<MotifModalService>;
-    spyOn(component, "openAddModal").and.callThrough();
 
     fixture.detectChanges();
 
     const addButton = fixture.nativeElement.querySelector('[data-testid="add-button"]');
     addButton.click();
-    fixture.detectChanges();
 
-    expect(component.openAddModal).toHaveBeenCalledTimes(1);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
     expect(motifModalService.openAddModal).toHaveBeenCalledTimes(1);
     expect(motifModalService.openAddModal).toHaveBeenCalledWith(1);
   });
 
-  it("User can edit existing motif", () => {
+  it("User can edit existing motif", async() => {
     fixture = TestBed.createComponent(MotifNode, {
       bindings: [inputBinding("$depth", () => 1), inputBinding("$nodeId", () => 1)],
     });
     component = fixture.componentInstance;
 
     const motifModalService = TestBed.inject(MotifModalService) as jasmine.SpyObj<MotifModalService>;
-    spyOn(component, "openEditModal").and.callThrough();
 
     fixture.detectChanges();
 
     const editButton = fixture.nativeElement.querySelector('[data-testid="edit-button"]');
     editButton.click();
-    fixture.detectChanges();
 
-    expect(component.openEditModal).toHaveBeenCalledTimes(1);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
     expect(motifModalService.openEditModal).toHaveBeenCalledTimes(1);
     expect(motifModalService.openEditModal).toHaveBeenCalledWith(1);
   });
 
-  it("User can delete existing motif", () => {
+  it("User can delete existing motif", async() => {
     fixture = TestBed.createComponent(MotifNode, {
       bindings: [inputBinding("$depth", () => 1), inputBinding("$nodeId", () => 1)],
     });
     component = fixture.componentInstance;
 
     const motifModalService = TestBed.inject(MotifModalService) as jasmine.SpyObj<MotifModalService>;
-    spyOn(component, "openDeleteModal").and.callThrough();
 
     fixture.detectChanges();
 
     const deleteButton = fixture.nativeElement.querySelector('[data-testid="delete-button"]');
     deleteButton.click();
-    fixture.detectChanges();
 
-    expect(component.openDeleteModal).toHaveBeenCalledTimes(1);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
     expect(motifModalService.openDeleteModal).toHaveBeenCalledTimes(1);
     expect(motifModalService.openDeleteModal).toHaveBeenCalledWith(1);
   });
@@ -260,7 +261,6 @@ describe("MotifNode", () => {
     component = fixture.componentInstance;
 
     const motifStore = TestBed.inject(MotifStore) as jasmine.SpyObj<MotifStore>;
-    spyOn(component, "togglePinnedNode").and.callThrough();
 
     fixture.detectChanges();
 
@@ -268,7 +268,6 @@ describe("MotifNode", () => {
     togglePinnedButton.click();
     fixture.detectChanges();
 
-    expect(component.togglePinnedNode).toHaveBeenCalledTimes(1);
     expect(motifStore.togglePinnedNode).toHaveBeenCalledTimes(1);
     expect(motifStore.togglePinnedNode).toHaveBeenCalledWith(1);
   });
@@ -280,7 +279,6 @@ describe("MotifNode", () => {
     component = fixture.componentInstance;
 
     const motifStore = TestBed.inject(MotifStore) as jasmine.SpyObj<MotifStore>;
-    spyOn(component, "toggleExpand").and.callThrough();
 
     fixture.detectChanges();
 
@@ -288,7 +286,6 @@ describe("MotifNode", () => {
     expandButton.click();
     fixture.detectChanges();
 
-    expect(component.toggleExpand).toHaveBeenCalledTimes(1);
     expect(motifStore.expand).toHaveBeenCalledTimes(1);
     expect(motifStore.expand).toHaveBeenCalledWith(1);
   });

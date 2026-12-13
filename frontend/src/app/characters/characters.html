@@ -31,6 +31,7 @@
                       <input
                         class="form-check-input mx-1"
                         type="checkbox"
+                        [attr.data-testid]="'species-checkbox-' + $index"
                         (change)="toggleSpeciesFilter(species)"
                         [checked]="speciesCheckboxChecked(species)" />
                       {{ species }}
@@ -59,6 +60,7 @@
                       <input
                         class="form-check-input mx-1"
                         type="checkbox"
+                        [attr.data-testid]="'sex-checkbox-' + $index"
                         (change)="toggleSexFilter(sex)"
                         [checked]="sexCheckboxChecked(sex)" />
                       {{ sex }}
@@ -94,6 +96,7 @@
                       <input
                         class="form-check-input mx-1"
                         type="checkbox"
+                        [attr.data-testid]="'saga-checkbox-' + $index" 
                         (change)="toggleSagaVersionFilter(saga.id)"
                         [checked]="sagaVersionCheckboxChecked(saga.id)" />
                       <i>{{ saga.title }}</i>
@@ -138,7 +141,7 @@
           </thead>
           <tbody>
             @for (character of $charactersPaginated(); track $index) {
-              <tr [id]="'entry-' + character.id" class="">
+              <tr [id]="'entry-' + character.id" [attr.data-testid]="'entry-' + character.id">
                 <td
                   ><b>{{ character.name }}</b></td
                 >
@@ -267,6 +270,8 @@
                   formControlName="name"
                   id="character-name"
                   placeholder="Name"
+                  maxlength="255"
+                  data-testid="name-field"
                   (keydown.enter)="submitAddOrEdit()"
                   [class.invalid-input]="name.invalid && showValidationErrors" />
                 @if (name.invalid && showValidationErrors) {
@@ -292,6 +297,7 @@
                   class="form-select"
                   formControlName="species"
                   id="character-species"
+                  data-testid="species-field"
                   [class.invalid-input]="species.invalid && showValidationErrors">
                   <option [value]="selectASpeciesText" disabled>{{ selectASpeciesText }}</option>
                   @for (species of speciesUi; track $index) {
@@ -317,6 +323,7 @@
                   class="form-select"
                   formControlName="sex"
                   id="character-sex"
+                  data-testid="sex-field"
                   [class.invalid-input]="sex.invalid && showValidationErrors">
                   <option [value]="selectASexText" disabled>{{ selectASexText }}</option>
                   @for (sex of sexUi; track $index) {
@@ -342,7 +349,9 @@
                   class="form-control"
                   formControlName="notes"
                   id="character-notes"
-                  placeholder="Notes" 
+                  placeholder="Notes"
+                  maxlength="10000"
+                  data-testid="notes-field"
                   (keydown.enter)="submitAddOrEdit()"/>
               </div>
             </div>

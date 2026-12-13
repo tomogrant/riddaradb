@@ -31,6 +31,7 @@
                       <input
                         class="form-check-input mx-1"
                         type="checkbox"
+                        [attr.data-testid]="'continent-checkbox-' + $index"
                         (change)="toggleContinentFilter(continent)"
                         [checked]="continentCheckboxChecked(continent)" />
                       {{ continent }}
@@ -67,6 +68,7 @@
                       <input
                         class="form-check-input mx-1"
                         type="checkbox"
+                        [attr.data-testid]="'saga-version-checkbox-' + $index"
                         (change)="toggleSagaVersionFilter(saga.id)"
                         [checked]="sagaVersionCheckboxChecked(saga.id)" />
                       <i>{{ saga.title }}</i>
@@ -111,7 +113,7 @@
           </thead>
           <tbody>
             @for (location of $locationsPaginated(); track $index) {
-              <tr [id]="'entry-' + location.id" class="">
+              <tr [id]="'entry-' + location.id" [attr.data-testid]="'entry-' + location.id">
                 <td
                   ><b>{{ location.name }}</b></td
                 >
@@ -240,6 +242,8 @@
                   formControlName="name"
                   id="location-name"
                   placeholder="Name"
+                  maxlength="255"
+                  data-testid="name-field"
                   (keydown.enter)="submitAddOrEdit()"
                   [class.invalid-input]="name.invalid && showValidationErrors" />
                 @if (name.invalid && showValidationErrors) {
@@ -267,6 +271,8 @@
                   formControlName="translation"
                   id="location-translation"
                   placeholder="Translation"
+                  maxlength="255"
+                  data-testid="translation-field"
                   (keydown.enter)="submitAddOrEdit()"
                   [class.invalid-input]="translation.invalid && showValidationErrors" />
                 @if (translation.invalid && showValidationErrors) {
@@ -288,6 +294,7 @@
                   class="form-select"
                   formControlName="continent"
                   id="location-continent"
+                  data-testid="continent-field"
                   [class.invalid-input]="continent.invalid && showValidationErrors">
                   <option [value]="selectAContinentText" disabled>{{ selectAContinentText }}</option>
                   @for (continent of continentsUi; track $index) {
@@ -314,6 +321,8 @@
                   formControlName="notes"
                   id="location-notes"
                   placeholder="Notes" 
+                  maxlength="10000"
+                  data-testid="notes-field"
                   (keydown.enter)="submitAddOrEdit()"/>
               </div>
             </div>
@@ -354,7 +363,7 @@
                           @for (character of filteredCharacters; track character.form.get("trackingId")?.value) {
                             <div class="row mb-1" [formGroupName]="character.index">
                               <div class="col-1">
-                                <input class="form-check-input" type="checkbox" formControlName="selected" />
+                                <input class="form-check-input" type="checkbox" formControlName="selected" [attr.data-testid]="'character-' + $index"/>
                               </div>
                               <div class="col">
                                 {{ character.form.get("name")?.value }}

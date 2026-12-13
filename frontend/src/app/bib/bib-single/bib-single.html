@@ -90,7 +90,7 @@
         <form [formGroup]="editForm">
           <div class="container-fluid">
             <div class="row mb-3">
-              <!-- ARTICLE TYPE FIELD -->
+              <!-- PUBLICATION TYPE FIELD -->
               <div class="col">
                 <label for="bib-type" class="form-label">Publication type:</label>
                 <span class="red">*</span>
@@ -98,6 +98,7 @@
                   class="form-select"
                   formControlName="type"
                   id="bib-type"
+                  data-testid="type-field"
                   [ngStyle]="{
                     'background-color': type.invalid && showValidationErrors ? 'rgb(210, 74, 74)' : 'white',
                   }">
@@ -270,6 +271,8 @@
                 class="form-control"
                 formControlName="authors"
                 id="bib-authors"
+                maxlength="255"
+                data-testid="authors-field"
                 (keydown.enter)="submitAddOrEdit()"
                 [class.invalid-input]="
                   showValidationErrors &&
@@ -307,6 +310,8 @@
                 class="form-control"
                 formControlName="editors"
                 id="bib-editors"
+                maxlength="255"
+                data-testid="editors-field"
                 (keydown.enter)="submitAddOrEdit()"
                 [class.invalid-input]="
                   showValidationErrors &&
@@ -344,6 +349,8 @@
                 class="form-control"
                 formControlName="translators"
                 id="bib-translators"
+                maxlength="255"
+                data-testid="translators-field"
                 (keydown.enter)="submitAddOrEdit()"
                 [class.invalid-input]="
                   showValidationErrors &&
@@ -382,6 +389,8 @@
                   formControlName="title"
                   id="bib-title-quill"
                   placeholder=""
+                  [maxLength]="255"
+                  data-testid="title-field"
                   [class.invalid-input]="editFormConfig.requireTitle && title.invalid && showValidationErrors"
                   [modules]="{
                     toolbar: [['italic']],
@@ -411,6 +420,8 @@
                   class="form-control"
                   formControlName="title"
                   id="bib-title"
+                  maxlength="255"
+                  data-testid="title-field"
                   (keydown.enter)="submitAddOrEdit()"
                   [class.invalid-input]="editFormConfig.requireTitle && title.invalid && showValidationErrors" />
                 @if (editFormConfig.requireTitle && title.invalid && showValidationErrors) {
@@ -434,6 +445,7 @@
                 class="form-control"
                 formControlName="url"
                 id="bib-url"
+                maxlength="255"
                 (keydown.enter)="submitAddOrEdit()"
                 [class.invalid-input]="url.invalid && showValidationErrors" />
               @if (url.invalid && showValidationErrors) {
@@ -461,6 +473,7 @@
                 class="form-control"
                 formControlName="bookEditors"
                 id="bib-book-editors"
+                maxlength="255"
                 (keydown.enter)="submitAddOrEdit()"
                 [class.invalid-input]="
                   editFormConfig.requireBookEditors && bookEditors.invalid && showValidationErrors
@@ -494,6 +507,7 @@
                 class="form-control"
                 formControlName="book"
                 id="bib-book"
+                maxlength="255"
                 (keydown.enter)="submitAddOrEdit()"
                 [class.invalid-input]="editFormConfig.requireBook && book.invalid && showValidationErrors" />
               @if (editFormConfig.requireBook && book.invalid && showValidationErrors) {
@@ -519,6 +533,7 @@
                 class="form-control"
                 formControlName="volume"
                 id="bib-volume"
+                maxlength="255"
                 (keydown.enter)="submitAddOrEdit()"
                 [class.invalid-input]="volume.invalid && showValidationErrors" />
               @if (volume.invalid && showValidationErrors) {
@@ -538,6 +553,7 @@
                 class="form-control"
                 formControlName="numOfVolumes"
                 id="bib-num-of-volumes"
+                maxlength="255"
                 (keydown.enter)="submitAddOrEdit()"
                 [class.invalid-input]="numOfVolumes.invalid && showValidationErrors" />
               @if (numOfVolumes.invalid && showValidationErrors) {
@@ -560,6 +576,8 @@
                 class="form-control"
                 formControlName="placeOfPublication"
                 id="bib-place-of-publication"
+                maxlength="255"
+                data-testid="place-of-publication-field"
                 (keydown.enter)="submitAddOrEdit()"
                 [class.invalid-input]="
                   editFormConfig.requirePlaceOfPublication && placeOfPublication.invalid && showValidationErrors
@@ -590,6 +608,8 @@
                 class="form-control"
                 formControlName="publisher"
                 id="bib-publisher"
+                maxlength="255"
+                data-testid="publisher-field"
                 (keydown.enter)="submitAddOrEdit()"
                 [class.invalid-input]="editFormConfig.requirePublisher && publisher.invalid && showValidationErrors" />
               @if (editFormConfig.requirePublisher && publisher.invalid && showValidationErrors) {
@@ -618,6 +638,8 @@
                 class="form-control"
                 formControlName="publicationYear"
                 id="bib-publication-year"
+                maxlength="255"
+                data-testid="publication-year-field"
                 (keydown.enter)="submitAddOrEdit()"
                 [class.invalid-input]="publicationYear.invalid && showValidationErrors" />
               @if (publicationYear.invalid && showValidationErrors) {
@@ -643,7 +665,8 @@
                 type="text"
                 class="form-control"
                 formControlName="pageNumbers"
-                id="bib-book"
+                id="bib-page-numbers"
+                maxlength="255"
                 (keydown.enter)="submitAddOrEdit()"
                 [class.invalid-input]="pageNumbers.invalid && showValidationErrors" />
               @if (pageNumbers.invalid && showValidationErrors) {
@@ -680,6 +703,7 @@
                 class="quill-editor"
                 formControlName="description"
                 id="bib-description"
+                [maxLength]="50000"
                 [modules]="{
                   toolbar: [
                     ['bold', 'italic', 'underline'],

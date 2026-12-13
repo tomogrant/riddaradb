@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse } from "@angular/common/http";
-import { Injectable } from "@angular/core";
+import { inject, Injectable } from "@angular/core";
 import { ISagaResponseDto } from "./ISagaResponseDto";
-import { Observable, catchError, tap, throwError } from "rxjs";
+import { Observable, catchError, shareReplay, tap, throwError } from "rxjs";
 import { ISagaRequestDto } from "./ISagaRequestDto";
 import { ISagaVersionResponseDto } from "./ISagaVersionResponseDto";
 import { ISagaVersionTitleDto } from "./ISagaVersionTitleDto";
@@ -11,9 +11,16 @@ import { ISagaTitleDto } from "./ISagaTitleDto";
   providedIn: "root",
 })
 export class SagaService {
-  sagasMain = "/api/sagas";
-  sagaVersionsMain = "/api/sagaversions"
-  constructor(private httpClient: HttpClient) {}
+  private sagasMain = "/api/sagas";
+  private sagaVersionsMain = "/api/sagaversions";
+  private sagaTitles?: Observable<ISagaTitleDto[]>;
+  private sagaVersionTitles?: Observable<ISagaVersionTitleDto[]>;
+  private httpClient = inject(HttpClient);
+
+  invalidateCache() {
+    this.sagaTitles = undefined;
+    this.sagaVersionTitles = undefined;
+  }
 
   //SAGAS
 
@@ -44,10 +51,18 @@ export class SagaService {
   }
 
   getSagaTitles(): Observable<ISagaTitleDto[]> {
-    return this.httpClient.get<ISagaTitleDto[]>(`${this.sagasMain}/getsagatitles`).pipe(
-      tap((data) => console.log("All saga title data got: " + JSON.stringify(data))),
-      catchError(this.errorHandler),
-    );
+    if (!this.sagaTitles) {
+      this.sagaTitles = this.httpClient.get<ISagaTitleDto[]>(`${this.sagasMain}/getsagatitles`).pipe(
+        tap((data) => console.log("All saga title data got: " + JSON.stringify(data))),
+        catchError((err) => {
+          this.invalidateCache();
+          return this.errorHandler(err);
+        }),
+        shareReplay({ bufferSize: 1, refCount: false }),
+      );
+    }
+
+    return this.sagaTitles;
   }
 
   //UPDATE SAGA DTO
@@ -62,8 +77,7 @@ export class SagaService {
   //DELETE SAGA BY ID
   deleteSaga(id: number): Observable<null> {
     console.log("request sent: " + `${this.sagasMain}/deletesaga/${id}`);
-    return this.httpClient.delete<null>(`${this.sagasMain}/deletesaga/${id}`).pipe(
-      catchError(this.errorHandler));
+    return this.httpClient.delete<null>(`${this.sagasMain}/deletesaga/${id}`).pipe(catchError(this.errorHandler));
   }
 
   //SAGA VERSIONS
@@ -84,10 +98,20 @@ export class SagaService {
   }
 
   getSagaVersionTitles(): Observable<ISagaVersionTitleDto[]> {
-    return this.httpClient.get<ISagaVersionTitleDto[]>(`${this.sagaVersionsMain}/getsagaversiontitles`).pipe(
-      tap((data) => console.log("All saga version title data got: " + JSON.stringify(data))),
-      catchError(this.errorHandler),
-    );
+    if (!this.sagaVersionTitles) {
+      this.sagaVersionTitles = this.httpClient
+        .get<ISagaVersionTitleDto[]>(`${this.sagaVersionsMain}/getsagaversiontitles`)
+        .pipe(
+          tap(data => console.log("All saga version title data got: " + JSON.stringify(data))),
+          catchError(err => {
+            this.invalidateCache();
+            return this.errorHandler(err);
+          }),
+          shareReplay({bufferSize: 1, refCount: false})
+        );
+    }
+
+    return this.sagaVersionTitles;
   }
 
   private errorHandler(error: HttpErrorResponse) {

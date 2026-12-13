@@ -7,7 +7,7 @@ import {
   Validators,
   ValidatorFn,
 } from "@angular/forms";
-import { Component, computed, inject } from "@angular/core";
+import { Component, computed, DestroyRef, inject } from "@angular/core";
 import { RouterModule, ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { Modal } from "bootstrap";
 import { Mode } from "../../shared/Enums";
@@ -24,6 +24,7 @@ import { PageHeader } from "../../page-header/page-header";
 import { AuthService } from "../../auth/auth.service";
 import { HttpErrorResponse } from "@angular/common/http";
 import { debounceTime, distinctUntilChanged } from "rxjs";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 
 @Component({
   selector: "app-bibs",
@@ -37,35 +38,37 @@ export class BibSingle {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private authService = inject(AuthService);
+  private destroyRef = inject(DestroyRef);
 
-  $loggedIn = computed(() => this.authService.$loggedIn());
-  $isAdmin = computed(() => this.authService.$isAdmin());
+  protected $loggedIn = computed(() => this.authService.$loggedIn());
+  protected $isAdmin = computed(() => this.authService.$isAdmin());
 
-  urlPattern = /[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)/;
+  private urlPattern = /[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)/;
 
-  publicationTypesUi: string[] = [];
+  protected publicationTypesUi: string[] = [];
 
-  readonly PublicationType = PublicationType;
-  readonly Mode = Mode;
-  mode: Mode = Mode.NONE;
+  protected readonly PublicationType = PublicationType;
+  protected readonly Mode = Mode;
+  protected mode: Mode = Mode.NONE;
 
-  activeBib: IBib = this.initialiseBib();
-  activeBibVm: IBibVm = this.initialiseBibVm();
+  protected activeBib: IBib = this.initialiseBib();
+  protected activeBibVm: IBibVm = this.initialiseBibVm();
 
-  sagas: ISagaTitleDto[] = [];
-  filteredSagas: ISagaTitleDto[] = [];
-  attachedSagas: ISagaTitleDto[] = [];
+  protected sagas: ISagaTitleDto[] = [];
+  protected filteredSagas: ISagaTitleDto[] = [];
+  protected attachedSagas: ISagaTitleDto[] = [];
 
-  defaultPublicationTypeOption: string = "Select publication type:";
+  protected defaultPublicationTypeOption: string = "Select publication type:";
 
-  initialising: boolean = false;
-  loading: boolean = false;
+  protected initialising: boolean = false;
+  protected loading: boolean = false;
 
+  //Stored references to custom validation functions 
   private readonly authorsEditorsTranslatorsProvidedRef = this.authorsEditorsTranslatorsProvided();
   private readonly validNumberRef = this.validNumber();
   private readonly validPageNumberRef = this.validPageNumber();
 
-  editForm = new FormGroup(
+  protected editForm = new FormGroup(
     {
       type: new FormControl<string>(this.defaultPublicationTypeOption, {
         nonNullable: true,
@@ -92,10 +95,10 @@ export class BibSingle {
     [this.authorsEditorsTranslatorsProvidedRef],
   );
 
-  showValidationErrors: boolean = false;
+  protected showValidationErrors: boolean = false;
 
   //CONFIG RECORDS FOR EDITFORM
-  editFormConfig = {
+  protected editFormConfig = {
     includeAuthors: false,
     includeEditors: false,
     includeTranslators: false,
@@ -131,61 +134,61 @@ export class BibSingle {
   };
 
   //GETTERS FOR EDITFORM
-  get type(): FormControl<string> {
+  protected get type(): FormControl<string> {
     return this.editForm.controls.type;
   }
-  get authors(): FormControl<string> {
+  protected get authors(): FormControl<string> {
     return this.editForm.controls.authors;
   }
-  get editors(): FormControl<string> {
+  protected get editors(): FormControl<string> {
     return this.editForm.controls.editors;
   }
-  get translators(): FormControl<string> {
+  protected get translators(): FormControl<string> {
     return this.editForm.controls.translators;
   }
-  get title(): FormControl<string> {
+  protected get title(): FormControl<string> {
     return this.editForm.controls.title;
   }
-  get url(): FormControl<string> {
+  protected get url(): FormControl<string> {
     return this.editForm.controls.url;
   }
-  get bookEditors(): FormControl<string> {
+  protected get bookEditors(): FormControl<string> {
     return this.editForm.controls.bookEditors;
   }
-  get book(): FormControl<string> {
+  protected get book(): FormControl<string> {
     return this.editForm.controls.book;
   }
-  get bookSeries(): FormControl<string> {
+  protected get bookSeries(): FormControl<string> {
     return this.editForm.controls.bookSeries;
   }
-  get volume(): FormControl<string> {
+  protected get volume(): FormControl<string> {
     return this.editForm.controls.volume;
   }
-  get numOfVolumes(): FormControl<string> {
+  protected get numOfVolumes(): FormControl<string> {
     return this.editForm.controls.numOfVolumes;
   }
-  get placeOfPublication(): FormControl<string> {
+  protected get placeOfPublication(): FormControl<string> {
     return this.editForm.controls.placeOfPublication;
   }
-  get publisher(): FormControl<string> {
+  protected get publisher(): FormControl<string> {
     return this.editForm.controls.publisher;
   }
-  get publicationYear(): FormControl<string> {
+  protected get publicationYear(): FormControl<string> {
     return this.editForm.controls.publicationYear;
   }
-  get pageNumbers(): FormControl<string> {
+  protected get pageNumbers(): FormControl<string> {
     return this.editForm.controls.pageNumbers;
   }
-  get recommended(): FormControl<boolean> {
+  protected get recommended(): FormControl<boolean> {
     return this.editForm.controls.recommended;
   }
-  get description(): FormControl<string> {
+  protected get description(): FormControl<string> {
     return this.editForm.controls.description;
   }
-  get sagaFilter(): FormControl<string> {
+  protected get sagaFilter(): FormControl<string> {
     return this.editForm.controls.sagaFilter;
   }
-  get sagaIds(): FormControl<number[]> {
+  protected get sagaIds(): FormControl<number[]> {
     return this.editForm.controls.sagaIds;
   }
 
@@ -194,7 +197,7 @@ export class BibSingle {
     this.parseParams();
   }
 
-  parseParams() {
+  private parseParams() {
     const mode = this.route.snapshot.paramMap.get("mode");
     const idParam = this.route.snapshot.paramMap.get("id");
     const id = this.parameterValid(idParam);
@@ -225,7 +228,7 @@ export class BibSingle {
     }
   }
 
-  parameterValid(param: string | null): number | null {
+  private parameterValid(param: string | null): number | null {
     if (param !== null && /^\d+$/.test(param) && Number.isSafeInteger(Number(param)) && Number(param) > 0) {
       return Number(param);
     } else {
@@ -233,7 +236,7 @@ export class BibSingle {
     }
   }
 
-  getSagas() {
+  private getSagas() {
     this.sagaService.getSagaTitles().subscribe({
       next: (sagas) => {
         this.initialising = false;
@@ -259,7 +262,7 @@ export class BibSingle {
   //  FIELD LOGIC
   //---------------
 
-  initialiseBib(): IBib {
+  private initialiseBib(): IBib {
     return {
       id: null,
       publicationType: PublicationType.UNDEFINED,
@@ -283,7 +286,7 @@ export class BibSingle {
     };
   }
 
-  initialiseBibVm(): IBibVm {
+  private initialiseBibVm(): IBibVm {
     return {
       id: 0,
       publicationType: PublicationType.UNDEFINED,
@@ -294,7 +297,7 @@ export class BibSingle {
     };
   }
 
-  initialise() {
+  private initialise() {
     //Populate array with strings from backend enum
     for (let publicationType of Object.values(PublicationType)) {
       this.publicationTypesUi.push(this.convertEnumToUi(publicationType));
@@ -302,7 +305,7 @@ export class BibSingle {
     //Remove 'undefined' entry
     this.publicationTypesUi.shift();
 
-    this.type.valueChanges.pipe().subscribe({
+    this.type.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (publicationType) => {
         //Set up config and validation for chosen publication type on form change
         this.setConfig(this.convertUiToEnum(publicationType));
@@ -310,16 +313,16 @@ export class BibSingle {
       },
     });
 
-    this.sagaFilter.valueChanges.pipe(debounceTime(250), distinctUntilChanged()).subscribe({
+    this.sagaFilter.valueChanges.pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (value) => this.updateSagaFilter(value ? String(value).trim().toLowerCase() : ""),
     });
   }
 
-  updateSagaFilter(searchTerm: string = "") {
+  private updateSagaFilter(searchTerm: string = "") {
     this.filteredSagas = this.sagas.filter((saga) => saga.title.toLowerCase().includes(searchTerm.toLowerCase()));
   }
 
-  setConfig(publicationType: PublicationType) {
+  private setConfig(publicationType: PublicationType) {
     switch (publicationType) {
       case PublicationType.UNDEFINED:
         this.editFormConfig = editFormConfigs[PublicationType.UNDEFINED];
@@ -356,7 +359,7 @@ export class BibSingle {
     }
   }
 
-  setUpValidation() {
+  private setUpValidation() {
     this.showValidationErrors = false;
 
     //Optional validators
@@ -464,11 +467,11 @@ export class BibSingle {
     this.editForm.updateValueAndValidity();
   }
 
-  convertEnumToUi(publicationType: PublicationType) {
+  protected convertEnumToUi(publicationType: PublicationType) {
     return (String(publicationType).charAt(0) + String(publicationType.slice(1).toLowerCase())).replace("_", " ");
   }
 
-  convertUiToEnum(publicationType: string) {
+  protected convertUiToEnum(publicationType: string) {
     return publicationType.toUpperCase().replace(" ", "_") as PublicationType;
   }
 
@@ -476,18 +479,18 @@ export class BibSingle {
   //  USER CHOICE
   //---------------
 
-  sagaChecked(id: number): boolean {
+  protected sagaChecked(id: number): boolean {
     return this.sagaIds.value.includes(id);
   }
 
-  toggleSaga(id: number) {
+  protected toggleSaga(id: number) {
     const ids: number[] = this.sagaIds.value;
 
     //If sagaIds form includes id, filter it out. If not, add it.
     this.sagaIds.setValue(ids.includes(id) ? ids.filter((idsInForm) => idsInForm !== id) : [...ids, id]);
   }
 
-  addBib() {
+  protected addBib() {
     this.mode = Mode.ADD;
     this.activeBib = this.initialiseBib();
     this.loading = false;
@@ -495,7 +498,7 @@ export class BibSingle {
     this.openAddEditModal();
   }
 
-  async editBib() {
+  protected async editBib() {
     if (!(await this.authService.isAuthenticated())) return;
 
     this.mode = Mode.EDIT;
@@ -513,7 +516,7 @@ export class BibSingle {
     this.fillForm();
   }
 
-  openAddEditModal() {
+  protected openAddEditModal() {
     var editAddModal = document.getElementById("editAddBib");
     if (editAddModal != null) {
       var modal = Modal.getOrCreateInstance(editAddModal);
@@ -521,7 +524,7 @@ export class BibSingle {
     }
   }
 
-  closeAddEditModal() {
+  protected closeAddEditModal() {
     var editAddModal = document.getElementById("editAddBib");
     if (editAddModal != null) {
       var modal = Modal.getInstance(editAddModal);
@@ -529,7 +532,7 @@ export class BibSingle {
     }
   }
 
-  async openDeleteModal() {
+  protected async openDeleteModal() {
     if (!(await this.authService.isAuthenticated())) return;
 
     var deleteModal = document.getElementById("deleteBib");
@@ -539,7 +542,7 @@ export class BibSingle {
     }
   }
 
-  closeDeleteModal() {
+  protected closeDeleteModal() {
     var deleteModal = document.getElementById("deleteBib");
     if (deleteModal != null) {
       var modal = Modal.getInstance(deleteModal);
@@ -547,7 +550,7 @@ export class BibSingle {
     }
   }
 
-  submitAddOrEdit() {
+  protected submitAddOrEdit() {
     //Updates the value and validity of all form controls in the edit form;
     //updating the FormGroup alone is not sufficient.
     Object.values(this.editForm.controls).forEach((formControl) => {
@@ -590,7 +593,7 @@ export class BibSingle {
     }
   }
 
-  fillForm() {
+  private fillForm() {
     //When editing an existing entry, this function populates the relevant fields.
     //Fields not required for the given publication type are reset to their initial
     //values to avoid potential validation errors/unnecessary data being persisted
@@ -698,7 +701,7 @@ export class BibSingle {
     }
   }
 
-  fillBibDto() {
+  private fillBibDto() {
     //Fills the DTO with relevant data for persisting to the DB. Irrelevant fields
     //for the given publication type are set to their default values so that
     //only relevant data is persisted.
@@ -713,7 +716,14 @@ export class BibSingle {
     if (this.editFormConfig.includeTranslators) this.activeBib.translators = this.translators.value;
     else this.activeBib.translators = this.translators.defaultValue;
 
-    if (this.editFormConfig.includeTitle) this.activeBib.title = this.title.value.replaceAll(/<\/?p[^>]*>/g, "").replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ");
+    if (this.editFormConfig.includeTitle){ 
+      let title = this.title.value.replaceAll(/<\/?p[^>]*>/g, "").replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ");
+      //To trim Quill input if it's too long 
+      if (title.length > 255){
+        title = title.substring(0, 255);
+      }
+      this.activeBib.title = title;
+    }
     else this.activeBib.title = this.title.defaultValue;
 
     if (this.editFormConfig.includeUrl) this.activeBib.url = this.url.value;
@@ -767,11 +777,11 @@ export class BibSingle {
     this.activeBib.sagaIds = this.editFormConfig.includeSagas ? this.sagaIds.value : this.sagaIds.defaultValue;
   }
 
-  navigateToBibEntryPage(id: number) {
+  private navigateToBibEntryPage(id: number) {
     this.router.navigate([`bib/${id}`]);
   }
 
-  navigateToBibAllPage() {
+  protected navigateToBibAllPage() {
     this.closeAddEditModal();
     this.router.navigate([`bib`]);
   }
@@ -781,18 +791,19 @@ export class BibSingle {
   //---------------
 
   //CREATE
-  postBib() {
+  private postBib() {
     this.loading = true;
     this.fillBibDto();
     this.bibService.postBib(this.activeBib).subscribe({
       next: (receivedBib) => {
+        this.bibService.invalidateCache();
         this.loading = false;
         this.closeAddEditModal();
         console.log("bib posted: " + receivedBib);
         if (receivedBib.id != null) this.navigateToBibEntryPage(receivedBib.id);
       },
       error: (err) => {
-        console.log("Error with posting bib entry: " + err);
+        console.log("Error with posting bib entry: " + JSON.stringify(err));
         this.closeAddEditModal();
         this.loading = false;
       },
@@ -800,11 +811,12 @@ export class BibSingle {
   }
 
   //UPDATE
-  updateBib() {
+  private updateBib() {
     this.loading = true;
     this.fillBibDto();
     this.bibService.putBib(this.activeBib).subscribe({
       next: (receivedBib) => {
+        this.bibService.invalidateCache();
         this.loading = false;
         this.closeAddEditModal();
         console.log("bibliography entry updated; sagas got from backend: " + receivedBib.sagaIds);
@@ -816,17 +828,20 @@ export class BibSingle {
       error: (err) => {
         this.closeAddEditModal();
         this.loading = false;
-        console.log("Error updating bib: " + err);
+        console.log("Error updating bib: " + JSON.stringify(err));
       },
     });
   }
 
-  deleteBib() {
+  protected deleteBib() {
     this.closeDeleteModal();
 
     if (this.activeBib.id != null) {
       this.bibService.deleteBib(this.activeBib.id).subscribe({
-        next: () => this.navigateToBibAllPage(),
+        next: () => {
+          this.bibService.invalidateCache();
+          this.navigateToBibAllPage();
+        },
         error: (err) => console.log("problem with deleting: " + JSON.stringify(err)),
       });
     }
@@ -836,7 +851,7 @@ export class BibSingle {
   //  CUSTOM VALIDATION
   //---------------
 
-  authorsEditorsTranslatorsProvided(): ValidatorFn {
+  private authorsEditorsTranslatorsProvided(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       const value = control.value;
 
@@ -848,7 +863,7 @@ export class BibSingle {
     };
   }
 
-  validNumber(): ValidatorFn {
+  private validNumber(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       const value = control.value;
 
@@ -860,7 +875,7 @@ export class BibSingle {
     };
   }
 
-  validPageNumber(): ValidatorFn {
+  private validPageNumber(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       const value = control.value;
       const pageRangePattern = /[0-9]-[0-9]/;

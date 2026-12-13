@@ -1,15 +1,24 @@
 package com.se.riddaradb.saga;
 
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 public class SagaMsDto {
     private Integer msId;
+
     @NotNull
+    @Size(max = 255, message = "Field exceeds 255 characters")
     private String shelfmark;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     @NotNull
     private String date;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     @NotNull
     private String folioNumber;
+
+    @Size(max = 30, message = "Field exceeds 30 characters")
     @NotNull
     private String note;
 

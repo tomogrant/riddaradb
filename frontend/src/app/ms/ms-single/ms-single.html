@@ -125,6 +125,7 @@
                   formControlName="name"
                   id="ms-name"
                   placeholder="Name"
+                  maxlength="255"
                   (keydown.enter)="submitAddOrEdit()" />
               </div>
             </div>
@@ -140,6 +141,8 @@
                   formControlName="shelfmark"
                   id="ms-shelfmark"
                   placeholder="Shelfmark"
+                  maxlength="255"
+                  data-testid="shelfmark-field"
                   (keydown.enter)="submitAddOrEdit()"
                   [class.invalid-input]="shelfmark.invalid && showValidationErrors" />
                 @if (shelfmark.invalid && showValidationErrors) {
@@ -167,6 +170,8 @@
                   formControlName="date"
                   id="ms-date"
                   placeholder="Date"
+                  maxlength="255"
+                  data-testid="date-field"
                   [class.invalid-input]="date.invalid && showValidationErrors" />
                 @if (date.invalid && showValidationErrors) {
                   @if (date.hasError("required")) {
@@ -191,6 +196,7 @@
                   class="form-control"
                   formControlName="entryLink"
                   id="ms-link"
+                  maxlength="255"
                   (keydown.enter)="submitAddOrEdit()"
                   [class.invalid-input]="entryLink.invalid && showValidationErrors" />
                 @if (entryLink.invalid && showValidationErrors) {
@@ -211,12 +217,13 @@
                   class="quill-editor"
                   formControlName="description"
                   id="saga-description"
-                  placeholder="Saga description"
+                  placeholder="Manuscript description"
                   [modules]="{
                     toolbar: [
                       ['bold', 'italic', 'underline'],
                       [{ list: 'ordered' }, { list: 'bullet' }],
                       [{ script: 'sub' }, { script: 'super' }],
+                      ['link']
                     ],
                   }"></quill-editor>
               </div>
@@ -242,9 +249,9 @@
               <div class="col">Note</div>
             </div>
 
-            <hr />
+            <hr/>
 
-            <div formArrayName="msSagas" class="modal-options-scroll">
+            <div formArrayName="msSagas" class="modal-options-scroll pt-1">
               @for (msSaga of filteredSagaForms; track msSaga.form.get("trackingId")?.value) {
                 <div class="row mb-1" [formGroupName]="msSaga.index">
                   <div class="col-1">
@@ -259,6 +266,7 @@
                       type="text"
                       class="form-control"
                       formControlName="folioNumber"
+                      maxlength="255"
                       [class.invalid-input]="msSaga.form.get('folioNumber')?.invalid && showValidationErrors" />
                     @if (msSaga.form.get("folioNumber")?.invalid && showValidationErrors) {
                       @if (msSaga.form.get("folioNumber")?.hasError("required")) {
@@ -270,7 +278,16 @@
                   </div>
                   <!-- Note -->
                   <div class="col">
-                    <input type="text" class="form-control" formControlName="note" />
+                    <input type="text" class="form-control" formControlName="note"
+                    maxlength="30" 
+                    [class.invalid-input]="msSaga.form.get('note')?.invalid && showValidationErrors" />
+                    @if (msSaga.form.get("note")?.invalid && showValidationErrors) {
+                      @if (msSaga.form.get("note")?.hasError("maxlength")) {
+                        <div class="red">
+                          <small>Note should be shorter than 30 characters.</small>
+                        </div>
+                      }
+                    }
                   </div>
                 </div>
               }

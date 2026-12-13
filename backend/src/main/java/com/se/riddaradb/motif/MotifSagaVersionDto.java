@@ -1,12 +1,16 @@
 package com.se.riddaradb.motif;
 
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 public class MotifSagaVersionDto {
     @NotNull
     private Integer sagaVersionId;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     @NotNull
     private String pageChapterNumber;
+
     @NotNull
     private Boolean inBoberg;
 

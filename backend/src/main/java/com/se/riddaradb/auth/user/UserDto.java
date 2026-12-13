@@ -1,21 +1,31 @@
 package com.se.riddaradb.auth.user;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-
-import java.util.Set;
+import jakarta.validation.constraints.Size;
 
 public class UserDto {
 
     private Integer id;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     @NotBlank
     private String username;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
+    @Email
     @NotBlank
     private String email;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     @NotBlank
     private String firstName;
+
+    @Size(max = 255, message = "Field exceeds 255 characters")
     @NotBlank
     private String lastNames;
 
+    @Size(max = 255, message = "Field exceeds 255 characters")
     private String password;
 
     public UserDto() {

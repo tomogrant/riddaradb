@@ -11,7 +11,7 @@ import {
 import { AuthService } from "../../auth/auth.service";
 import { Title } from "@angular/platform-browser";
 import { Collapse, Modal } from "bootstrap";
-import { Component, computed, inject, OnInit } from "@angular/core";
+import { Component, computed, DestroyRef, inject, OnInit } from "@angular/core";
 import { ActivatedRoute, RouterModule, Router } from "@angular/router";
 import { CommonModule, formatDate } from "@angular/common";
 import { QuillModule } from "ngx-quill";
@@ -37,6 +37,7 @@ import { LocationsService } from "../../locations/locations.service";
 import { ICharacterName } from "../../characters/ICharacterName";
 import { ILocationName } from "../../locations/ILocationName";
 import { normaliseText } from "../../shared/text-normaliser";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 
 @Component({
   selector: "app-saga-entry",
@@ -56,52 +57,53 @@ export class SagaSingle implements OnInit {
   private authService = inject(AuthService);
   private charactersService = inject(CharactersService);
   private locationsService = inject(LocationsService);
+  private destroyRef = inject(DestroyRef);
 
-  $loggedIn = computed(() => this.authService.$loggedIn());
-  $isAdmin = computed(() => this.authService.$isAdmin());
+  protected $loggedIn = computed(() => this.authService.$loggedIn());
+  protected $isAdmin = computed(() => this.authService.$isAdmin());
 
-  readonly PublicationType = PublicationType;
-  readonly SagaDate = SagaDate;
-  readonly Mode = Mode;
-  mode: Mode = Mode.NONE;
+  protected readonly PublicationType = PublicationType;
+  protected readonly SagaDate = SagaDate;
+  protected readonly Mode = Mode;
+  protected mode: Mode = Mode.NONE;
 
-  sagaEntry: ISagaVm = this.initialiseSaga();
+  protected sagaEntry: ISagaVm = this.initialiseSaga();
 
-  sagaTitles: ISagaTitleDto[] = [];
+  protected sagaTitles: ISagaTitleDto[] = [];
 
-  sagaVersionTrackingId: number = 0;
-  msTrackingId: number = 0;
+  protected sagaVersionTrackingId: number = 0;
+  protected msTrackingId: number = 0;
 
-  bibVms: IBibVm[] = [];
-  filteredBibVms: IBibVm[] = [];
-  motifs: IMotif[] = [];
-  manuscripts: IMs[] = [];
-  characters: ICharacterName[] = [];
-  locations: ILocationName[] = [];
+  private bibVms: IBibVm[] = [];
+  protected filteredBibVms: IBibVm[] = [];
+  protected motifs: IMotif[] = [];
+  protected manuscripts: IMs[] = [];
+  private characters: ICharacterName[] = [];
+  private locations: ILocationName[] = [];
 
-  filteredMsForms: {
+  protected filteredMsForms: {
     form: FormGroup;
     index: number;
   }[] = [];
 
-  filteredLocations: Map<number, ILocationName[]> = new Map();
-  filteredCharacters: Map<number, ICharacterName[]> = new Map();
+  protected filteredLocations: Map<number, ILocationName[]> = new Map();
+  protected filteredCharacters: Map<number, ICharacterName[]> = new Map();
 
-  showValidationErrors: boolean = false;
+  protected showValidationErrors: boolean = false;
 
-  citation: string = "";
-  citationFallback: string = "";
-  copyButtonClicked: boolean = false;
-  date: string = formatDate(Date.now(), "longDate", "en-UK");
+  protected citation: string = "";
+  protected citationFallback: string = "";
+  protected copyButtonClicked: boolean = false;
+  protected date: string = formatDate(Date.now(), "longDate", "en-UK");
 
-  selectADateText: string = "Select a date:";
-  sagaDatesUi: string[] = [];
+  protected selectADateText: string = "Select a date:";
+  protected sagaDatesUi: string[] = [];
 
-  initialising: boolean = false;
-  saveAsDraftLoading: boolean = false;
-  publishLoading: boolean = false;
+  protected initialising: boolean = false;
+  protected saveAsDraftLoading: boolean = false;
+  protected publishLoading: boolean = false;
 
-  editForm = new FormGroup({
+  protected editForm = new FormGroup({
     id: new FormControl<number | null>({ value: null, disabled: true }),
     title: new FormControl<string>("", {
       nonNullable: true,
@@ -119,47 +121,47 @@ export class SagaSingle implements OnInit {
     msFilter: new FormControl<string>("", { nonNullable: true }),
   });
 
-  get title(): FormControl<string> {
+  protected get title(): FormControl<string> {
     return this.editForm.controls.title;
   }
 
-  get translatedTitle(): FormControl<string> {
+  protected get translatedTitle(): FormControl<string> {
     return this.editForm.controls.translatedTitle;
   }
 
-  get pageAuthor(): FormControl<string> {
+  protected get pageAuthor(): FormControl<string> {
     return this.editForm.controls.pageAuthor;
   }
 
-  get translated(): FormControl<boolean> {
+  protected get translated(): FormControl<boolean> {
     return this.editForm.controls.translated;
   }
 
-  get published(): FormControl<boolean> {
+  protected get published(): FormControl<boolean> {
     return this.editForm.controls.published;
   }
 
-  get description(): FormControl<string> {
+  protected get description(): FormControl<string> {
     return this.editForm.controls.description;
   }
 
-  get sagaVersionForms(): FormArray<FormGroup> {
+  protected get sagaVersionForms(): FormArray<FormGroup> {
     return this.editForm.controls.sagaVersionForms;
   }
 
-  get bibFilter(): FormControl<string> {
+  protected get bibFilter(): FormControl<string> {
     return this.editForm.controls.bibFilter;
   }
 
-  get bibIds(): FormControl<number[]> {
+  protected get bibIds(): FormControl<number[]> {
     return this.editForm.controls.bibIds;
   }
 
-  get msForms(): FormArray<FormGroup> {
+  protected get msForms(): FormArray<FormGroup> {
     return this.editForm.controls.msForms;
   }
 
-  get msFilter(): FormControl<string> {
+  protected get msFilter(): FormControl<string> {
     return this.editForm.controls.msFilter;
   }
 
@@ -167,7 +169,7 @@ export class SagaSingle implements OnInit {
   //  INIT
   //---------------
 
-  ngOnInit() {
+  public ngOnInit() {
     this.initialising = true;
     const mode = this.route.snapshot.paramMap.get("mode");
 
@@ -184,11 +186,11 @@ export class SagaSingle implements OnInit {
     //Filters out "UNDEFINED"
     this.sagaDatesUi = this.sagaDatesUi.filter((sagaDate) => sagaDate.startsWith("1"));
 
-    this.bibFilter.valueChanges.pipe(debounceTime(250), distinctUntilChanged()).subscribe({
+    this.bibFilter.valueChanges.pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (value) => this.updateBibFilter(value ? String(value).trim().toLowerCase() : ""),
     });
 
-    this.msFilter.valueChanges.pipe(debounceTime(250), distinctUntilChanged()).subscribe({
+    this.msFilter.valueChanges.pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (value) => this.updateMsFilter(value ? String(value).trim().toLowerCase() : ""),
     });
   }
@@ -197,14 +199,14 @@ export class SagaSingle implements OnInit {
   //  FORMS
   //---------------
 
-  populateSagaVersionForms() {
+  private populateSagaVersionForms() {
     this.sagaVersionForms.clear();
     this.sagaEntry.sagaVersions.forEach((sagaVersion) => {
       this.sagaVersionForms.push(this.createSagaVersionForm(sagaVersion));
     });
   }
 
-  createSagaVersionForm(sagaVersion?: ISagaVersionVm) {
+  private createSagaVersionForm(sagaVersion?: ISagaVersionVm) {
     const form = new FormGroup({
       trackingId: new FormControl<number>(this.sagaVersionTrackingId++, { nonNullable: true }),
       id: new FormControl<number | null>({ value: sagaVersion ? sagaVersion.id : null, disabled: true }),
@@ -232,13 +234,13 @@ export class SagaSingle implements OnInit {
     });
 
     form.controls.locationFilter.valueChanges
-      .pipe(debounceTime(250), distinctUntilChanged())
+      .pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.updateLocationFilter(form));
 
     this.updateLocationFilter(form);
 
     form.controls.characterFilter.valueChanges
-      .pipe(debounceTime(250), distinctUntilChanged())
+      .pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.updateCharacterFilter(form));
 
     this.updateCharacterFilter(form);
@@ -246,7 +248,7 @@ export class SagaSingle implements OnInit {
     return form;
   }
 
-  populateMsForms() {
+  private populateMsForms() {
     this.msForms.clear();
     this.manuscripts.forEach((ms) => {
       const msForm = this.createMsForm(ms);
@@ -258,7 +260,7 @@ export class SagaSingle implements OnInit {
     this.updateMsFilter();
   }
 
-  createMsForm(ms: IMs): FormGroup {
+  private createMsForm(ms: IMs): FormGroup {
     const msInSaga = this.sagaEntry.manuscripts.find((msDto) => msDto.msId == ms.id);
     const selected = !!msInSaga;
 
@@ -279,8 +281,8 @@ export class SagaSingle implements OnInit {
     });
   }
 
-  configureMsForm(msForm: FormGroup) {
-    msForm.get("selected")!.valueChanges.subscribe((selected) => {
+  private configureMsForm(msForm: FormGroup) {
+    msForm.get("selected")!.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((selected) => {
       const folioNumber = msForm.get("folioNumber");
       const note = msForm.get("note");
 
@@ -307,7 +309,7 @@ export class SagaSingle implements OnInit {
   //  FIELD LOGIC
   //---------------
 
-  openAddEditModal() {
+  protected openAddEditModal() {
     var addEditModal = document.getElementById("addEditSaga");
     if (addEditModal != null) {
       var modal = Modal.getOrCreateInstance(addEditModal);
@@ -317,7 +319,7 @@ export class SagaSingle implements OnInit {
     }
   }
 
-  closeAddEditModal() {
+  protected closeAddEditModal() {
     var addEditModal = document.getElementById("addEditSaga");
     if (addEditModal != null) {
       var modal = Modal.getInstance(addEditModal);
@@ -327,7 +329,7 @@ export class SagaSingle implements OnInit {
     }
   }
 
-  async openDeleteModal() {
+  protected async openDeleteModal() {
     if (!(await this.authService.isAuthenticated())) return;
 
     var deleteModal = document.getElementById("deleteSaga");
@@ -339,7 +341,7 @@ export class SagaSingle implements OnInit {
     }
   }
 
-  closeDeleteModal() {
+  protected closeDeleteModal() {
     var deleteModal = document.getElementById("deleteSaga");
     if (deleteModal != null) {
       var modal = Modal.getInstance(deleteModal);
@@ -349,7 +351,7 @@ export class SagaSingle implements OnInit {
     }
   }
 
-  openCiteModal() {
+  protected openCiteModal() {
     var citeModal = document.getElementById("citeSaga");
     if (citeModal != null) {
       var modal = Modal.getOrCreateInstance(citeModal);
@@ -360,7 +362,7 @@ export class SagaSingle implements OnInit {
     }
   }
 
-  closeCiteModal() {
+  protected closeCiteModal() {
     var citeModal = document.getElementById("citeSaga");
     if (citeModal != null) {
       var modal = Modal.getInstance(citeModal);
@@ -370,7 +372,7 @@ export class SagaSingle implements OnInit {
     }
   }
 
-  async copyReference() {
+  protected async copyReference() {
     const richBlob = new Blob([this.citation], { type: "text/html" });
     const plainBlob = new Blob([this.citationFallback], { type: "text/plain" });
     const clipboardItem = new ClipboardItem({
@@ -382,7 +384,7 @@ export class SagaSingle implements OnInit {
     this.copyButtonClicked = true;
   }
 
-  initialiseSaga(): ISagaVm {
+  private initialiseSaga(): ISagaVm {
     return {
       id: null,
       title: "",
@@ -399,7 +401,7 @@ export class SagaSingle implements OnInit {
     };
   }
 
-  initialiseSagaVersion(): ISagaVersionVm {
+  private initialiseSagaVersion(): ISagaVersionVm {
     return {
       id: null,
       title: "",
@@ -413,18 +415,18 @@ export class SagaSingle implements OnInit {
     };
   }
 
-  bibChecked(id: number): boolean {
+  protected bibChecked(id: number): boolean {
     return this.bibIds.value.includes(id);
   }
 
-  toggleBib(id: number) {
+  protected toggleBib(id: number) {
     const ids: number[] = this.bibIds.value;
 
     //If bibIds form includes id, filter it out. If not, add it.
     this.bibIds.setValue(ids.includes(id) ? ids.filter((idsInForm) => idsInForm !== id) : [...ids, id]);
   }
 
-  updateBibFilter(searchTerm: string = "") {
+  protected updateBibFilter(searchTerm: string = "") {
     this.filteredBibVms = this.bibVms.filter((bib) => {
       const searchableEntry = normaliseText(
         bib.bibliographyEntry
@@ -437,7 +439,7 @@ export class SagaSingle implements OnInit {
     });
   }
 
-  updateMsFilter(searchTerm: string = "") {
+  protected updateMsFilter(searchTerm: string = "") {
     this.filteredMsForms = this.msForms.controls
       //Maps MS form and its index into object corresponding with filteredMsForms.
       //Index is the second argument of map().
@@ -446,13 +448,13 @@ export class SagaSingle implements OnInit {
       .filter((form) => normaliseText(form.form.get("shelfmark")?.value).includes(normaliseText(searchTerm)));
   }
 
-  locationChecked(sagaVersionForm: FormGroup, locationId: number) {
+  protected locationChecked(sagaVersionForm: FormGroup, locationId: number) {
     const locationsInForm = sagaVersionForm.get("locationIds")?.value;
     console.log("Location IDs: " + sagaVersionForm.get("locationIds")?.value);
     return locationsInForm ? locationsInForm.includes(locationId) : false;
   }
 
-  toggleLocation(sagaVersionForm: FormGroup, locationId: number) {
+  protected toggleLocation(sagaVersionForm: FormGroup, locationId: number) {
     const locationsInForm = sagaVersionForm.get("locationIds")?.value as number[];
 
     if (!locationsInForm) return;
@@ -467,7 +469,7 @@ export class SagaSingle implements OnInit {
       );
   }
 
-  updateLocationFilter(locationForm: FormGroup) {
+  protected updateLocationFilter(locationForm: FormGroup) {
     const trackingId = locationForm.get("trackingId")!.value;
     const searchTerm = normaliseText(locationForm.get("locationFilter")!.value);
 
@@ -479,12 +481,12 @@ export class SagaSingle implements OnInit {
     );
   }
 
-  characterChecked(sagaVersionForm: FormGroup, characterId: number) {
+  protected characterChecked(sagaVersionForm: FormGroup, characterId: number) {
     const charactersInForm = sagaVersionForm.get("characterIds")?.value;
     return charactersInForm ? charactersInForm.includes(characterId) : false;
   }
 
-  toggleCharacter(sagaVersionForm: FormGroup, characterId: number) {
+  protected toggleCharacter(sagaVersionForm: FormGroup, characterId: number) {
     const charactersInForm = sagaVersionForm.get("characterIds")?.value as number[];
 
     if (!charactersInForm) return;
@@ -499,7 +501,7 @@ export class SagaSingle implements OnInit {
       );
   }
 
-  updateCharacterFilter(locationForm: FormGroup) {
+  protected updateCharacterFilter(locationForm: FormGroup) {
     const trackingId = locationForm.get("trackingId")!.value;
     const searchTerm = normaliseText(locationForm.get("characterFilter")!.value);
 
@@ -509,7 +511,7 @@ export class SagaSingle implements OnInit {
     );
   }
 
-  mapDateToUi(sagaDate: SagaDate) {
+  protected mapDateToUi(sagaDate: SagaDate) {
     switch (sagaDate) {
       case SagaDate._1200_1250: {
         return "1200-1250";
@@ -538,7 +540,7 @@ export class SagaSingle implements OnInit {
     }
   }
 
-  mapDateFromUi(sagaDate: string) {
+  protected mapDateFromUi(sagaDate: string) {
     switch (sagaDate) {
       case "1200-1250": {
         return SagaDate._1200_1250;
@@ -567,7 +569,7 @@ export class SagaSingle implements OnInit {
     }
   }
 
-  fillInputFields() {
+  private fillInputFields() {
     this.editForm.patchValue({
       id: this.sagaEntry.id,
       title: this.sagaEntry.title,
@@ -583,7 +585,7 @@ export class SagaSingle implements OnInit {
     this.populateSagaVersionForms();
   }
 
-  resetValidators() {
+  private resetValidators() {
     this.title.updateValueAndValidity();
     this.translatedTitle.updateValueAndValidity();
     this.pageAuthor.updateValueAndValidity();
@@ -597,15 +599,15 @@ export class SagaSingle implements OnInit {
   //  USER CHOICE
   //---------------
 
-  togglePublished() {
+  protected togglePublished() {
     this.published.setValue(!this.published.value);
   }
 
-  addSagaVersionForm() {
+  protected addSagaVersionForm() {
     this.sagaVersionForms.push(this.createSagaVersionForm());
   }
 
-  removeSagaVersionForm(i: number) {
+  protected removeSagaVersionForm(i: number) {
     const form = this.sagaVersionForms.at(i);
     const trackingId = form.get("trackingId")!.value;
 
@@ -614,22 +616,22 @@ export class SagaSingle implements OnInit {
     this.sagaVersionForms.removeAt(i);
   }
 
-  navigateToSagasAllPage() {
+  protected navigateToSagasAllPage() {
     this.closeAddEditModal();
     this.router.navigate([`sagas`]);
   }
 
-  navigateToSagasSinglePage(id: number) {
+  private navigateToSagasSinglePage(id: number) {
     this.closeAddEditModal();
     this.router.navigate([`sagas/${id}`]);
   }
 
-  navigateToMotif(motifCode: string) {
+  protected navigateToMotif(motifCode: string) {
     this.router.navigate([`motifs/${motifCode}`]);
   }
 
   //Can only be called from SagaAll; authentication status has already been checked
-  addSaga() {
+  private addSaga() {
     this.getSupportingData();
     this.mode = Mode.ADD;
     this.sagaEntry = this.initialiseSaga();
@@ -640,7 +642,7 @@ export class SagaSingle implements OnInit {
     this.openAddEditModal();
   }
 
-  async editSaga() {
+  protected async editSaga() {
     if (!(await this.authService.isAuthenticated())) return;
 
     this.mode = Mode.EDIT;
@@ -654,7 +656,7 @@ export class SagaSingle implements OnInit {
     this.hideAccordion();
   }
 
-  hideAccordion() {
+  private hideAccordion() {
     const accordions = document.querySelectorAll("#addEditSaga .accordion-collapse");
 
     accordions.forEach((element) => {
@@ -663,7 +665,7 @@ export class SagaSingle implements OnInit {
     });
   }
 
-  submitAddOrEdit() {
+  protected submitAddOrEdit() {
     this.resetValidators();
 
     //If only one saga version under saga, set its title to the saga's title.
@@ -686,11 +688,12 @@ export class SagaSingle implements OnInit {
     }
   }
 
-  deleteSaga() {
+  protected deleteSaga() {
     this.closeDeleteModal();
     if (this.sagaEntry.id) {
       this.sagasService.deleteSaga(this.sagaEntry.id).subscribe({
         next: () => {
+          this.sagasService.invalidateCache();
           this.router.navigate([`sagas`]);
         },
         error: (err) => {
@@ -705,7 +708,7 @@ export class SagaSingle implements OnInit {
   //---------------
 
   //FILL VM
-  formToVm() {
+  private formToVm() {
     this.sagaEntry.title = this.title.value;
     this.sagaEntry.translatedTitle = this.translatedTitle.value;
     this.sagaEntry.pageAuthor = this.pageAuthor.value;
@@ -781,7 +784,7 @@ export class SagaSingle implements OnInit {
     this.sagaEntry.sagaVersions = sagaVersions;
   }
 
-  getSagaTitles() {
+  private getSagaTitles() {
     this.sagasService.getSagaTitles().subscribe({
       next: (titles) => {
         this.sagaTitles = titles;
@@ -792,7 +795,7 @@ export class SagaSingle implements OnInit {
     });
   }
 
-  getBibs() {
+  private getBibs() {
     //Create sorted list of bibliography entry VMs
     this.bibService.getBibEntries().subscribe({
       next: (bibEntries) => {
@@ -807,7 +810,7 @@ export class SagaSingle implements OnInit {
     });
   }
 
-  getManuscripts() {
+  private getManuscripts() {
     this.msService.getMsEntries().subscribe({
       next: (msEntries) => {
         this.manuscripts = msEntries.sort((a, b) => a.shelfmark.localeCompare(b.shelfmark));
@@ -822,7 +825,7 @@ export class SagaSingle implements OnInit {
     });
   }
 
-  getCharacterNames() {
+  private getCharacterNames() {
     this.charactersService.getCharacterNames().subscribe({
       next: (characterNames) => {
         this.characters = characterNames.sort((a, b) => a.name.localeCompare(b.name));
@@ -836,7 +839,7 @@ export class SagaSingle implements OnInit {
     });
   }
 
-  getLocationNames() {
+  private getLocationNames() {
     this.locationsService.getLocationNames().subscribe({
       next: (locationNames) => {
         console.log("Length of locations got: " + locationNames.length);
@@ -852,7 +855,7 @@ export class SagaSingle implements OnInit {
   }
 
   //READ
-  getSaga() {
+  private getSaga() {
     const idParam = this.route.snapshot.paramMap.get("id");
     const id = this.parameterValid(idParam);
 
@@ -883,7 +886,7 @@ export class SagaSingle implements OnInit {
     }
   }
 
-  setCitation() {
+  private setCitation() {
     this.citation =
       `${this.sagaEntry.pageAuthor}, <i>${this.sagaEntry.title}</i>, ` +
       `<i>RiddaraDB: Database of Medieval Scandinavian Romance</i>, ed. Tom Grant and Jonathan Y. H. Hui. ` +
@@ -894,7 +897,7 @@ export class SagaSingle implements OnInit {
       `Last accessed: ${this.date}.`;
   }
 
-  getSupportingData() {
+  private getSupportingData() {
     this.getSagaTitles();
     this.getBibs();
     this.getManuscripts();
@@ -902,7 +905,7 @@ export class SagaSingle implements OnInit {
     this.getLocationNames();
   }
 
-  parameterValid(param: string | null): number | null {
+  private parameterValid(param: string | null): number | null {
     if (param !== null && /^\d+$/.test(param) && Number.isSafeInteger(Number(param)) && Number(param) > 0) {
       return Number(param);
     } else {
@@ -910,13 +913,35 @@ export class SagaSingle implements OnInit {
     }
   }
 
+  //POST
+  private postSaga() {
+    this.formToVm();
+
+    this.sagaEntry.published ? (this.publishLoading = true) : (this.saveAsDraftLoading = true);
+    this.sagasService.postSaga(this.sagaMapper.mapSagaVmToRequestDto(this.sagaEntry)).subscribe({
+      next: (receivedSaga) => {
+        this.sagasService.invalidateCache();
+        this.saveAsDraftLoading = false;
+        this.publishLoading = false;
+        this.navigateToSagasSinglePage(receivedSaga.id);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.closeAddEditModal();
+        this.saveAsDraftLoading = false;
+        this.publishLoading = false;
+        console.log("Problem with posting saga: " + JSON.stringify(err.error));
+      },
+    });
+  }
+
   //UPDATE
-  updateSaga() {
+  private updateSaga() {
     this.formToVm();
     this.sagaEntry.published ? (this.publishLoading = true) : (this.saveAsDraftLoading = true);
 
     this.sagasService.putSaga(this.sagaMapper.mapSagaVmToRequestDto(this.sagaEntry)).subscribe({
       next: (receivedSaga) => {
+        this.sagasService.invalidateCache();
         this.saveAsDraftLoading = false;
         this.publishLoading = false;
         this.closeAddEditModal();
@@ -933,31 +958,11 @@ export class SagaSingle implements OnInit {
     });
   }
 
-  //POST
-  postSaga() {
-    this.formToVm();
-
-    this.sagaEntry.published ? (this.publishLoading = true) : (this.saveAsDraftLoading = true);
-    this.sagasService.postSaga(this.sagaMapper.mapSagaVmToRequestDto(this.sagaEntry)).subscribe({
-      next: (receivedSaga) => {
-        this.saveAsDraftLoading = false;
-        this.publishLoading = false;
-        this.navigateToSagasSinglePage(receivedSaga.id);
-      },
-      error: (err: HttpErrorResponse) => {
-        this.closeAddEditModal();
-        this.saveAsDraftLoading = false;
-        this.publishLoading = false;
-        console.log("Problem with posting saga: " + JSON.stringify(err.error));
-      },
-    });
-  }
-
   //---------------
   // CUSTOM VALIDATION
   //---------------
 
-  sagaTitleUnique(): ValidatorFn {
+  private sagaTitleUnique(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       const value = String(control.value ?? "")
         .trim()
@@ -975,7 +980,7 @@ export class SagaSingle implements OnInit {
     };
   }
 
-  sagaVersionTitleUnique(): ValidatorFn {
+  private sagaVersionTitleUnique(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       const value = String(control.value ?? "")
         .trim()
@@ -1006,7 +1011,7 @@ export class SagaSingle implements OnInit {
     };
   }
 
-  dateNotSelected(): ValidatorFn {
+  private dateNotSelected(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       const value = control.value;
 

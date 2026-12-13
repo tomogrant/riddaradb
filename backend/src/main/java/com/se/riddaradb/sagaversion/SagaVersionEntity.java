@@ -24,6 +24,7 @@ public class SagaVersionEntity {
     @NotBlank
     private String title;
 
+    @Column(length = 15)
     @NotBlank
     private String abbreviation;
 

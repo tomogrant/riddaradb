@@ -7,7 +7,7 @@ import {
   AbstractControl,
   ValidationErrors,
 } from "@angular/forms";
-import { Component, computed, inject } from "@angular/core";
+import { Component, computed, DestroyRef, inject } from "@angular/core";
 import { Modal } from "bootstrap";
 import { RouterModule, Router } from "@angular/router";
 import { MsService } from "../common/ms.service";
@@ -16,9 +16,10 @@ import { IMs } from "../common/IMs";
 import { IMsRepositoryVm } from "../common/IMsRepositoryVm";
 import { Mode } from "../../shared/Enums";
 import { IMsRepositoryDto } from "../common/IMsRepositoryDto";
-import { debounceTime, distinctUntilChanged } from "rxjs";
+import { debounceTime, distinctUntilChanged, takeUntil } from "rxjs";
 import { PageHeader } from "../../page-header/page-header";
 import { AuthService } from "../../auth/auth.service";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 
 @Component({
   selector: "app-ms-all",
@@ -30,9 +31,10 @@ export class MsAll {
   private router = inject(Router);
   private msService = inject(MsService);
   private authService = inject(AuthService);
+  private destroyRef = inject(DestroyRef);
 
   //Forms
-  editForm = new FormGroup({
+  protected editForm = new FormGroup({
     id: new FormControl<number | null>({ value: null, disabled: true }),
     name: new FormControl<string>("", {
       nonNullable: true,
@@ -42,71 +44,71 @@ export class MsAll {
     country: new FormControl<string>("", { nonNullable: true, validators: Validators.required }),
   });
 
-  get id(): FormControl<number | null> {
+  protected get id(): FormControl<number | null> {
     return this.editForm.controls.id;
   }
 
-  get name(): FormControl<string> {
+  protected get name(): FormControl<string> {
     return this.editForm.controls.name;
   }
 
-  get city(): FormControl<string> {
+  protected get city(): FormControl<string> {
     return this.editForm.controls.city;
   }
 
-  get country(): FormControl<string> {
+  protected get country(): FormControl<string> {
     return this.editForm.controls.country;
   }
 
-  filterForm = new FormGroup({
+  protected filterForm = new FormGroup({
     filter: new FormControl("", { nonNullable: true }),
   });
 
-  get filter(): FormControl<string> {
+  protected get filter(): FormControl<string> {
     return this.filterForm.controls.filter;
   }
 
   //Variables
-  $loggedIn = computed(() => this.authService.$loggedIn());
-  $isAdmin = computed(() => this.authService.$isAdmin());
-  showValidationErrors: boolean = false;
-  repoToDelete: number = 0;
+  protected $loggedIn = computed(() => this.authService.$loggedIn());
+  protected $isAdmin = computed(() => this.authService.$isAdmin());
+  protected showValidationErrors: boolean = false;
+  private repoToDelete: number = 0;
 
-  readonly Mode = Mode;
-  mode: Mode = Mode.NONE;
+  protected readonly Mode = Mode;
+  protected mode: Mode = Mode.NONE;
 
   //Repository entry for editing and sending to the server
-  repositoryDto: IMsRepositoryDto = this.initialiseRepository();
+  private repositoryDto: IMsRepositoryDto = this.initialiseRepository();
 
   //Repositories received from the server for processing into VMs
-  repositoriesDto: IMsRepositoryDto[] = [];
+  private repositoriesDto: IMsRepositoryDto[] = [];
 
   //VMs for display
-  repositoriesVm: IMsRepositoryVm[] = [];
-  filteredRepositoriesVm: IMsRepositoryVm[] = [];
+  private repositoriesVm: IMsRepositoryVm[] = [];
+  protected filteredRepositoriesVm: IMsRepositoryVm[] = [];
 
   //Manuscripts for assigning to repository VMs
-  mss: IMs[] = [];
-  filteredMss: IMs[] = [];
+  private mss: IMs[] = [];
+  protected filteredMss: IMs[] = [];
 
   //Maps
-  repositoriesVmMap: Map<number, IMsRepositoryVm> = new Map<number, IMsRepositoryVm>();
-  msMap: Map<number, IMs> = new Map<number, IMs>();
+  private repositoriesVmMap: Map<number, IMsRepositoryVm> = new Map<number, IMsRepositoryVm>();
+  private msMap: Map<number, IMs> = new Map<number, IMs>();
 
-  initialising: boolean = false;
-  loading: boolean = false;
+  protected initialising: boolean = false;
+  protected loading: boolean = false;
 
   ngOnInit() {
     this.displayRepositories();
 
     this.filter.valueChanges
-      .pipe(debounceTime(250), distinctUntilChanged())
+      .pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
       .subscribe((value) => this.updateFilter(value));
   }
 
   //Builds repository view models and assigns manuscripts to them
   //Alphabetises manuscripts and their repositories
-  sortManuscripts() {
+  private sortManuscripts() {
     this.repositoriesVm = [];
 
     this.mss.forEach((ms) => {
@@ -139,7 +141,7 @@ export class MsAll {
     this.repositoriesVm.sort((a, b) => a.name.localeCompare(b.name));
   }
 
-  async addRepository() {
+  protected async addRepository() {
     if (!await this.authService.isAuthenticated()) return;
 
     this.mode = Mode.ADD;
@@ -149,7 +151,7 @@ export class MsAll {
     this.openAddEditModal();
   }
 
-  async editRepository(id: number) {
+  protected async editRepository(id: number) {
     if (!await this.authService.isAuthenticated()) return;
 
     this.mode = Mode.EDIT;
@@ -167,18 +169,18 @@ export class MsAll {
     this.openAddEditModal();
   }
 
-  deleteRepository() {
+  protected deleteRepository() {
     this.deleteMsRepository();
     this.closeDeleteModal();
   }
 
-  async addManuscript(id: number) {
+  protected async addManuscript(id: number) {
     if (!await this.authService.isAuthenticated()) return;
 
     this.router.navigate([`ms/action/add/${id}`]);
   }
 
-  openAddEditModal() {
+  protected openAddEditModal() {
     var addEditModal = document.getElementById("addEditRepository");
     if (addEditModal != null) {
       var modal = Modal.getOrCreateInstance(addEditModal);
@@ -188,7 +190,7 @@ export class MsAll {
     }
   }
 
-  closeAddEditModal() {
+  protected closeAddEditModal() {
     var addEditModal = document.getElementById("addEditRepository");
     if (addEditModal != null) {
       var modal = Modal.getInstance(addEditModal);
@@ -198,7 +200,7 @@ export class MsAll {
     }
   }
 
-  async openDeleteModal(id: number) {
+  protected async openDeleteModal(id: number) {
     if (!await this.authService.isAuthenticated()) return;
 
     this.repoToDelete = id;
@@ -209,7 +211,7 @@ export class MsAll {
     }
   }
 
-  closeDeleteModal() {
+  protected closeDeleteModal() {
     var deleteModal = document.getElementById("deleteRepo");
     if (deleteModal != null) {
       var modal = Modal.getInstance(deleteModal);
@@ -217,7 +219,7 @@ export class MsAll {
     }
   }
 
-  initialiseRepository() {
+  private initialiseRepository() {
     return {
       id: null,
       name: "",
@@ -227,7 +229,7 @@ export class MsAll {
     };
   }
 
-  initialiseRepositoryVm() {
+  private initialiseRepositoryVm() {
     return {
       id: 0,
       name: "",
@@ -238,7 +240,7 @@ export class MsAll {
     };
   }
 
-  updateFilter(searchTerm: string) {
+  protected updateFilter(searchTerm: string) {
     const cleanTerm = searchTerm?.trim().toLowerCase();
 
     if (!cleanTerm) {
@@ -270,7 +272,7 @@ export class MsAll {
       .filter((repo) => repo.manuscripts.length > 0);
   }
 
-  submitAddOrEdit() {
+  protected submitAddOrEdit() {
     this.name.updateValueAndValidity();
     this.city.updateValueAndValidity();
     this.country.updateValueAndValidity();
@@ -291,10 +293,11 @@ export class MsAll {
   }
 
   //CREATE
-  postMsRepository() {
+  private postMsRepository() {
     this.loading = true;
     this.msService.postMsRepository(this.repositoryDto).subscribe({
       next: (repo) => {
+        this.msService.invalidateCache();
         this.loading = false;
         this.closeAddEditModal();
         console.log("Saved successfully: " + repo);
@@ -323,7 +326,7 @@ export class MsAll {
   }
 
   //READ
-  displayRepositories() {
+  private displayRepositories() {
     this.initialising = true;
     this.msService.getMsRepositories().subscribe({
       next: (receivedRepositories) => {
@@ -349,10 +352,11 @@ export class MsAll {
   }
 
   //UPDATE
-  updateMsRepository() {
+  private updateMsRepository() {
     this.loading = true;
     this.msService.putMsRepository(this.repositoryDto).subscribe({
       next: (repo) => {
+        this.msService.invalidateCache();
         this.loading = false;
         this.closeAddEditModal();
         console.log("Updated successfully! " + repo);
@@ -375,9 +379,10 @@ export class MsAll {
   }
 
   //DELETE
-  deleteMsRepository() {
+  protected deleteMsRepository() {
     this.msService.deleteMsRepository(this.repoToDelete).subscribe({
       next: () => {
+        this.msService.invalidateCache();
         var repoIndex = this.repositoriesVm.findIndex((repoVm) => repoVm.id == this.repoToDelete);
         console.log("Repo index: " + repoIndex);
         this.repositoriesVm.splice(repoIndex, 1);
@@ -391,7 +396,7 @@ export class MsAll {
     });
   }
 
-  repositoryUnique(): ValidatorFn {
+  private repositoryUnique(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       const value = String(control.value ?? "")
         .trim()
