@@ -111,7 +111,7 @@ export class MotifsAll {
     const map = new Map<
       number,
       {
-        pageChapterNumber: string | null;
+        pageChapterNumber: string;
         inBoberg: boolean;
       }
     >();
@@ -208,7 +208,7 @@ export class MotifsAll {
       return {
         ...current,
         sagas: current.sagas.map((saga) =>
-          saga.sagaVersionId === id ? { ...saga, pageChapterNumber: pageChapterNumber ?? "" } : saga,
+          saga.sagaVersionId === id ? { ...saga, pageChapterNumber: pageChapterNumber } : saga,
         ),
       };
     });
@@ -355,9 +355,9 @@ export class MotifsAll {
       if (this.$modalState()?.mode == Mode.ADD) {
         this.motifStore.postMotifNode({
           id: null,
-          motifCode: this.editForm.motifCode().value(),
-          motifName: this.editForm.motifName().value(),
-          description: this.editForm.description().value(),
+          motifCode: this.editForm.motifCode().value().trim(),
+          motifName: this.editForm.motifName().value().trim(),
+          description: this.editForm.description().value().trim(),
           motifSagas: this.editForm.sagas().value(),
           //If adding child node, currentNode is the parent node; fill parentId.
           //If adding a root note, there is no parent; fill with null.
@@ -368,9 +368,9 @@ export class MotifsAll {
         if (!currentNode) return;
         this.motifStore.putMotifNode({
           ...currentNode,
-          motifCode: this.editForm.motifCode().value(),
-          motifName: this.editForm.motifName().value(),
-          description: this.editForm.description().value(),
+          motifCode: this.editForm.motifCode().value().trim(),
+          motifName: this.editForm.motifName().value().trim(),
+          description: this.editForm.description().value().trim(),
           childCount: currentNode.childCount,
           motifSagas: this.editForm.sagas().value(),
         });

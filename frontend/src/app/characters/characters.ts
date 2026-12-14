@@ -574,10 +574,10 @@ export class Characters implements OnInit {
     this.sex.updateValueAndValidity();
 
     if (this.editForm.valid) {
-      this.character.name = this.name.value;
+      this.character.name = this.name.value.trim();
       this.character.species = this.mapSpeciesFromUi(this.species.value);
       this.character.sex = this.mapSexFromUi(this.sex.value);
-      this.character.notes = this.notes.value;
+      this.character.notes = this.notes.value.trim();
       this.character.sagaVersionIds = this.sagaVersionIds.value;
 
       const locationFormsRaw = this.locationForms.getRawValue();

@@ -4,7 +4,7 @@ export interface IMotifForm {
   description: string;
   sagas: {
     sagaVersionId: number;
-    pageChapterNumber: string | null;
+    pageChapterNumber: string;
     inBoberg: boolean;
   }[];
 }

@@ -2,6 +2,7 @@ package com.se.riddaradb.sagaversion;
 
 import com.se.riddaradb.motif.MotifEntity;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Table(name="sagaversion-motif")
@@ -20,8 +21,10 @@ public class SagaVersionMotifEntity {
     @JoinColumn(name="motif_id")
     private MotifEntity motifEntity;
 
+    @NotNull
     private String pageChapterNumber;
 
+    @NotNull
     private Boolean inBoberg;
 
     public SagaVersionMotifEntity(){}

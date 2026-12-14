@@ -25,25 +25,30 @@ import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
   styleUrl: "./ms-single.css",
 })
 export class MsSingle {
-
-    private router = inject(Router);
-    private route = inject(ActivatedRoute);
-    private msService = inject(MsService);
-    private sagaService = inject(SagaService);
-    private title = inject(Title);
-    private authService = inject(AuthService);
-    private destroyRef = inject(DestroyRef);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private msService = inject(MsService);
+  private sagaService = inject(SagaService);
+  private title = inject(Title);
+  private authService = inject(AuthService);
+  private destroyRef = inject(DestroyRef);
 
   //Forms
   protected editForm = new FormGroup({
     id: new FormControl<number | null>({ value: null, disabled: true }),
-    name: new FormControl<string>("", {nonNullable: true}),
-    shelfmark: new FormControl<string>("", {nonNullable: true, validators: [Validators.required, this.shelfmarkUnique()]}),
-    date: new FormControl<string>("", {nonNullable: true, validators: [Validators.required, Validators.pattern(/^\d{4}(?:-\d{4})?$/)]}),
-    entryLink: new FormControl<string>("", {nonNullable: true}),
-    description: new FormControl<string>("", {nonNullable: true}),
+    name: new FormControl<string>("", { nonNullable: true }),
+    shelfmark: new FormControl<string>("", {
+      nonNullable: true,
+      validators: [Validators.required, this.shelfmarkUnique()],
+    }),
+    date: new FormControl<string>("", {
+      nonNullable: true,
+      validators: [Validators.required, Validators.pattern(/^\d{4}(?:-\d{4})?$/)],
+    }),
+    entryLink: new FormControl<string>("", { nonNullable: true }),
+    description: new FormControl<string>("", { nonNullable: true }),
     msSagas: new FormArray<FormGroup>([]),
-    sagaFilter: new FormControl<string>("", {nonNullable: true})
+    sagaFilter: new FormControl<string>("", { nonNullable: true }),
   });
 
   protected get id(): FormControl<number | null> {
@@ -75,7 +80,7 @@ export class MsSingle {
   }
 
   protected get sagaFilter(): FormControl<string> {
-    return this.editForm.controls.sagaFilter
+    return this.editForm.controls.sagaFilter;
   }
 
   protected showValidationErrors: boolean = false;
@@ -128,20 +133,22 @@ export class MsSingle {
           this.getRepo();
           this.initialising = false;
         },
-        error: err => {
+        error: (err) => {
           console.log("Error getting MS: " + JSON.stringify(err.error));
           this.initialising = false;
           this.navigateToMsAllPage();
-        }
+        },
       });
     } else {
       console.log("parameter is incorrect");
       this.navigateToMsAllPage();
     }
 
-    this.sagaFilter.valueChanges.pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (value) => this.updateSagaFilter(value ? String(value).trim().toLowerCase() : ""),
-    });
+    this.sagaFilter.valueChanges
+      .pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (value) => this.updateSagaFilter(value ? String(value).trim().toLowerCase() : ""),
+      });
   }
 
   private parameterValid(param: string | null): number | null {
@@ -168,20 +175,22 @@ export class MsSingle {
 
     const sagaForm = new FormGroup({
       trackingId: new FormControl(this.index++),
-      sagaId: new FormControl(saga.id, {nonNullable: true}),
-      sagaTitle: new FormControl(saga.title, {nonNullable: true}),
-      folioNumber: new FormControl<string | null>(
+      sagaId: new FormControl(saga.id, { nonNullable: true }),
+      sagaTitle: new FormControl(saga.title, { nonNullable: true }),
+      folioNumber: new FormControl<string>(
         {
           value: msSaga?.folioNumber ?? "",
           disabled: !selected,
         },
-        {nonNullable: true, validators: Validators.required},
+        { nonNullable: true, validators: Validators.required },
       ),
-      note: new FormControl<string | null>({
-        value: msSaga?.note ?? "",
-        disabled: !selected,
-      },
-    {nonNullable: true, validators: Validators.maxLength(30)}),
+      note: new FormControl<string>(
+        {
+          value: msSaga?.note ?? "",
+          disabled: !selected,
+        },
+        { nonNullable: true },
+      ),
       selected: new FormControl<boolean>(selected),
     });
 
@@ -193,48 +202,51 @@ export class MsSingle {
   //When the checkbox is checked, makes folio number field available;
   //when unchecked, field is disabled and contents are set to null
   private configureFolioNumberState(form: FormGroup) {
-    form.get("selected")!.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((selected) => {
-      const folioNumber = form.get("folioNumber");
-      const note = form.get("note");
+    form
+      .get("selected")!
+      .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((selected) => {
+        const folioNumber = form.get("folioNumber");
+        const note = form.get("note");
 
-      if (folioNumber) {
-        if (selected) {
-          folioNumber.enable();
-        } else {
-          folioNumber.disable();
-          folioNumber.setValue(null);
+        if (folioNumber) {
+          if (selected) {
+            folioNumber.enable();
+          } else {
+            folioNumber.disable();
+            folioNumber.setValue("");
+          }
         }
-      }
-      if (note) {
-        if (selected) {
-          note.enable();
-        } else {
-          note.disable();
-          note.setValue(null);
+        if (note) {
+          if (selected) {
+            note.enable();
+          } else {
+            note.disable();
+            note.setValue("");
+          }
         }
-      }
-    });
+      });
   }
 
-  //attachedSaga is used for dislaying MS saga data to the user. 
+  //attachedSaga is used for dislaying MS saga data to the user.
   //If user is logged in, add to array; otherwise, only display saga information
-  //if the saga in question is published. 
+  //if the saga in question is published.
   private setMsSagaTitles() {
     this.attachedSagas = [];
     this.activeMs.msSagaDtos.forEach((dto) => {
       const saga = this.sagas.find((saga) => dto.sagaId == saga.id);
-      if (saga && (this.$loggedIn() || saga.published)){
+      if (saga && (this.$loggedIn() || saga.published)) {
         this.attachedSagas.push({
           ...dto,
           sagaTitle: saga.title,
-          published: saga.published
+          published: saga.published,
         });
-      } 
+      }
     });
   }
 
   protected async editMs() {
-    if (!await this.authService.isAuthenticated()) return;
+    if (!(await this.authService.isAuthenticated())) return;
 
     this.mode = Mode.EDIT;
     this.showValidationErrors = false;
@@ -268,13 +280,11 @@ export class MsSingle {
 
     const payload = {
       id: formValue.id,
-      name: String(formValue.name).trim(),
-      shelfmark: String(formValue.shelfmark!).trim(),
-      date: String(formValue.date).trim(),
-      entryLink: String(formValue.entryLink)?.trim(),
-      description: formValue.description
-        ? formValue.description.replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ").trim()
-        : "",
+      name: formValue.name.trim(),
+      shelfmark: formValue.shelfmark.trim(),
+      date: formValue.date.trim(),
+      entryLink: formValue.entryLink.trim(),
+      description: formValue.description ? formValue.description.replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ").trim() : "",
       msSagaDtos: formValue.msSagas
         .filter((saga) => saga["selected"])
         .map((saga) => ({
@@ -359,7 +369,7 @@ export class MsSingle {
   }
 
   protected async openDeleteModal() {
-    if (!await this.authService.isAuthenticated()) return;
+    if (!(await this.authService.isAuthenticated())) return;
 
     var deleteModal = document.getElementById("deleteMs");
     if (deleteModal != null) {
@@ -377,7 +387,7 @@ export class MsSingle {
   }
 
   private postMs(payload: IMs) {
-    this.loading = true
+    this.loading = true;
     this.msService.postMs(payload).subscribe({
       next: (ms) => {
         this.msService.invalidateCache();
@@ -429,7 +439,7 @@ export class MsSingle {
       this.msService.deleteMs(this.activeMs.id).subscribe({
         next: () => {
           this.msService.invalidateCache();
-          this.navigateToMsAllPage()
+          this.navigateToMsAllPage();
         },
         error: (err) => console.log("problem with deleting: " + JSON.stringify(err)),
       });

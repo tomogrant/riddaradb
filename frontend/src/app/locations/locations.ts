@@ -538,10 +538,10 @@ export class Locations implements OnInit {
     this.continent.updateValueAndValidity();
 
     if (this.editForm.valid) {
-      this.location.name = this.name.value;
-      this.location.translation = this.translation.value;
+      this.location.name = this.name.value.trim();
+      this.location.translation = this.translation.value.trim();
       this.location.continent = this.mapContinentFromUi(this.continent.value);
-      this.location.notes = this.notes.value;
+      this.location.notes = this.notes.value.trim();
       this.location.sagaVersionIds = this.sagaVersionIds.value;
 
       const characterFormsRaw = this.characterForms.getRawValue();

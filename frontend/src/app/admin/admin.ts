@@ -174,10 +174,10 @@ export class Admin {
   userFromForm(): IUser {
     return {
       id: this.id.value,
-      username: this.username.value,
-      email: this.email.value,
-      firstName: this.firstName.value,
-      lastNames: this.lastNames.value,
+      username: this.username.value.trim(),
+      email: this.email.value.trim(),
+      firstName: this.firstName.value.trim(),
+      lastNames: this.lastNames.value.trim(),
       password: this.password.value ? this.password.value : undefined,
     };
   }
@@ -243,7 +243,6 @@ export class Admin {
           return { passwordsDoNotMatchError: true}
         }
         else {
-          console.log("Passwords match!");
           return null;
         }
       }

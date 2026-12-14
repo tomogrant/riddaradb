@@ -305,9 +305,9 @@ export class MsAll {
         //Add new repo to collection and repo map
         var repoVm: IMsRepositoryVm = {
           id: repo.id,
-          name: repo.name,
-          city: repo.city,
-          country: repo.country,
+          name: repo.name.trim(),
+          city: repo.city.trim(),
+          country: repo.country.trim(),
           manuscripts: [],
           accordionOpen: false,
         };
@@ -362,9 +362,9 @@ export class MsAll {
         console.log("Updated successfully! " + repo);
         var repoToChange = this.repositoriesVm.find((repoInCollection) => repoInCollection.id == repo.id);
         if (repoToChange) {
-          repoToChange.name = repo.name;
-          repoToChange.city = repo.city;
-          repoToChange.country = repo.country;
+          repoToChange.name = repo.name.trim();
+          repoToChange.city = repo.city.trim();
+          repoToChange.country = repo.country.trim();
           this.repositoriesVmMap.set(repoToChange.id, repoToChange);
           this.repositoriesVm.sort((a, b) => a.name.localeCompare(b.name));
           this.updateFilter("");

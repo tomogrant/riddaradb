@@ -1,5 +1,5 @@
 export interface IMotifSaga {
     sagaVersionId: number;
-    pageChapterNumber: string | null;
+    pageChapterNumber: string;
     inBoberg: boolean;
   }

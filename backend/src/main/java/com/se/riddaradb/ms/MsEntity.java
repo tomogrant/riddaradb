@@ -16,6 +16,7 @@ public class MsEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    @NotNull
     private String name;
 
     @NotBlank

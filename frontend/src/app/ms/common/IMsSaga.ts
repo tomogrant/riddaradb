@@ -4,6 +4,6 @@ export interface IMsSaga {
   sagaTitle?: string;
   published?: boolean;
   folioNumber: string;
-  note?: string | null;
+  note?: string;
   selected?: boolean;
 }

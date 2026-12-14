@@ -1,13 +1,11 @@
 package com.se.riddaradb.sagaversion;
 
-import jakarta.validation.constraints.Size;
-
 public class SagaVersionMotifDto {
+    //No validation required here as this DTO is read only.
+    //MotifSagaVersionDto is the one received from the client.
     private Integer motifId;
     private String motifCode;
     private String motifName;
-
-    @Size(max = 255, message = "Field exceeds 255 characters")
     private String pageChapterNumber;
     private Boolean inBoberg;
 

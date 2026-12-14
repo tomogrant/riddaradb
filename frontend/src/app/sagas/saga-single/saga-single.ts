@@ -186,13 +186,17 @@ export class SagaSingle implements OnInit {
     //Filters out "UNDEFINED"
     this.sagaDatesUi = this.sagaDatesUi.filter((sagaDate) => sagaDate.startsWith("1"));
 
-    this.bibFilter.valueChanges.pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (value) => this.updateBibFilter(value ? String(value).trim().toLowerCase() : ""),
-    });
+    this.bibFilter.valueChanges
+      .pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (value) => this.updateBibFilter(value ? String(value).trim().toLowerCase() : ""),
+      });
 
-    this.msFilter.valueChanges.pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (value) => this.updateMsFilter(value ? String(value).trim().toLowerCase() : ""),
-    });
+    this.msFilter.valueChanges
+      .pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (value) => this.updateMsFilter(value ? String(value).trim().toLowerCase() : ""),
+      });
   }
 
   //---------------
@@ -269,40 +273,46 @@ export class SagaSingle implements OnInit {
       msId: new FormControl<number | null>({ value: ms.id, disabled: true }),
       shelfmark: new FormControl<string>({ value: ms.shelfmark, disabled: true }, { nonNullable: true }),
       date: new FormControl<string>({ value: ms.date, disabled: true }, { nonNullable: true }),
-      folioNumber: new FormControl<string | null>(
-        { value: msInSaga ? msInSaga.folioNumber : null, disabled: !selected },
-        Validators.required,
+      folioNumber: new FormControl<string>(
+        { value: msInSaga ? msInSaga.folioNumber : "", disabled: !selected },
+        { nonNullable: true, validators: Validators.required },
       ),
-      note: new FormControl<string | null | undefined>({
-        value: msInSaga ? msInSaga.note : null,
-        disabled: !selected,
-      }),
+      note: new FormControl<string>(
+        {
+          value: msInSaga?.note ?? "",
+          disabled: !selected,
+        },
+        { nonNullable: true },
+      ),
       selected: new FormControl<boolean>(!!msInSaga),
     });
   }
 
   private configureMsForm(msForm: FormGroup) {
-    msForm.get("selected")!.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((selected) => {
-      const folioNumber = msForm.get("folioNumber");
-      const note = msForm.get("note");
+    msForm
+      .get("selected")!
+      .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((selected) => {
+        const folioNumber = msForm.get("folioNumber");
+        const note = msForm.get("note");
 
-      if (folioNumber) {
-        if (selected) {
-          folioNumber.enable();
-        } else {
-          folioNumber.disable();
-          folioNumber.setValue(null);
+        if (folioNumber) {
+          if (selected) {
+            folioNumber.enable();
+          } else {
+            folioNumber.disable();
+            folioNumber.setValue("");
+          }
         }
-      }
-      if (note) {
-        if (selected) {
-          note.enable();
-        } else {
-          note.disable();
-          note.setValue(null);
+        if (note) {
+          if (selected) {
+            note.enable();
+          } else {
+            note.disable();
+            note.setValue("");
+          }
         }
-      }
-    });
+      });
   }
 
   //---------------
@@ -714,9 +724,7 @@ export class SagaSingle implements OnInit {
     this.sagaEntry.pageAuthor = this.pageAuthor.value;
 
     //Ugly fix until Quill releases update
-    if (this.description.value) {
-      this.sagaEntry.description = String(this.description.value).replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ");
-    }
+    this.sagaEntry.description = this.description.value?.replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ").trim() ?? "";
 
     this.sagaEntry.translated = this.translated.value;
 
@@ -730,10 +738,10 @@ export class SagaSingle implements OnInit {
       .filter((ms) => ms["selected"])
       .map((ms) => ({
         msId: ms["msId"],
-        shelfmark: ms["shelfmark"],
-        date: this.manuscripts.find((manuscript) => manuscript.id == ms["msId"])?.date ?? "",
+        shelfmark: String(ms["shelfmark"]).trim(),
+        date: this.manuscripts.find((manuscript) => manuscript.id == ms["msId"])?.date.trim() ?? "",
         folioNumber: String(ms["folioNumber"]).trim(),
-        note: ms["note"] == null ? null : String(ms["note"]).trim(),
+        note: String(ms["note"]).trim(),
       }));
 
     //Fill VM saga versions
@@ -751,15 +759,13 @@ export class SagaSingle implements OnInit {
       else sagaVersion.id = sagaVersionFormId.getRawValue();
 
       const sagaVersionFormTitle = sagaVersionForm.get("title");
-      sagaVersion.title = sagaVersionFormTitle ? sagaVersionFormTitle.value : "";
+      sagaVersion.title = sagaVersionFormTitle ? sagaVersionFormTitle.value.trim() : "";
 
       const sagaVersionFormAbbreviation = sagaVersionForm.get("abbreviation");
-      sagaVersion.abbreviation = sagaVersionFormAbbreviation ? sagaVersionFormAbbreviation.value : "";
+      sagaVersion.abbreviation = sagaVersionFormAbbreviation ? sagaVersionFormAbbreviation.value.trim() : "";
 
       const sagaVersionFormDescription = sagaVersionForm.get("description");
-      sagaVersion.description = sagaVersionFormDescription
-        ? String(sagaVersionFormDescription.value).replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ")
-        : "";
+      sagaVersion.description = sagaVersionFormDescription?.value?.replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ").trim() ?? "";
 
       const sagaVersionFormDate = sagaVersionForm.get("date");
       sagaVersion.date = sagaVersionFormDate ? this.mapDateFromUi(sagaVersionFormDate.value) : SagaDate.UNDEFINED;

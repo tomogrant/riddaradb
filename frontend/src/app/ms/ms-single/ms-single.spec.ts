@@ -29,7 +29,7 @@ describe("MsSingle", () => {
 
   let ms: IMs = {
     id: 1,
-    name: null,
+    name: "",
     shelfmark: "Shelfmark",
     date: "1600",
     description: "",

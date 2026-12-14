@@ -63,7 +63,7 @@ export class BibSingle {
   protected initialising: boolean = false;
   protected loading: boolean = false;
 
-  //Stored references to custom validation functions 
+  //Stored references to custom validation functions
   private readonly authorsEditorsTranslatorsProvidedRef = this.authorsEditorsTranslatorsProvided();
   private readonly validNumberRef = this.validNumber();
   private readonly validPageNumberRef = this.validPageNumber();
@@ -313,9 +313,11 @@ export class BibSingle {
       },
     });
 
-    this.sagaFilter.valueChanges.pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (value) => this.updateSagaFilter(value ? String(value).trim().toLowerCase() : ""),
-    });
+    this.sagaFilter.valueChanges
+      .pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (value) => this.updateSagaFilter(value ? String(value).trim().toLowerCase() : ""),
+      });
   }
 
   private updateSagaFilter(searchTerm: string = "") {
@@ -598,107 +600,41 @@ export class BibSingle {
     //Fields not required for the given publication type are reset to their initial
     //values to avoid potential validation errors/unnecessary data being persisted
     //in the DB.
-    if (this.editFormConfig.includeAuthors) {
-      this.authors.setValue(this.activeBib.authors);
-    } else {
-      this.authors.reset();
-    }
-
-    if (this.editFormConfig.includeEditors) {
-      this.editors.setValue(this.activeBib.editors);
-    } else {
-      this.editors.reset();
-    }
-
-    if (this.editFormConfig.includeTranslators) {
-      this.translators.setValue(this.activeBib.translators);
-    } else {
-      this.translators.reset();
-    }
-
-    if (this.editFormConfig.includeTitle) {
-      this.title.setValue(this.activeBib.title);
-    } else {
-      this.title.reset();
-    }
-
-    if (this.editFormConfig.includeUrl) {
-      this.url.setValue(this.activeBib.url);
-    } else {
-      this.url.reset();
-    }
-
-    if (this.editFormConfig.includeBookEditors) {
-      this.bookEditors.setValue(this.activeBib.bookEditors);
-    } else {
-      this.bookEditors.reset();
-    }
-
-    if (this.editFormConfig.includeBook) {
-      this.book.setValue(this.activeBib.book);
-    } else {
-      this.book.reset();
-    }
-
-    if (this.editFormConfig.includeBookSeries) {
-      this.bookSeries.setValue(this.activeBib.bookSeries);
-    } else {
-      this.bookSeries.reset();
-    }
-
-    if (this.editFormConfig.includeVolume) {
-      this.volume.setValue(this.activeBib.volume);
-    } else {
-      this.volume.reset();
-    }
-
-    if (this.editFormConfig.includeNumOfVolumes) {
-      this.numOfVolumes.setValue(this.activeBib.numOfVolumes);
-    } else {
-      this.numOfVolumes.reset();
-    }
-
-    if (this.editFormConfig.includePlaceOfPublication) {
-      this.placeOfPublication.setValue(this.activeBib.placeOfPublication);
-    } else {
-      this.placeOfPublication.reset();
-    }
-
-    if (this.editFormConfig.includePublisher) {
-      this.publisher.setValue(this.activeBib.publisher);
-    } else {
-      this.publisher.reset();
-    }
-
-    if (this.editFormConfig.includePublicationYear) {
-      this.publicationYear.setValue(this.activeBib.publicationYear);
-    } else {
-      this.publicationYear.reset();
-    }
-
-    if (this.editFormConfig.includePageNumbers) {
-      this.pageNumbers.setValue(this.activeBib.pageNumbers);
-    } else {
-      this.pageNumbers.reset();
-    }
-
-    if (this.editFormConfig.includeRecommended) {
-      this.recommended.setValue(this.activeBib.recommended);
-    } else {
-      this.recommended.reset();
-    }
-
-    if (this.editFormConfig.includeDescription) {
-      this.description.setValue(this.activeBib.description);
-    } else {
-      this.description.reset();
-    }
-
-    if (this.editFormConfig.includeSagas) {
-      this.sagaIds.setValue(this.activeBib.sagaIds);
-    } else {
-      this.sagaIds.reset();
-    }
+    this.editFormConfig.includeAuthors ? this.authors.setValue(this.activeBib.authors) : this.authors.reset();
+    this.editFormConfig.includeEditors ? this.editors.setValue(this.activeBib.editors) : this.editors.reset();
+    this.editFormConfig.includeTranslators
+      ? this.translators.setValue(this.activeBib.translators)
+      : this.translators.reset();
+    this.editFormConfig.includeTitle ? this.title.setValue(this.activeBib.title) : this.title.reset();
+    this.editFormConfig.includeUrl ? this.url.setValue(this.activeBib.url) : this.url.reset();
+    this.editFormConfig.includeBookEditors
+      ? this.bookEditors.setValue(this.activeBib.bookEditors)
+      : this.bookEditors.reset();
+    this.editFormConfig.includeBook ? this.book.setValue(this.activeBib.book) : this.book.reset();
+    this.editFormConfig.includeBookSeries
+      ? this.bookSeries.setValue(this.activeBib.bookSeries)
+      : this.bookSeries.reset();
+    this.editFormConfig.includeVolume ? this.volume.setValue(this.activeBib.volume) : this.volume.reset();
+    this.editFormConfig.includeNumOfVolumes
+      ? this.numOfVolumes.setValue(this.activeBib.numOfVolumes)
+      : this.numOfVolumes.reset();
+    this.editFormConfig.includePlaceOfPublication
+      ? this.placeOfPublication.setValue(this.activeBib.placeOfPublication)
+      : this.placeOfPublication.reset();
+    this.editFormConfig.includePublisher ? this.publisher.setValue(this.activeBib.publisher) : this.publisher.reset();
+    this.editFormConfig.includePublicationYear
+      ? this.publicationYear.setValue(this.activeBib.publicationYear)
+      : this.publicationYear.reset();
+    this.editFormConfig.includePageNumbers
+      ? this.pageNumbers.setValue(this.activeBib.pageNumbers)
+      : this.pageNumbers.reset();
+    this.editFormConfig.includeRecommended
+      ? this.recommended.setValue(this.activeBib.recommended)
+      : this.recommended.reset();
+    this.editFormConfig.includeDescription
+      ? this.description.setValue(this.activeBib.description)
+      : this.description.reset();
+    this.editFormConfig.includeSagas ? this.sagaIds.setValue(this.activeBib.sagaIds) : this.sagaIds.reset();
   }
 
   private fillBibDto() {
@@ -707,74 +643,72 @@ export class BibSingle {
     //only relevant data is persisted.
     this.activeBib.publicationType = this.convertUiToEnum(this.type.value);
 
-    if (this.editFormConfig.includeAuthors) this.activeBib.authors = this.authors.value;
+    if (this.editFormConfig.includeAuthors) this.activeBib.authors = this.authors.value.trim();
     else this.activeBib.authors = this.authors.defaultValue;
 
-    if (this.editFormConfig.includeEditors) this.activeBib.editors = this.editors.value;
+    if (this.editFormConfig.includeEditors) this.activeBib.editors = this.editors.value.trim();
     else this.activeBib.editors = this.editors.defaultValue;
 
-    if (this.editFormConfig.includeTranslators) this.activeBib.translators = this.translators.value;
+    if (this.editFormConfig.includeTranslators) this.activeBib.translators = this.translators.value.trim();
     else this.activeBib.translators = this.translators.defaultValue;
 
-    if (this.editFormConfig.includeTitle){ 
-      let title = this.title.value.replaceAll(/<\/?p[^>]*>/g, "").replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ");
-      //To trim Quill input if it's too long 
-      if (title.length > 255){
+    if (this.editFormConfig.includeTitle && this.title.value) {
+      let title = this.title.value
+        .replaceAll(/<\/?p[^>]*>/g, "")
+        .replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ")
+        .trim();
+      //To trim Quill input if it's too long
+      if (title.length > 255) {
         title = title.substring(0, 255);
       }
       this.activeBib.title = title;
-    }
-    else this.activeBib.title = this.title.defaultValue;
+    } else this.activeBib.title = this.title.defaultValue;
 
-    if (this.editFormConfig.includeUrl) this.activeBib.url = this.url.value;
+    if (this.editFormConfig.includeUrl) this.activeBib.url = this.url.value.trim();
     else this.activeBib.url = this.url.defaultValue;
 
-    if (this.editFormConfig.includeBookEditors) this.activeBib.bookEditors = this.bookEditors.value;
+    if (this.editFormConfig.includeBookEditors) this.activeBib.bookEditors = this.bookEditors.value.trim();
     else this.activeBib.bookEditors = this.bookEditors.defaultValue;
 
-    if (this.editFormConfig.includeBook) this.activeBib.book = this.book.value;
+    if (this.editFormConfig.includeBook) this.activeBib.book = this.book.value.trim();
     else this.activeBib.book = this.book.defaultValue;
 
-    if (this.editFormConfig.includeBookSeries) this.activeBib.bookSeries = this.bookSeries.value;
+    if (this.editFormConfig.includeBookSeries) this.activeBib.bookSeries = this.bookSeries.value.trim();
     else this.activeBib.bookSeries = this.bookSeries.defaultValue;
 
-    if (this.editFormConfig.includeVolume) this.activeBib.volume = this.volume.value;
+    if (this.editFormConfig.includeVolume) this.activeBib.volume = this.volume.value.trim();
     else this.activeBib.volume = this.volume.defaultValue;
 
-    if (this.editFormConfig.includeNumOfVolumes) this.activeBib.numOfVolumes = this.numOfVolumes.value;
+    if (this.editFormConfig.includeNumOfVolumes) this.activeBib.numOfVolumes = this.numOfVolumes.value.trim();
     else this.activeBib.numOfVolumes = this.numOfVolumes.defaultValue;
 
     if (this.editFormConfig.includePlaceOfPublication)
-      this.activeBib.placeOfPublication = this.placeOfPublication.value;
+      this.activeBib.placeOfPublication = this.placeOfPublication.value.trim();
     else this.activeBib.placeOfPublication = this.placeOfPublication.defaultValue;
 
-    if (this.editFormConfig.includePublisher) this.activeBib.publisher = this.publisher.value;
+    if (this.editFormConfig.includePublisher) this.activeBib.publisher = this.publisher.value.trim();
     else this.activeBib.publisher = this.publisher.defaultValue;
 
-    if (this.editFormConfig.includePublicationYear) this.activeBib.publicationYear = this.publicationYear.value;
+    if (this.editFormConfig.includePublicationYear) this.activeBib.publicationYear = this.publicationYear.value.trim();
     else this.activeBib.publicationYear = this.publicationYear.defaultValue;
 
-    if (this.editFormConfig.includePageNumbers) this.activeBib.pageNumbers = this.pageNumbers.value;
+    if (this.editFormConfig.includePageNumbers) this.activeBib.pageNumbers = this.pageNumbers.value.trim();
     else this.activeBib.pageNumbers = this.pageNumbers.defaultValue;
 
     if (this.editFormConfig.includeRecommended) this.activeBib.recommended = this.recommended.value;
     else this.activeBib.recommended = this.recommended.defaultValue;
 
-    if (this.editFormConfig.includeDescription) {
+    if (this.editFormConfig.includeDescription && this.description.value) {
       //Quill replaces all empty spaces with the character &nbsp;. This causes the
       //string in innerHTML to be treated as one line, which causes it to run off
       //the page. This is a fix.
-      if (this.description.value) {
-        this.activeBib.description = this.description.value.replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ");
-      }
-      else {
-        this.activeBib.description = this.description.defaultValue;
-      }
+      this.activeBib.description = this.description.value.replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ").trim();
     } else {
       this.activeBib.description = this.description.defaultValue;
     }
 
-    this.activeBib.sagaIds = this.editFormConfig.includeSagas ? this.sagaIds.value : this.sagaIds.defaultValue;
+    if (this.editFormConfig.includeSagas) this.activeBib.sagaIds = this.sagaIds.value;
+    else this.activeBib.sagaIds = this.sagaIds.defaultValue;
   }
 
   private navigateToBibEntryPage(id: number) {

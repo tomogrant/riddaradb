@@ -274,7 +274,13 @@ export class MotifStore {
       });
     }
 
-    this.$searchMessage.set(`${results.length} results.`);
+    if (results.length === 1){
+      this.$searchMessage.set(`${results.length} result.`);
+    }
+    else {
+       this.$searchMessage.set(`${results.length} results.`);
+    }
+   
     this.$searchLoading.set(false);
   }
 

@@ -2,11 +2,11 @@ import { IMsSaga } from "./IMsSaga";
 
 export interface IMs {
   id: number | null;
-  name: string | null;
+  name: string;
   shelfmark: string;
   date: string;
-  entryLink?: string | null;
-  description: string | null;
+  entryLink?: string;
+  description: string;
   msSagaDtos: IMsSaga[];
   msRepositoryId: number;
 }
