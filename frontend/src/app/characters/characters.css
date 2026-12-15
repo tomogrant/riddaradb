@@ -4,7 +4,7 @@
 }
 
 .table-wrapper {
-  height: 82vh;
+  max-height: 82vh;
   overflow-y: auto;
   overflow-x: auto;
   overflow-anchor: none;

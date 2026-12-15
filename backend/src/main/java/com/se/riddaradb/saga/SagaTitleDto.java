@@ -3,11 +3,13 @@ package com.se.riddaradb.saga;
 public class SagaTitleDto {
     private Integer id;
     private String title;
+    private String translatedTitle;
     private Boolean published;
 
-    public SagaTitleDto(Integer id, String title, Boolean published) {
+    public SagaTitleDto(Integer id, String title, String translatedTitle, Boolean published) {
         this.id = id;
         this.title = title;
+        this.translatedTitle = translatedTitle;
         this.published = published;
     }
 
@@ -25,6 +27,14 @@ public class SagaTitleDto {
 
     public void setTitle(String title) {
         this.title = title;
+    }
+
+    public String getTranslatedTitle() {
+        return translatedTitle;
+    }
+
+    public void setTranslatedTitle(String translatedTitle) {
+        this.translatedTitle = translatedTitle;
     }
 
     public Boolean getPublished() {

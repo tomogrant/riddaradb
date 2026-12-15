@@ -42,6 +42,7 @@ describe("BibSingle", () => {
   let saga: ISagaTitleDto = {
     id: 1,
     title: "Example saga title",
+    translatedTitle: "Translated title",
     published: true,
   };
 

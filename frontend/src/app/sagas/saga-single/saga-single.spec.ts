@@ -33,6 +33,7 @@ fdescribe("SagaSingle", () => {
   let sagaTitleDto: ISagaTitleDto = {
     id: 1,
     title: "Example saga title",
+    translatedTitle: "Translated title",
     published: true,
   };
 

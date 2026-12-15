@@ -6,7 +6,7 @@
 body {
   background-color: rgb(242, 240, 237);
   font-family: garamond;
-  font-size: 0.9rem;
+  /* font-size: 0.9rem; */
 }
 
 @media (min-width: 768px){
@@ -64,15 +64,19 @@ body {
 
 /* LINK SETTINGS */
 a {
+  color: rgba(var(--bs-emphasis-color-rgb), 1);
   text-decoration: none;
+  transition: color 0.15s ease-in-out;
 }
 
-a:visited{
-  color: black;
+a:hover {
+  color: rgba(var(--bs-emphasis-color-rgb), 0.5);
 }
 
-a:hover{
-  color: gray;
+/* ENSURE BOOTSTRAP NAV LINKS MATCH */
+.nav-link {
+  --bs-nav-link-color: rgba(var(--bs-emphasis-color-rgb), 1);
+  --bs-nav-link-hover-color: rgba(var(--bs-emphasis-color-rgb), 0.5);
 }
 
 .quill-editor {

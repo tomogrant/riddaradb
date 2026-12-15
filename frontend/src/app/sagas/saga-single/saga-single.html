@@ -1,4 +1,4 @@
-<app-page-header backgroundImg="sagas.png">
+<app-page-header backgroundImg="sagas.png" [id]="'saga-' + sagaEntry.id">
   @if (initialising) {
     <div class="spinner-border spinner-border-lg" role="status"> </div>
   } @else {
@@ -13,195 +13,353 @@
 @if (!initialising) {
   <div class="card-body page-container">
     <div class="container">
-      <div class="row mb-3">
-        @if (mode !== Mode.ADD) {
-          <div class="col d-flex">
-            <button type="button" class="btn btn-success me-2" (click)="openCiteModal()"> Cite this page </button>
-            @if ($loggedIn()) {
-              <button data-testid="edit-button" (click)="editSaga()" type="button" class="btn btn-secondary me-2">
-                Edit
-              </button>
-              @if ($isAdmin()) {
-                <button data-testid="delete-button" (click)="openDeleteModal()" type="button" class="btn btn-danger"
-                  >Delete</button
+      <div class="row">
+        <!-- SCROLLSPY -->
+        <div class="col-lg-2 d-none d-lg-block" [class.ps-0]="sagaEntry.sagaVersions.length > 1">
+          <nav class="sticky-top border-end" style="top: 1.5rem; height: 100vh; overflow-y: scroll;">
+            <div style="font-variant: small-caps">on this page</div>
+            <ul class="nav flex-column">
+              <li class="nav-item">
+                <a class="nav-link px-0 py-1" [href]="'#saga-' + sagaEntry.id" (click)="scrollTo($event)"
+                  ><i>{{ sagaEntry.title }}</i></a
                 >
-              }
+                <!-- MULTIPLE SAGA VERSIONS -->
+                @if (sagaEntry.sagaVersions.length > 1) {
+                  <ul class="nav flex-column ms-3">
+                    @for (version of sagaEntry.sagaVersions; track $index) {
+                      <li class="nav-item">
+                        <a
+                          class="nav-link px-0 py-1"
+                          [href]="'#saga-version-' + version.id + '-title'"
+                          (click)="scrollTo($event)">
+                          <i>{{ version.title }}</i></a
+                        >
+                      </li>
+                      <ul class="nav flex-column ms-3">
+                        @if (version.sagaMotifs.length) {
+                          <li class="nav-item">
+                            <a
+                              class="nav-link px-0 py-1"
+                              [href]="'#saga-version-' + version.id + '-motifs'"
+                              (click)="scrollTo($event)">
+                              Motifs</a
+                            >
+                          </li>
+                        }
+                        @if (version.characterNames.length) {
+                          <li class="nav-item">
+                            <a
+                              class="nav-link px-0 py-1"
+                              [href]="'#saga-version-' + version.id + '-characters'"
+                              (click)="scrollTo($event)">
+                              Characters</a
+                            >
+                          </li>
+                        }
+                        @if (version.locationNames.length) {
+                          <li class="nav-item">
+                            <a
+                              class="nav-link px-0 py-1"
+                              [href]="'#saga-version-' + version.id + '-locations'"
+                              (click)="scrollTo($event)">
+                              Locations</a
+                            >
+                          </li>
+                        }
+                      </ul>
+                    }
+                    @if (sagaEntry.manuscripts.length) {
+                      <li class="nav-item">
+                        <a class="nav-link px-0 py-1" href="#manuscripts" (click)="scrollTo($event)">Manuscripts</a>
+                      </li>
+                    }
+                    @if (sagaEntry.primarySources.length || sagaEntry.secondarySources.length) {
+                      <li class="nav-item">
+                        <a class="nav-link px-0 py-1" href="#bibliography-entries" (click)="scrollTo($event)"
+                          >Bibliography</a
+                        >
+                      </li>
+                    }
+                  </ul>
+                }
+                <!-- SINGLE SAGA VERSION -->
+                @else {
+                  <ul class="nav flex-column ms-3">
+                    @if (sagaEntry.sagaVersions[0].sagaMotifs.length) {
+                      <li class="nav-item">
+                        <a
+                          class="nav-link px-0 py-1"
+                          [href]="'#saga-version-' + sagaEntry.sagaVersions[0].id + '-motifs'"
+                          (click)="scrollTo($event)">
+                          Motifs</a
+                        >
+                      </li>
+                    }
+
+                    @if (sagaEntry.sagaVersions[0].characterNames.length) {
+                      <li class="nav-item">
+                        <a
+                          class="nav-link px-0 py-1"
+                          [href]="'#saga-version-' + sagaEntry.sagaVersions[0].id + '-characters'"
+                          (click)="scrollTo($event)">
+                          Characters</a
+                        >
+                      </li>
+                    }
+                    @if (sagaEntry.sagaVersions[0].locationNames.length) {
+                      <li class="nav-item">
+                        <a
+                          class="nav-link px-0 py-1"
+                          [href]="'#saga-version-' + sagaEntry.sagaVersions[0].id + '-locations'"
+                          (click)="scrollTo($event)">
+                          Locations</a
+                        >
+                      </li>
+                    }
+                    @if (sagaEntry.manuscripts.length) {
+                      <li class="nav-item">
+                        <a class="nav-link px-0 py-1" href="#manuscripts" (click)="scrollTo($event)">Manuscripts</a>
+                      </li>
+                    }
+                    @if (sagaEntry.primarySources.length || sagaEntry.secondarySources.length) {
+                      <li class="nav-item">
+                        <a class="nav-link px-0 py-1" href="#bibliography-entries" (click)="scrollTo($event)"
+                          >Bibliography</a
+                        >
+                      </li>
+                    }
+                  </ul>
+                }
+              </li>
+            </ul>
+          </nav>
+        </div>
+        <!-- PAGE CONTENT -->
+        <div class="col" id="scrollContainer">
+          <div class="row mb-3">
+            @if (mode !== Mode.ADD) {
+              <div class="col d-flex">
+                <button type="button" class="btn btn-success me-2" (click)="openCiteModal()"> Cite this page </button>
+                @if ($loggedIn()) {
+                  <button data-testid="edit-button" (click)="editSaga()" type="button" class="btn btn-secondary me-2">
+                    Edit
+                  </button>
+                  @if ($isAdmin()) {
+                    <button data-testid="delete-button" (click)="openDeleteModal()" type="button" class="btn btn-danger"
+                      >Delete</button
+                    >
+                  }
+                }
+              </div>
             }
           </div>
-        }
-      </div>
 
-      @if (sagaEntry.sagaVersions.length == 1 && sagaEntry.sagaVersions[0].date != SagaDate.UNDEFINED) {
-        <div class="row mb-3">
-          <div class="col">
-            <strong>Date:</strong>
-            {{ mapDateToUi(sagaEntry.sagaVersions[0].date) }}
-          </div>
-        </div>
-      }
-
-      @if (sagaEntry.sagaVersions.length == 1 && sagaEntry.sagaVersions[0].abbreviation) {
-        <div class="row mb-3">
-          <div class="col">
-            <strong>Abbreviation:</strong>
-            {{ sagaEntry.sagaVersions[0].abbreviation }}
-          </div>
-        </div>
-      }
-
-      @if (sagaEntry.description != "") {
-        <div class="row mb-4 description-text" [innerHTML]="sagaEntry.description"></div>
-      }
-
-      <!-- SAGA VERSION -->
-      @for (version of sagaEntry.sagaVersions; track $index) {
-        @if (sagaEntry.sagaVersions.length > 1) {
-          <div class="row">
-            <hr />
-            <!-- Title -->
-            <h2 class="my-2">
-              <i>{{ version.title }}</i>
-            </h2>
-          </div>
-        }
-        <!-- Date -->
-        @if (version.date != SagaDate.UNDEFINED && sagaEntry.sagaVersions.length > 1) {
-          <div class="row mb-3">
-            <div>
-              <strong>Date:</strong>
-              {{ mapDateToUi(version.date) }}
+          @if (sagaEntry.sagaVersions.length == 1 && sagaEntry.sagaVersions[0].date != SagaDate.UNDEFINED) {
+            <div class="row mb-3">
+              <div class="col">
+                <strong>Date:</strong>
+                {{ mapDateToUi(sagaEntry.sagaVersions[0].date) }}
+              </div>
             </div>
-          </div>
-        }
+          }
 
-        <div class="row mb-3">
-          <div class="col">
-            <strong>Abbreviation:</strong>
-            {{ version.abbreviation }}
-          </div>
-        </div>
+          @if (sagaEntry.sagaVersions.length == 1 && sagaEntry.sagaVersions[0].abbreviation) {
+            <div class="row mb-3">
+              <div class="col">
+                <strong>Abbreviation:</strong>
+                {{ sagaEntry.sagaVersions[0].abbreviation }}
+              </div>
+            </div>
+          }
 
-        @if (sagaEntry.sagaVersions.length > 1 && version.description != "") {
-          <div class="row mb-3">
+          @if (sagaEntry.description != "") {
+            <div class="row mb-3 description-text" [innerHTML]="sagaEntry.description"></div>
+          }
+
+          <!-- SAGA VERSION -->
+          @for (version of sagaEntry.sagaVersions; track $index) {
+            @if (sagaEntry.sagaVersions.length > 1) {
+              <!-- Title -->
+              <div class="row mb-3" [id]="'saga-version-' + version.id + '-title'">
+                <div class="col">
+                  <h2>
+                    <i>{{ version.title }}</i>
+                  </h2>
+                </div>
+              </div>
+            }
+            <!-- Date -->
+            @if (version.date != SagaDate.UNDEFINED && sagaEntry.sagaVersions.length > 1) {
+              <div class="row mb-3">
+                <div class="col">
+                  <strong>Date:</strong>
+                  {{ mapDateToUi(version.date) }}
+                </div>
+              </div>
+            }
+
+            @if (sagaEntry.sagaVersions.length > 1) {
+              <div class="row mb-3">
+                <div class="col">
+                  <strong>Abbreviation:</strong>
+                  {{ version.abbreviation }}
+                </div>
+              </div>
+            }
+
             <!-- Description -->
-            <div class="description-text" [innerHTML]="version.description"></div>
-          </div>
-        }
-
-        <!-- Motifs -->
-        @if (version.sagaMotifs.length) {
-          <div class="row mb-5">
-            <h3 style="font-variant: small-caps">Motifs</h3>
-            @for (sagaMotif of version.sagaMotifs; track sagaMotif.motifId) {
-              <span>
-                <a [routerLink]="['/motifs', sagaMotif.motifCode]">
-                  <b>{{ sagaMotif.motifCode }}</b>
-                  {{ sagaMotif.motifName }}
-                  @if (sagaMotif.pageChapterNumber !== "") {
-                    <span>{{ sagaMotif.pageChapterNumber }}.</span>
-                  }
-                  @if (!sagaMotif.inBoberg) {
-                    <span class="red">*</span>
-                  }
-                </a>
-              </span>
+            @if (sagaEntry.sagaVersions.length > 1 && version.description != "") {
+              <div class="row mb-3">
+                <div class="col">
+                  <div class="description-text" [innerHTML]="version.description"></div>
+                </div>
+              </div>
             }
-          </div>
-        }
 
-        <!-- Characters -->
-        @if (version.characterNames.length) {
-          <div class="row mb-5">
-            <h3 style="font-variant: small-caps">Characters</h3>
-            @for (character of version.characterNames; track $index) {
-              <span>
-                <a [routerLink]="['/characters', character.name]">
-                  {{ character.name }}
-                </a>
-              </span>
-            }
-          </div>
-        }
+            <!-- Motifs -->
+            @if (version.sagaMotifs.length) {
+              <div class="mb-3" [id]="'saga-version-' + version.id + '-motifs'">
+                <div class="row">
+                  <div class="col">
+                    <h3 style="font-variant: small-caps">Motifs</h3>
+                  </div>
+                </div>
 
-        <!-- Locations -->
-        @if (version.locationNames.length) {
-          <div class="row mb-5">
-            <h3 style="font-variant: small-caps">Locations</h3>
-            @for (location of version.locationNames; track $index) {
-              <span>
-                <a [routerLink]="['/locations']" fragment="{{ location.id }}">
-                  {{ location.name }} ({{ location.translation }})
-                </a>
-              </span>
-            }
-          </div>
-        }
-      }
-
-      <!-- Manuscripts -->
-      @if (sagaEntry.manuscripts.length) {
-        <div class="row">
-          <h3 style="font-variant: small-caps">Manuscripts</h3>
-        </div>
-
-        @for (ms of sagaEntry.manuscripts; track $index) {
-          <div class="row mb-1">
-            <span>
-              <a [routerLink]="['/ms', ms.msId]">
-                <span style="font-variant: small-caps">{{ ms.shelfmark }}</span>
-                @if (ms.date) {
-                  <span> ({{ ms.date }}),</span>
+                @for (sagaMotif of version.sagaMotifs; track sagaMotif.motifId) {
+                  <div class="row">
+                    <div class="col">
+                      <span>
+                        <a [routerLink]="['/motifs', sagaMotif.motifCode]">
+                          <b>{{ sagaMotif.motifCode }}</b>
+                          {{ sagaMotif.motifName }}
+                          @if (sagaMotif.pageChapterNumber !== "") {
+                            <span>{{ sagaMotif.pageChapterNumber }}.</span>
+                          }
+                          @if (!sagaMotif.inBoberg) {
+                            <span class="red">*</span>
+                          }
+                        </a>
+                      </span>
+                    </div>
+                  </div>
                 }
-                <span> {{ ms.folioNumber }}</span>
-                @if (ms.note) {
-                  <span> ({{ ms.note }})</span>
+              </div>
+            }
+
+            <!-- Characters -->
+            @if (version.characterNames.length) {
+              <div class="mb-3" [id]="'saga-version-' + version.id + '-characters'">
+                <div class="row">
+                  <div class="col">
+                    <h3 style="font-variant: small-caps">Characters</h3>
+                  </div>
+                </div>
+                @for (character of version.characterNames; track $index) {
+                  <div class="row">
+                    <span>
+                      <a [routerLink]="['/characters', character.name]">
+                        {{ character.name }}
+                      </a>
+                    </span>
+                  </div>
                 }
-              </a>
-            </span>
-          </div>
-        }
-      }
+              </div>
+            }
 
-      <!-- Bibliography -->
-      @if (sagaEntry.primarySources.length > 0 || sagaEntry.secondarySources.length > 0) {
-        <div class="row mt-4">
-          <h3 style="font-variant: small-caps">Bibliography</h3>
-        </div>
-      }
+            <!-- Locations -->
+            @if (version.locationNames.length) {
+              <div class="mb-3" [id]="'saga-version-' + version.id + '-locations'">
+                <div class="row">
+                  <div class="col">
+                    <h3 style="font-variant: small-caps">Locations</h3>
+                  </div>
+                </div>
+                @for (location of version.locationNames; track $index) {
+                  <div class="row">
+                    <div class="col">
+                      <span>
+                        <a [routerLink]="['/locations']" fragment="{{ location.id }}">
+                          {{ location.name }} ({{ location.translation }})
+                        </a>
+                      </span>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+            @if (sagaEntry.sagaVersions.length > 1) {
+              <hr />
+            }
+          }
 
-      @if (sagaEntry.primarySources.length > 0) {
-        <div class="row">
-          <h3 style="font-variant: small-caps">Editions and translations</h3>
-        </div>
-        @for (bib of sagaEntry.primarySources; track $index) {
-          <div class="row mb-1">
-            <span>
-              @if (bib.recommended) {
-                <span class="red">*</span>
+          <!-- Manuscripts -->
+          @if (sagaEntry.manuscripts.length) {
+            <div class="mb-3" id="manuscripts">
+              <div class="row mb-1">
+                <h3 style="font-variant: small-caps">Manuscripts</h3>
+              </div>
+
+              @for (ms of sagaEntry.manuscripts; track $index) {
+                <div class="row mb-1">
+                  <span>
+                    <a [routerLink]="['/ms', ms.msId]">
+                      <span style="font-variant: small-caps">{{ ms.shelfmark }}</span>
+                      @if (ms.date) {
+                        <span> ({{ ms.date }}),</span>
+                      }
+                      <span> {{ ms.folioNumber }}</span>
+                      @if (ms.note) {
+                        <span> ({{ ms.note }})</span>
+                      }
+                    </a>
+                  </span>
+                </div>
               }
-              <a [routerLink]="['/bib', bib.id]" [innerHTML]="bib.bibliographyEntry"></a>
-            </span>
-          </div>
-        }
-        <p></p>
-      }
+            </div>
+          }
 
-      @if (sagaEntry.secondarySources.length > 0) {
-        <div class="row">
-          <h3 style="font-variant: small-caps">Secondary sources</h3>
-        </div>
-        @for (bib of sagaEntry.secondarySources; track $index) {
-          <div class="row mb-1">
-            <span>
-              @if (bib.recommended) {
-                <span class="red">*</span>
+          <!-- Bibliography -->
+          @if (sagaEntry.primarySources.length > 0 || sagaEntry.secondarySources.length > 0) {
+            <div class="row mb-3" id="bibliography-entries">
+              <div class="row mb-1">
+                <h3 style="font-variant: small-caps">Bibliography</h3>
+              </div>
+
+              @if (sagaEntry.primarySources.length > 0) {
+                <div class="row">
+                  <h3 style="font-variant: small-caps">Editions and translations</h3>
+                </div>
+                @for (bib of sagaEntry.primarySources; track $index) {
+                  <div class="row mb-1">
+                    <span>
+                      @if (bib.recommended) {
+                        <span class="red">*</span>
+                      }
+                      <a [routerLink]="['/bib', bib.id]" [innerHTML]="bib.bibliographyEntry"></a>
+                    </span>
+                  </div>
+                }
               }
-              <a [routerLink]="['/bib', bib.id]" [innerHTML]="bib.bibliographyEntry"></a>
-            </span>
-          </div>
-        }
-        <p></p>
-      }
+
+              @if (sagaEntry.secondarySources.length > 0) {
+                <div class="row mb-3">
+                  <h3 style="font-variant: small-caps">Secondary sources</h3>
+                </div>
+                @for (bib of sagaEntry.secondarySources; track $index) {
+                  <div class="row mb-1">
+                    <span>
+                      @if (bib.recommended) {
+                        <span class="red">*</span>
+                      }
+                      <a [routerLink]="['/bib', bib.id]" [innerHTML]="bib.bibliographyEntry"></a>
+                    </span>
+                  </div>
+                }
+              }
+            </div>
+          }
+        </div>
+      </div>
     </div>
   </div>
 }
@@ -376,7 +534,7 @@
                       ['bold', 'italic', 'underline'],
                       [{ list: 'ordered' }, { list: 'bullet' }],
                       [{ script: 'sub' }, { script: 'super' }],
-                      ['link']
+                      ['link'],
                     ],
                   }"></quill-editor>
               </div>
@@ -483,7 +641,7 @@
                               </div>
 
                               <div class="col">
-                                <input type="text" class="form-control" formControlName="note" maxlength="30"/>
+                                <input type="text" class="form-control" formControlName="note" maxlength="30" />
                               </div>
                             </div>
                           }
@@ -719,7 +877,7 @@
                               ['bold', 'italic', 'underline'],
                               [{ list: 'ordered' }, { list: 'bullet' }],
                               [{ script: 'sub' }, { script: 'super' }],
-                              ['link']
+                              ['link'],
                             ],
                           }"></quill-editor>
                       </div>

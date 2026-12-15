@@ -42,6 +42,7 @@ describe("MsSingle", () => {
   let sagaTitle: ISagaTitleDto = {
     id: 1,
     title: "Saga title",
+    translatedTitle: "Translated title",
     published: true,
   };
 

@@ -10,12 +10,24 @@ import {
 } from "@angular/forms";
 import { AuthService } from "../../auth/auth.service";
 import { Title } from "@angular/platform-browser";
-import { Collapse, Modal } from "bootstrap";
-import { Component, computed, DestroyRef, inject, OnInit } from "@angular/core";
+import { Collapse, Modal, ScrollSpy } from "bootstrap";
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  OnInit,
+  AfterViewInit,
+  OnDestroy,
+  ElementRef,
+  ViewChild,
+  afterNextRender,
+  Injector,
+} from "@angular/core";
 import { ActivatedRoute, RouterModule, Router } from "@angular/router";
 import { CommonModule, formatDate } from "@angular/common";
 import { QuillModule } from "ngx-quill";
-import { PublicationType } from "../../bib/common/IBib";
+import { IBib, PublicationType } from "../../bib/common/IBib";
 import { BibService } from "../../bib/common/bib.service";
 import { SagaService } from "../common/saga.service";
 import { SagaMapper } from "../common/saga.mapper";
@@ -26,7 +38,7 @@ import { BibMapper } from "../../bib/common/bib.mapper";
 import { ISagaVersionVm } from "../common/ISagaVersionVm";
 import { IMotif } from "../../motifs/common/IMotif";
 import { ISagaVm } from "../common/ISagaVm";
-import { debounceTime, distinctUntilChanged } from "rxjs";
+import { catchError, debounceTime, distinctUntilChanged, forkJoin, Observable, of, switchMap, tap } from "rxjs";
 import { IMs } from "../../ms/common/IMs";
 import { MsService } from "../../ms/common/ms.service";
 import { ISagaTitleDto } from "../common/ISagaTitleDto";
@@ -197,6 +209,19 @@ export class SagaSingle implements OnInit {
       .subscribe({
         next: (value) => this.updateMsFilter(value ? String(value).trim().toLowerCase() : ""),
       });
+  }
+
+  scrollTo(event: Event): void {
+    event.preventDefault();
+    const link = event.currentTarget as HTMLAnchorElement;
+    const sectionId = link.getAttribute("href"); // Grabs "#section1" automatically
+
+    if (sectionId) {
+      document.querySelector(sectionId)?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
   }
 
   //---------------
@@ -765,7 +790,8 @@ export class SagaSingle implements OnInit {
       sagaVersion.abbreviation = sagaVersionFormAbbreviation ? sagaVersionFormAbbreviation.value.trim() : "";
 
       const sagaVersionFormDescription = sagaVersionForm.get("description");
-      sagaVersion.description = sagaVersionFormDescription?.value?.replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ").trim() ?? "";
+      sagaVersion.description =
+        sagaVersionFormDescription?.value?.replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ").trim() ?? "";
 
       const sagaVersionFormDate = sagaVersionForm.get("date");
       sagaVersion.date = sagaVersionFormDate ? this.mapDateFromUi(sagaVersionFormDate.value) : SagaDate.UNDEFINED;
@@ -790,74 +816,77 @@ export class SagaSingle implements OnInit {
     this.sagaEntry.sagaVersions = sagaVersions;
   }
 
-  private getSagaTitles() {
-    this.sagasService.getSagaTitles().subscribe({
-      next: (titles) => {
+  private getSagaTitles(): Observable<ISagaTitleDto[] | null> {
+    return this.sagasService.getSagaTitles().pipe(
+      tap((titles) => {
         this.sagaTitles = titles;
-      },
-      error: (err) => {
+      }),
+      catchError((err) => {
         console.log("error fetching saga titles: " + JSON.stringify(err.error));
-      },
-    });
+        return of(null);
+      }),
+    );
   }
 
-  private getBibs() {
+  private getBibs(): Observable<IBib[] | null> {
     //Create sorted list of bibliography entry VMs
-    this.bibService.getBibEntries().subscribe({
-      next: (bibEntries) => {
+    return this.bibService.getBibEntries().pipe(
+      tap((bibEntries) => {
         this.bibVms = [];
         bibEntries.forEach((bib) => this.bibVms.push(this.bibMapper.mapDtoToVm(bib)));
         this.bibVms.sort((a, b) => a.bibliographyEntry.localeCompare(b.bibliographyEntry));
         this.updateBibFilter();
-      },
-      error: (err) => {
-        console.log("error fetching bibs: " + JSON.stringify(err.error));
-      },
-    });
+      }),
+      catchError((err) => {
+        return of(null);
+      }),
+    );
   }
 
-  private getManuscripts() {
-    this.msService.getMsEntries().subscribe({
-      next: (msEntries) => {
+  private getManuscripts(): Observable<IMs[] | null> {
+    return this.msService.getMsEntries().pipe(
+      tap((msEntries) => {
         this.manuscripts = msEntries.sort((a, b) => a.shelfmark.localeCompare(b.shelfmark));
         this.sagaEntry.manuscripts.sort((a, b) => a.shelfmark.localeCompare(b.shelfmark));
 
         this.populateMsForms();
         this.updateMsFilter();
-      },
-      error: (err) => {
+      }),
+      catchError((err) => {
         console.log("Error fetching manuscripts: " + JSON.stringify(err.error));
-      },
-    });
+        return of(null);
+      }),
+    );
   }
 
-  private getCharacterNames() {
-    this.charactersService.getCharacterNames().subscribe({
-      next: (characterNames) => {
+  private getCharacterNames(): Observable<ICharacterName[] | null> {
+    return this.charactersService.getCharacterNames().pipe(
+      tap((characterNames) => {
         this.characters = characterNames.sort((a, b) => a.name.localeCompare(b.name));
 
         //Filter might have been initialised before characters are fetched; reset here
         this.sagaVersionForms.controls.forEach((form) => this.updateCharacterFilter(form));
-      },
-      error: (err) => {
+      }),
+      catchError((err) => {
         console.log("Error fetching character names: " + JSON.stringify(err));
-      },
-    });
+        return of(null);
+      }),
+    );
   }
 
-  private getLocationNames() {
-    this.locationsService.getLocationNames().subscribe({
-      next: (locationNames) => {
-        console.log("Length of locations got: " + locationNames.length);
+  private getLocationNames(): Observable<ILocationName[] | null> {
+    return this.locationsService.getLocationNames().pipe(
+      tap((locationNames) => {
         this.locations = locationNames.sort((a, b) => a.name.localeCompare(b.name));
 
         //Filter might have been initialised before locations are fetched; reset here
         this.sagaVersionForms.controls.forEach((form) => this.updateLocationFilter(form));
-      },
-      error: (err) => {
+      }),
+      catchError((err) => {
         console.log("Error fetching location names: " + JSON.stringify(err));
-      },
-    });
+        return of(null);
+      }),
+    );
   }
 
   //READ
@@ -867,25 +896,31 @@ export class SagaSingle implements OnInit {
 
     if (id !== null) {
       //If saga id is valid, get saga
-      this.sagasService.getSagaById(id).subscribe({
-        next: (receivedEntry) => {
-          if (this.$loggedIn() || receivedEntry.published) {
+      this.sagasService
+        .getSagaById(id)
+        .pipe(
+          switchMap((receivedEntry) => {
+            if (!this.$loggedIn() && !receivedEntry.published) {
+              this.navigateToSagasAllPage();
+              throw new Error("User not authorised to view page!");
+            }
+
             this.sagaEntry = this.sagaMapper.mapSagaResponseDtoToVm(receivedEntry);
             this.pageTitle.setTitle("RiddaraDB - " + this.sagaEntry.title);
             this.setCitation();
-            this.getSupportingData();
 
+            return this.getSupportingData();
+          }),
+        )
+        .subscribe({
+          next: () => {
             this.initialising = false;
-          } else {
-            console.log("User is not authorised to visit this saga page");
+          },
+          error: (err) => {
+            console.log("Error fetching data: " + JSON.stringify(err.error));
             this.navigateToSagasAllPage();
-          }
-        },
-        error: (err) => {
-          console.log("Error fetching saga: " + JSON.stringify(err.error));
-          this.navigateToSagasAllPage();
-        },
-      });
+          },
+        });
     } else {
       console.log("Parameter is incorrect");
       this.navigateToSagasAllPage();
@@ -903,12 +938,14 @@ export class SagaSingle implements OnInit {
       `Last accessed: ${this.date}.`;
   }
 
-  private getSupportingData() {
-    this.getSagaTitles();
-    this.getBibs();
-    this.getManuscripts();
-    this.getCharacterNames();
-    this.getLocationNames();
+  private getSupportingData(): Observable<unknown> {
+    return forkJoin({
+      sagaTitles: this.getSagaTitles(),
+      bibs: this.getBibs(),
+      manuscripts: this.getManuscripts(),
+      characters: this.getCharacterNames(),
+      locations: this.getLocationNames(),
+    });
   }
 
   private parameterValid(param: string | null): number | null {

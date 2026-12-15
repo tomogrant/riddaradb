@@ -56,6 +56,6 @@ public class SagaMapper {
     }
 
     public SagaTitleDto mapToSagaTitle(SagaEntity sagaEntity){
-        return new SagaTitleDto(sagaEntity.getId(), sagaEntity.getTitle(), sagaEntity.getPublished());
+        return new SagaTitleDto(sagaEntity.getId(), sagaEntity.getTitle(), sagaEntity.getTranslatedTitle(), sagaEntity.getPublished());
     }
 }
