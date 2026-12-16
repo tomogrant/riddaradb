@@ -1,3 +1,4 @@
 TODO
 * Double check italicisation and such for bib page.
 * Replace hyphens in page range (bib) and date range (MS) with n-dashes, but accept both as valid
+* Make sure that adding links work. Add https:// if it's not present 

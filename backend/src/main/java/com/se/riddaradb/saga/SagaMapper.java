@@ -1,9 +1,14 @@
 package com.se.riddaradb.saga;
 
 import com.se.riddaradb.bib.BibMapper;
+import com.se.riddaradb.sagaversion.SagaDate;
+import com.se.riddaradb.sagaversion.SagaVersionEntity;
 import com.se.riddaradb.sagaversion.SagaVersionMapper;
 import org.springframework.stereotype.Service;
 
+import java.util.Comparator;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -56,6 +61,13 @@ public class SagaMapper {
     }
 
     public SagaTitleDto mapToSagaTitle(SagaEntity sagaEntity){
-        return new SagaTitleDto(sagaEntity.getId(), sagaEntity.getTitle(), sagaEntity.getTranslatedTitle(), sagaEntity.getPublished());
+        Optional<SagaDate> earliestMsDate = sagaEntity.getSagaVersionEntities()
+                .stream()
+                .map(SagaVersionEntity::getDate)
+                .filter(Objects::nonNull)
+                .min(Comparator.comparing(Enum::name));
+
+        return new SagaTitleDto(sagaEntity.getId(), sagaEntity.getTitle(), sagaEntity.getTranslatedTitle(), earliestMsDate.orElseThrow(), sagaEntity.getPublished());
+
     }
 }

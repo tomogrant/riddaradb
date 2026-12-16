@@ -128,7 +128,7 @@ export class MsSingle {
       this.msService.getMsEntryById(id).subscribe({
         next: (receivedEntry) => {
           this.activeMs = receivedEntry;
-          this.title.setTitle("riddaraDB - " + this.activeMs.shelfmark);
+          this.title.setTitle("RiddaraDB - " + this.activeMs.shelfmark);
           this.getSagas();
           this.getRepo();
           this.initialising = false;

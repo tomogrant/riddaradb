@@ -1,15 +1,19 @@
 package com.se.riddaradb.saga;
 
+import com.se.riddaradb.sagaversion.SagaDate;
+
 public class SagaTitleDto {
     private Integer id;
     private String title;
     private String translatedTitle;
+    private SagaDate earliestMsDate;
     private Boolean published;
 
-    public SagaTitleDto(Integer id, String title, String translatedTitle, Boolean published) {
+    public SagaTitleDto(Integer id, String title, String translatedTitle, SagaDate earliestMsDate, Boolean published) {
         this.id = id;
         this.title = title;
         this.translatedTitle = translatedTitle;
+        this.earliestMsDate = earliestMsDate;
         this.published = published;
     }
 
@@ -35,6 +39,14 @@ public class SagaTitleDto {
 
     public void setTranslatedTitle(String translatedTitle) {
         this.translatedTitle = translatedTitle;
+    }
+
+    public SagaDate getEarliestMsDate() {
+        return earliestMsDate;
+    }
+
+    public void setEarliestMsDate(SagaDate earliestMsDate) {
+        this.earliestMsDate = earliestMsDate;
     }
 
     public Boolean getPublished() {

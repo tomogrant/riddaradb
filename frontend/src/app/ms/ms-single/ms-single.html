@@ -15,70 +15,83 @@
   <div class="container">
     @if (!initialising) {
       @if (mode !== Mode.ADD) {
-        <div class="row">
-          <div class="col">Repository: {{ repo.name }}</div>
-        </div>
-
-        <div class="row mb-3">
-          <div class="col">Shelfmark: {{ activeMs.shelfmark }}</div>
-        </div>
-
-        <div class="row mb-3">
-          <div class="col">Date: {{ activeMs.date }}</div>
-        </div>
-
-        <div class="row mb-3">
-          <div class="col">Link to online entry: {{ activeMs.entryLink }}</div>
-        </div>
-
-        <div class="row mb-3">
-          <div class="col" [innerHTML]="activeMs.description"></div>
-        </div>
-
-        @if (attachedSagas.length) {
-          <h3 style="font-variant: small-caps"><i>Riddarasögur</i></h3>
-
-          @for (saga of attachedSagas; track $index) {
-            <div class="row">
+        <div class="row mb-4 gy-3">
+          <div class="col-12 col-lg-2 col-md-3 sticky-top border-end">
+            
+            <div class="row mb-3">
               <div class="col">
-                <a [routerLink]="['/sagas', saga.sagaId]">
-                  {{ saga.folioNumber }}:
-                  <i>{{ saga.sagaTitle }}</i>
-                  @if (!saga.published) {
-                    <span style="font-variant: small-caps"> [draft]</span>
-                  }
-                  @if (saga.note) {
-                    ({{ saga.note }})
-                  }
-                </a>
+                <span style="font-variant: small-caps">Repository: </span>
+                <span>{{ repo.name }}</span>
               </div>
             </div>
-          }
-        }
 
-        @if ($loggedIn()) {
-          <div class="mt-3">
-            <!-- Edit button -->
-            <button
-              data-testid="edit-button"
-              (click)="editMs()"
-              type="button"
-              style="margin-right: 0.25rem"
-              class="btn btn-secondary btn-sm">
-              Edit
-            </button>
-            @if ($isAdmin()) {
-              <!-- Delete button -->
-              <button
-                (click)="openDeleteModal()"
-                data-testid="delete-button"
-                type="button"
-                class="btn btn-danger btn-sm">
-                Delete
-              </button>
-            }
+            <div class="row mb-3">
+              <div class="col">
+                <span style="font-variant: small-caps">Date: </span> <span>{{ activeMs.date }}</span>
+                </div
+              >
+            </div>
+
+            <div class="row mb-1">
+              <div class="col">
+                <a class="btn btn-outline-primary" [href]="activeMs.entryLink" target="_blank" rel="noopener noreferrer"
+                  >MS description <span class="bi bi-link-45deg"></span
+                ></a>
+              </div>
+            </div>
+
+        </div>
+        <div class="col">
+          <div class="row mb-3">
+            <div class="col" [innerHTML]="activeMs.description"></div>
           </div>
-        }
+
+          @if (attachedSagas.length) {
+            <h3 style="font-variant: small-caps"><i>Riddarasögur</i></h3>
+
+            @for (saga of attachedSagas; track $index) {
+              <div class="row">
+                <div class="col">
+                  <a [routerLink]="['/sagas', saga.sagaId]">
+                    {{ saga.folioNumber }}:
+                    <i>{{ saga.sagaTitle }}</i>
+                    @if (!saga.published) {
+                      <span style="font-variant: small-caps"> [draft]</span>
+                    }
+                    @if (saga.note) {
+                      ({{ saga.note }})
+                    }
+                  </a>
+                </div>
+              </div>
+            }
+          }
+
+          @if ($loggedIn()) {
+            <div class="mt-3">
+              <!-- Edit button -->
+              <button
+                data-testid="edit-button"
+                (click)="editMs()"
+                type="button"
+                style="margin-right: 0.25rem"
+                class="btn btn-secondary btn-sm">
+                Edit
+              </button>
+              @if ($isAdmin()) {
+                <!-- Delete button -->
+                <button
+                  (click)="openDeleteModal()"
+                  data-testid="delete-button"
+                  type="button"
+                  class="btn btn-danger btn-sm">
+                  Delete
+                </button>
+              }
+            </div>
+          }
+        </div>
+        </div>
       }
     }
   </div>
@@ -223,7 +236,7 @@
                       ['bold', 'italic', 'underline'],
                       [{ list: 'ordered' }, { list: 'bullet' }],
                       [{ script: 'sub' }, { script: 'super' }],
-                      ['link']
+                      ['link'],
                     ],
                   }"></quill-editor>
               </div>
@@ -249,7 +262,7 @@
               <div class="col">Note</div>
             </div>
 
-            <hr/>
+            <hr />
 
             <div formArrayName="msSagas" class="modal-options-scroll pt-1">
               @for (msSaga of filteredSagaForms; track msSaga.form.get("trackingId")?.value) {
@@ -278,9 +291,12 @@
                   </div>
                   <!-- Note -->
                   <div class="col">
-                    <input type="text" class="form-control" formControlName="note"
-                    maxlength="30" 
-                    [class.invalid-input]="msSaga.form.get('note')?.invalid && showValidationErrors" />
+                    <input
+                      type="text"
+                      class="form-control"
+                      formControlName="note"
+                      maxlength="30"
+                      [class.invalid-input]="msSaga.form.get('note')?.invalid && showValidationErrors" />
                     @if (msSaga.form.get("note")?.invalid && showValidationErrors) {
                       @if (msSaga.form.get("note")?.hasError("maxlength")) {
                         <div class="red">

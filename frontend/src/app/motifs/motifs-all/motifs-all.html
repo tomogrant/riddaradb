@@ -107,7 +107,7 @@
   }
 
   <!-- SEARCH BAR -->
-  <div class="card p-3 custom-shadow-larger position-relative z-1 beige">
+  <div class="card p-3 custom-shadow-larger position-relative z-1 beige" id="searchBar">
     <div class="row gx-3 gy-3">
       <div class="col-12 col-md-4">
         <div class="input-group">
@@ -115,7 +115,8 @@
             type="text"
             class="form-control"
             [formField]="searchForm.searchTerm"
-            placeholder="Search motif entries..." />
+            placeholder="Search motif entries..." 
+            (keydown.enter)="submitSearchRequest()"/>
           <button
             type="button"
             data-testid="search-button"

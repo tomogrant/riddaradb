@@ -8,6 +8,7 @@ import { SagaService } from "../../sagas/common/saga.service";
 import { ISagaTitleDto } from "../../sagas/common/ISagaTitleDto";
 import { AuthService } from "../../auth/auth.service";
 import { signal } from "@angular/core";
+import { SagaDate } from "../../sagas/common/SagaDate";
 
 describe("BibSingle", () => {
   let activatedRouteMock: any;
@@ -43,6 +44,7 @@ describe("BibSingle", () => {
     id: 1,
     title: "Example saga title",
     translatedTitle: "Translated title",
+    earliestMsDate: SagaDate._1200_1250,
     published: true,
   };
 

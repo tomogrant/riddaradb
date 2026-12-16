@@ -154,6 +154,13 @@ export class MotifsAll {
     this.searchForm.searchTerm().value.set(searchTerm);
 
     this.motifStore.search(searchTerm, true);
+
+    requestAnimationFrame(() => {
+      document.querySelector("#searchBar")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
   }
 
   private createNewMotifForm(): IMotifForm {

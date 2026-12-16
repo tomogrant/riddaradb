@@ -628,7 +628,7 @@ export class Characters implements OnInit {
       this.$sagaVersionTitles.set(
         sagaVersionTitles
           .filter((saga) => this.$loggedIn() || saga.published)
-          .sort((a, b) => a.abbreviation.localeCompare(b.abbreviation)),
+          .sort((a, b) => a.title.localeCompare(b.title)),
       );
       this.updateSagaVersionFormFilter("");
     }

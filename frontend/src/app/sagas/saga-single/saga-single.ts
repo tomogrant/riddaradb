@@ -214,7 +214,7 @@ export class SagaSingle implements OnInit {
   scrollTo(event: Event): void {
     event.preventDefault();
     const link = event.currentTarget as HTMLAnchorElement;
-    const sectionId = link.getAttribute("href"); // Grabs "#section1" automatically
+    const sectionId = link.getAttribute("href");
 
     if (sectionId) {
       document.querySelector(sectionId)?.scrollIntoView({

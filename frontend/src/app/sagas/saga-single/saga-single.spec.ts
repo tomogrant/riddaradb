@@ -7,6 +7,7 @@ import { of } from "rxjs";
 import { SagaService } from "../common/saga.service";
 import { signal } from "@angular/core";
 import { AuthService } from "../../auth/auth.service";
+import { SagaDate } from "../common/SagaDate";
 
 fdescribe("SagaSingle", () => {
   let activatedRouteMock: any;
@@ -34,6 +35,7 @@ fdescribe("SagaSingle", () => {
     id: 1,
     title: "Example saga title",
     translatedTitle: "Translated title",
+    earliestMsDate: SagaDate._1200_1250,
     published: true,
   };
 

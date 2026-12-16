@@ -16,7 +16,7 @@
       <div class="row">
         <!-- SCROLLSPY -->
         <div class="col-lg-2 d-none d-lg-block" [class.ps-0]="sagaEntry.sagaVersions.length > 1">
-          <nav class="sticky-top border-end" style="top: 1.5rem; height: 100vh; overflow-y: scroll;">
+          <nav class="sticky-top border-end" style="top: 1.5rem; height: 100vh; overflow-y: scroll">
             <div style="font-variant: small-caps">on this page</div>
             <ul class="nav flex-column">
               <li class="nav-item">
@@ -163,24 +163,15 @@
             </div>
           }
 
-          @if (sagaEntry.sagaVersions.length == 1 && sagaEntry.sagaVersions[0].abbreviation) {
-            <div class="row mb-3">
-              <div class="col">
-                <strong>Abbreviation:</strong>
-                {{ sagaEntry.sagaVersions[0].abbreviation }}
-              </div>
-            </div>
-          }
-
           @if (sagaEntry.description != "") {
-            <div class="row mb-3 description-text" [innerHTML]="sagaEntry.description"></div>
+            <div class="row mb-4 description-text" [innerHTML]="sagaEntry.description"></div>
           }
 
           <!-- SAGA VERSION -->
           @for (version of sagaEntry.sagaVersions; track $index) {
             @if (sagaEntry.sagaVersions.length > 1) {
               <!-- Title -->
-              <div class="row mb-3" [id]="'saga-version-' + version.id + '-title'">
+              <div class="row mb-2 mt-4" [id]="'saga-version-' + version.id + '-title'">
                 <div class="col">
                   <h2>
                     <i>{{ version.title }}</i>
@@ -198,18 +189,9 @@
               </div>
             }
 
-            @if (sagaEntry.sagaVersions.length > 1) {
-              <div class="row mb-3">
-                <div class="col">
-                  <strong>Abbreviation:</strong>
-                  {{ version.abbreviation }}
-                </div>
-              </div>
-            }
-
             <!-- Description -->
             @if (sagaEntry.sagaVersions.length > 1 && version.description != "") {
-              <div class="row mb-3">
+              <div class="row mb-4">
                 <div class="col">
                   <div class="description-text" [innerHTML]="version.description"></div>
                 </div>
@@ -218,7 +200,7 @@
 
             <!-- Motifs -->
             @if (version.sagaMotifs.length) {
-              <div class="mb-3" [id]="'saga-version-' + version.id + '-motifs'">
+              <div class="mb-4" [id]="'saga-version-' + version.id + '-motifs'">
                 <div class="row">
                   <div class="col">
                     <h3 style="font-variant: small-caps">Motifs</h3>
@@ -248,7 +230,7 @@
 
             <!-- Characters -->
             @if (version.characterNames.length) {
-              <div class="mb-3" [id]="'saga-version-' + version.id + '-characters'">
+              <div class="mb-4" [id]="'saga-version-' + version.id + '-characters'">
                 <div class="row">
                   <div class="col">
                     <h3 style="font-variant: small-caps">Characters</h3>
@@ -268,7 +250,7 @@
 
             <!-- Locations -->
             @if (version.locationNames.length) {
-              <div class="mb-3" [id]="'saga-version-' + version.id + '-locations'">
+              <div class="mb-4" [id]="'saga-version-' + version.id + '-locations'">
                 <div class="row">
                   <div class="col">
                     <h3 style="font-variant: small-caps">Locations</h3>
@@ -288,13 +270,15 @@
               </div>
             }
             @if (sagaEntry.sagaVersions.length > 1) {
-              <hr />
+              <div class="mt-4">
+                <hr />
+              </div>
             }
           }
 
           <!-- Manuscripts -->
           @if (sagaEntry.manuscripts.length) {
-            <div class="mb-3" id="manuscripts">
+            <div class="mb-4" id="manuscripts">
               <div class="row mb-1">
                 <h3 style="font-variant: small-caps">Manuscripts</h3>
               </div>
@@ -320,14 +304,14 @@
 
           <!-- Bibliography -->
           @if (sagaEntry.primarySources.length > 0 || sagaEntry.secondarySources.length > 0) {
-            <div class="row mb-3" id="bibliography-entries">
+            <div class="row mb-4" id="bibliography-entries">
               <div class="row mb-1">
                 <h3 style="font-variant: small-caps">Bibliography</h3>
               </div>
 
               @if (sagaEntry.primarySources.length > 0) {
                 <div class="row">
-                  <h3 style="font-variant: small-caps">Editions and translations</h3>
+                  <h5 style="font-variant: small-caps">Editions and translations</h5>
                 </div>
                 @for (bib of sagaEntry.primarySources; track $index) {
                   <div class="row mb-1">
@@ -342,19 +326,21 @@
               }
 
               @if (sagaEntry.secondarySources.length > 0) {
-                <div class="row mb-3">
-                  <h3 style="font-variant: small-caps">Secondary sources</h3>
-                </div>
-                @for (bib of sagaEntry.secondarySources; track $index) {
-                  <div class="row mb-1">
-                    <span>
-                      @if (bib.recommended) {
-                        <span class="red">*</span>
-                      }
-                      <a [routerLink]="['/bib', bib.id]" [innerHTML]="bib.bibliographyEntry"></a>
-                    </span>
+                <div class="mt-3">
+                  <div class="row">
+                    <h5 style="font-variant: small-caps">Secondary sources</h5>
                   </div>
-                }
+                  @for (bib of sagaEntry.secondarySources; track $index) {
+                    <div class="row mb-1">
+                      <span>
+                        @if (bib.recommended) {
+                          <span class="red">*</span>
+                        }
+                        <a [routerLink]="['/bib', bib.id]" [innerHTML]="bib.bibliographyEntry"></a>
+                      </span>
+                    </div>
+                  }
+                </div>
               }
             </div>
           }

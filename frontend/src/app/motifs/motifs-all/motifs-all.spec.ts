@@ -8,6 +8,7 @@ import { ActivatedRoute, convertToParamMap } from "@angular/router";
 import { ISagaTitleDto } from "../../sagas/common/ISagaTitleDto";
 import { AuthService } from "../../auth/auth.service";
 import { MotifModalService } from "../common/motif-modal.service";
+import { SagaDate } from "../../sagas/common/SagaDate";
 
 describe("MotifsAll", () => {
   let activatedRouteMock: any;
@@ -33,6 +34,7 @@ describe("MotifsAll", () => {
     id: 1,
     title: "Saga title",
     translatedTitle: "Translated title",
+    earliestMsDate: SagaDate._1200_1250,
     published: false,
   };
 

@@ -9,6 +9,7 @@ import { MsService } from "../common/ms.service";
 import { IMs } from "../common/IMs";
 import { MsSingle } from "./ms-single";
 import { IMsRepositoryDto } from "../common/IMsRepositoryDto";
+import { SagaDate } from "../../sagas/common/SagaDate";
 
 describe("MsSingle", () => {
   let activatedRouteMock: any;
@@ -43,6 +44,7 @@ describe("MsSingle", () => {
     id: 1,
     title: "Saga title",
     translatedTitle: "Translated title",
+    earliestMsDate: SagaDate._1200_1250,
     published: true,
   };
 

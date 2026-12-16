@@ -6,6 +6,7 @@ import { inputBinding, signal } from "@angular/core";
 import { ISagaTitleDto } from "../../sagas/common/ISagaTitleDto";
 import { AuthService } from "../../auth/auth.service";
 import { MotifModalService } from "../common/motif-modal.service";
+import { SagaDate } from "../../sagas/common/SagaDate";
 
 describe("MotifNode", () => {
   let component: MotifNode;
@@ -25,6 +26,7 @@ describe("MotifNode", () => {
     id: 1,
     title: "Saga title",
     translatedTitle: "Translated title",
+    earliestMsDate: SagaDate._1200_1250,
     published: false
   };
 
