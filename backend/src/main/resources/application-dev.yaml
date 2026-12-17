@@ -2,25 +2,30 @@ spring:
   datasource:
     username: tg
     password: admin
-    url: jdbc:postgresql://localhost:5432/riddaradb-postgres
+    url: jdbc:postgresql://localhost:5432/riddaradb_postgres
     driverClassName: org.postgresql.Driver
+
   jpa:
     show-sql: false
-    generate-ddl: true
+    generate-ddl: false
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     properties:
-#      jakarta:
-#        persistence:
+      jakarta:
+        persistence:
 #          schema-generation:
 #            scripts:
 #              action: create
 #              create-source: metadata
-#              create-target: schema-for-drawio.sql
+#              create-target: schema-for-export.sql
       hibernate:
         format_sql: true
     database: postgresql
     database-platform: org.hibernate.dialect.PostgreSQLDialect
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
 
 app:
   admin:

@@ -3,17 +3,20 @@ package com.se.riddaradb.saga;
 import com.se.riddaradb.bib.BibDto;
 import com.se.riddaradb.bib.BibEntity;
 import com.se.riddaradb.bib.BibService;
+import com.se.riddaradb.config.PostgresTestConfig;
 import com.se.riddaradb.ms.MsDto;
+import com.se.riddaradb.ms.MsRepositoryDto;
+import com.se.riddaradb.ms.MsRepositoryService;
 import com.se.riddaradb.ms.MsService;
 import com.se.riddaradb.sagaversion.SagaDate;
 import com.se.riddaradb.sagaversion.SagaVersionRequestDto;
 import com.se.riddaradb.sagaversion.SagaVersionResponseDto;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.jdbc.EmbeddedDatabaseConnection;
-import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
@@ -32,10 +35,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@WithMockUser(username="admin", roles="ADMINISTRATOR")
+@WithMockUser(username = "admin", roles = "ADMINISTRATOR")
 @ActiveProfiles("test")
-@AutoConfigureTestDatabase(connection = EmbeddedDatabaseConnection.H2)
-
+@Import(PostgresTestConfig.class)
 public class SagaIntegrationTest {
 
     @Autowired
@@ -43,6 +45,9 @@ public class SagaIntegrationTest {
 
     @Autowired
     private BibService bibService;
+
+    @Autowired
+    private MsRepositoryService msRepositoryService;
 
     @Autowired
     private MsService msService;
@@ -109,7 +114,7 @@ public class SagaIntegrationTest {
         SagaVersionRequestDto sagaVersionRequestDto = new SagaVersionRequestDto(
                 sagaResponseDto.getSagaVersions().stream().findFirst().orElseThrow().getId(),
                 "New title",
-                "New abbreviation",
+                "New abbr",
                 "New description",
                 SagaDate.UNDEFINED);
 
@@ -162,13 +167,17 @@ public class SagaIntegrationTest {
         SagaRequestDto sagaRequestDto = createSagaRequestDto();
         SagaVersionRequestDto sagaVersionRequestDto = createSagaVersionRequestDto();
         BibDto bibDto = createBibDto();
+        MsRepositoryDto msRepositoryDto = createMsRepositoryDto();
         MsDto msDto = createMsDto();
         SagaMsDto sagaMsDto = createSagaMsDto();
 
         //Save to get ID in order to link with saga entity
         BibDto savedBibDto = bibService.saveBibEntry(bibDto);
 
+        msRepositoryDto = msRepositoryService.saveMsRepository(msRepositoryDto);
+
         //Save to get ID in order to link with saga-MS join entity
+        msDto.setMsRepositoryId(msRepositoryDto.getId());
         msDto = msService.saveMsEntry(msDto);
         sagaMsDto.setMsId(msDto.getId());
 
@@ -275,6 +284,15 @@ public class SagaIntegrationTest {
                 "10-22",
                 false,
                 "Description");
+    }
+
+    private MsRepositoryDto createMsRepositoryDto(){
+        return new MsRepositoryDto(
+                null,
+                "Name",
+                "City",
+                "Country"
+        );
     }
 
     private MsDto createMsDto() {

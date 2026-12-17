@@ -2,13 +2,13 @@ package com.se.riddaradb.auth;
 
 import com.se.riddaradb.auth.user.UserDto;
 import com.se.riddaradb.auth.user.UserService;
+import com.se.riddaradb.config.PostgresTestConfig;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.jdbc.EmbeddedDatabaseConnection;
-import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
@@ -28,9 +28,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@AutoConfigureTestDatabase(connection = EmbeddedDatabaseConnection.H2)
-@WithMockUser(username="admin", roles="ADMINISTRATOR")
+@WithMockUser(username = "admin", roles = "ADMINISTRATOR")
 @ActiveProfiles("test")
+@Import(PostgresTestConfig.class)
 public class AuthIntegrationTest {
 
     @Autowired

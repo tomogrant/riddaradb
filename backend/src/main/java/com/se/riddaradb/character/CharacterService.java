@@ -47,12 +47,9 @@ public class CharacterService {
     }
 
     public CharacterDto getCharacterEntryById(int id){
-        if (characterRepository.findById(id).isPresent()){
-            return characterMapper.mapToDto(characterRepository.findById(id).get());
-        }
-        else {
-            return null;
-        }
+        return characterMapper.mapToDto(characterRepository.findById(id).orElseThrow(()
+                -> new ResourceNotFoundException("Character not found")));
+
     }
 
     public CharacterDto saveCharacterEntry(CharacterDto characterDto){
@@ -78,7 +75,6 @@ public class CharacterService {
         characterEntity.setSpecies(characterDto.getSpecies());
         characterEntity.setSex(characterDto.getSex());
         characterEntity.setNotes(characterDto.getNotes());
-        characterEntity.setSagaVersionEntities(new HashSet<>(sagaVersionRepository.findAllById(characterDto.getSagaVersionIds())));
 
         updateLocations(characterEntity, characterDto);
         updateSagaVersions(characterEntity, characterDto);
@@ -129,7 +125,7 @@ public class CharacterService {
 
         Set<Integer> newIds = characterDto.getSagaVersionIds();
 
-        for (SagaVersionEntity sagaVersionEntity : characterEntity.getSagaVersionEntities()){
+        for (SagaVersionEntity sagaVersionEntity : new HashSet<>(characterEntity.getSagaVersionEntities())){
             if (!newIds.contains(sagaVersionEntity.getId())){
                 sagaVersionEntity.removeCharacter(characterEntity);
             }

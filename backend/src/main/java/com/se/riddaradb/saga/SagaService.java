@@ -179,7 +179,7 @@ public class SagaService {
             }
         }
 
-        for (SagaVersionEntity sagaVersionEntity : sagaEntity.getSagaVersionEntities()) {
+        for (SagaVersionEntity sagaVersionEntity : new HashSet<>(sagaEntity.getSagaVersionEntities())) {
             if (!newSagaVersions.contains(sagaVersionEntity.getId())) {
                 sagaEntity.removeSagaVersion(sagaVersionEntity);
             }

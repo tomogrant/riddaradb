@@ -196,7 +196,7 @@ export class Admin {
   postUser() {
     this.adminService.postUser(this.userFromForm()).subscribe({
       next: (receivedUser) => {
-        console.log("User posted: " + receivedUser);
+        console.log("User posted");
         this.users.push(receivedUser);
         this.users.sort((a, b) => a.username.localeCompare(b.username));
       },
@@ -207,7 +207,7 @@ export class Admin {
   updateUser() {
     this.adminService.putUser(this.userFromForm()).subscribe({
       next: (receivedUser) => {
-        console.log("User posted: " + receivedUser);
+        console.log("User updated");
         const existingUserIndex = this.users.findIndex((user) => user.id === receivedUser.id);
         this.users[existingUserIndex] = receivedUser;
       },
@@ -235,11 +235,7 @@ export class Admin {
       const password = control.parent?.get("password")?.value;
       const repeatPassword = control.parent?.get("repeatPassword")?.value;
 
-      console.log(password);
-      console.log(repeatPassword);
-
         if (password !== repeatPassword){
-          console.log("Passwords do not match!")
           return { passwordsDoNotMatchError: true}
         }
         else {

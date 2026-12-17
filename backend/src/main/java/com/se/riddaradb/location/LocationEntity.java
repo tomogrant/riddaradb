@@ -24,6 +24,7 @@ public class LocationEntity {
     @NotBlank
     private String translation;
 
+    @Enumerated(EnumType.STRING)
     @NotNull
     private Continent continent;
 

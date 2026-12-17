@@ -41,12 +41,9 @@ public class MotifService {
     }
 
     public MotifDto getMotifEntryById(int id){
-        if (motifRepository.findById(id).isPresent()){
-            return motifMapper.mapToDto(motifRepository.findById(id).get());
-        }
-        else {
-            return null;
-        }
+        return motifMapper.mapToDto(motifRepository.findById(id).orElseThrow(()
+                -> new ResourceNotFoundException("Motif not found")));
+
     }
 
     public Collection<MotifDto> getRootMotifs(){

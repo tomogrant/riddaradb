@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 
 @Entity
-@Table(name="sagaversion-motif")
+@Table(name="sagaversion_motif")
 public class SagaVersionMotifEntity {
 
     @EmbeddedId

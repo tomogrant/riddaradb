@@ -11,6 +11,7 @@ public class CharacterLocationDto {
     @NotNull
     String locationName;
 
+    @NotNull
     Boolean significantAssociation;
 
     public CharacterLocationDto(){}

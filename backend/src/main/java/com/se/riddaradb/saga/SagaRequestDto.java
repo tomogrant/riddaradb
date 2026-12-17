@@ -1,6 +1,7 @@
 package com.se.riddaradb.saga;
 
 import com.se.riddaradb.sagaversion.SagaVersionRequestDto;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -35,11 +36,13 @@ public class SagaRequestDto {
     @NotNull
     private Boolean published;
 
+    @Valid
     @NotEmpty
     private Set<SagaVersionRequestDto> sagaVersions = new HashSet<>();
 
     private Set<Integer> bibIds = new HashSet<>();
 
+    @Valid
     private Set<SagaMsDto> sagaMsDtos = new HashSet<>();
 
     public SagaRequestDto(

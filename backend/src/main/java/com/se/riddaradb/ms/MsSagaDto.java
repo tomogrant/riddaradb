@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Size;
 
 public class MsSagaDto {
 
+    @NotNull
     private Integer sagaId;
 
     @NotNull

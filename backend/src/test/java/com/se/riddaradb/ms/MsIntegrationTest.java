@@ -1,5 +1,6 @@
 package com.se.riddaradb.ms;
 
+import com.se.riddaradb.config.PostgresTestConfig;
 import com.se.riddaradb.saga.SagaRequestDto;
 import com.se.riddaradb.saga.SagaResponseDto;
 import com.se.riddaradb.saga.SagaService;
@@ -8,10 +9,9 @@ import com.se.riddaradb.sagaversion.SagaVersionRequestDto;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.jdbc.EmbeddedDatabaseConnection;
-import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
@@ -31,9 +31,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@AutoConfigureTestDatabase(connection = EmbeddedDatabaseConnection.H2)
-@WithMockUser(username="admin", roles="ADMINISTRATOR")
+@WithMockUser(username = "admin", roles = "ADMINISTRATOR")
 @ActiveProfiles("test")
+@Import(PostgresTestConfig.class)
 public class MsIntegrationTest {
 
     @Autowired

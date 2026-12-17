@@ -9,4 +9,4 @@ spring:
     multipart:
       max-file-size: 50MB
   profiles:
-    active: dev
+    default: dev

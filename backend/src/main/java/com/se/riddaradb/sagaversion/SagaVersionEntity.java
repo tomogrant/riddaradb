@@ -14,7 +14,7 @@ import java.util.Objects;
 import java.util.Set;
 
 @Entity
-@Table(name = "saga_version")
+@Table(name = "sagaversion")
 public class SagaVersionEntity {
 
     @Id
@@ -32,6 +32,7 @@ public class SagaVersionEntity {
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    @Enumerated(EnumType.STRING)
     @NotNull
     private SagaDate date;
 
@@ -44,13 +45,13 @@ public class SagaVersionEntity {
     private Set<SagaVersionMotifEntity> sagaVersionMotifEntities = new HashSet<>();
 
     @ManyToMany()
-    @JoinTable(name = "sagaversion-character",
+    @JoinTable(name = "sagaversion_character",
             joinColumns = @JoinColumn(name = "sagaversion_id"),
             inverseJoinColumns = @JoinColumn(name = "character_id"))
     private Set<CharacterEntity> characterEntities = new HashSet<>();
 
     @ManyToMany()
-    @JoinTable(name = "sagaversion-location",
+    @JoinTable(name = "sagaversion_location",
             joinColumns = @JoinColumn(name = "sagaversion_id"),
             inverseJoinColumns = @JoinColumn(name = "location_id"))
     private Set<LocationEntity> locationEntities = new HashSet<>();

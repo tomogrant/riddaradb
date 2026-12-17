@@ -1,10 +1,10 @@
 services:
   postgres:
     image: postgres:17
-    container_name: riddaradb-postgres
+    container_name: riddaradb_postgres
 
     environment:
-      POSTGRES_DB: riddaradb-postgres
+      POSTGRES_DB: riddaradb_postgres
       POSTGRES_USER: tg
       POSTGRES_PASSWORD: admin
 
@@ -12,7 +12,7 @@ services:
       - "5432:5432"
 
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - riddaradb_db:/var/lib/postgresql/data
 
 volumes:
-  postgres-data:
+  riddaradb_db:

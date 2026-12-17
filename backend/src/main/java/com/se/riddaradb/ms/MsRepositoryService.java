@@ -38,7 +38,7 @@ public class MsRepositoryService {
                 .orElseThrow(() -> new ResourceNotFoundException("MS repo not found in database")));
     }
 
-    MsRepositoryDto saveMsRepository(MsRepositoryDto msRepositoryDto){
+    public MsRepositoryDto saveMsRepository(MsRepositoryDto msRepositoryDto){
         MsRepositoryEntity msRepositoryEntity = new MsRepositoryEntity();
 
         msRepositoryEntity.setId(msRepositoryDto.getId());

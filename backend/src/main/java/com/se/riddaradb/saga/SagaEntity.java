@@ -42,7 +42,7 @@ public class SagaEntity {
     private Set<SagaVersionEntity> sagaVersionEntities = new HashSet<>();
 
     @ManyToMany()
-    @JoinTable(name = "saga-bib",
+    @JoinTable(name = "saga_bib",
             joinColumns = @JoinColumn(name = "saga_id"),
             inverseJoinColumns = @JoinColumn(name = "bib_id"))
     private Set<BibEntity> bibEntities = new HashSet<>();

@@ -3,6 +3,7 @@ package com.se.riddaradb.auth.user;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.util.Set;
@@ -33,9 +34,11 @@ public class UserEntity {
     @NotBlank
     private String password;
 
+    @NotNull
     @NotEmpty
     @ElementCollection(fetch = FetchType.EAGER)
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private Set<Role> roles;
 
     public UserEntity() {

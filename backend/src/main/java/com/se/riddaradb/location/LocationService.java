@@ -51,12 +51,8 @@ public class LocationService {
     }
 
     public LocationDto getLocationEntryById(int id){
-        if (locationRepository.findById(id).isPresent()){
-            return locationMapper.mapToDto(locationRepository.findById(id).get());
-        }
-        else {
-            return null;
-        }
+        return locationMapper.mapToDto(locationRepository.findById(id).orElseThrow(()
+                -> new ResourceNotFoundException("Location not found")));
     }
 
     public LocationDto saveLocationEntry(LocationDto locationDto){
@@ -142,7 +138,7 @@ public class LocationService {
 
         Set<Integer> newIds = locationDto.getSagaVersionIds();
 
-        for (SagaVersionEntity sagaVersionEntity : locationEntity.getSagaVersionEntities()){
+        for (SagaVersionEntity sagaVersionEntity : new HashSet<>(locationEntity.getSagaVersionEntities())){
             if (!newIds.contains(sagaVersionEntity.getId())){
                 sagaVersionEntity.removeLocation(locationEntity);
             }

@@ -96,7 +96,7 @@ public class BibService {
 
         Set<Integer> newIds = bibDto.getSagaIds();
 
-        for (SagaEntity sagaEntity : bibEntity.getSagaEntities()){
+        for (SagaEntity sagaEntity : new HashSet<>(bibEntity.getSagaEntities())){
             if (!newIds.contains(sagaEntity.getId())){
                 sagaEntity.removeBib(bibEntity);
             }

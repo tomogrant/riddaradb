@@ -1,5 +1,6 @@
 package com.se.riddaradb.location;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -26,6 +27,7 @@ public class LocationDto {
     @NotNull
     private String notes;
 
+    @Valid
     private Set<LocationCharacterDto> locationCharacterDtos;
 
     private Set<Integer> sagaVersionIds;

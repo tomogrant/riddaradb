@@ -1,8 +1,5 @@
 package com.se.riddaradb.exceptions;
 
-import jakarta.persistence.EntityNotFoundException;
-import org.hibernate.ObjectNotFoundException;
-import org.springframework.beans.factory.parsing.Problem;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.validation.FieldError;
@@ -44,7 +41,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ResourceNotFoundException.class)
     public ProblemDetail handleEntityNotFound(ResourceNotFoundException ex){
 
-        ProblemDetail problemDetail = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+        ProblemDetail problemDetail = ProblemDetail.forStatus(HttpStatus.NOT_FOUND);
 
         problemDetail.setTitle("Entity not found");
         problemDetail.setDetail("The requested entity could not be found in the database");

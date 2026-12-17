@@ -2,6 +2,7 @@ package com.se.riddaradb.location;
 
 import com.se.riddaradb.character.CharacterEntity;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Table(name="location_character")
@@ -20,6 +21,7 @@ public class LocationCharacterEntity {
     @JoinColumn(name="character_id")
     private CharacterEntity characterEntity;
 
+    @NotNull
     private Boolean significantAssociation;
 
     public LocationCharacterEntity() {
