@@ -26,8 +26,12 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   return next(request).pipe(
     catchError((error: HttpErrorResponse) => {
       const isLoginRequest = request.url.includes("auth/login");
+      const isLogoutRequest = request.url.includes("auth/logout");
 
-      if (error.status === 401 && !isLoginRequest && request.method !== "GET") {
+      if (error.status === 401 
+        && !isLoginRequest 
+        && !isLogoutRequest 
+        && request.method !== "GET") {
         authService.logout().subscribe({
             next: () => router.navigate(["/login"])
         });

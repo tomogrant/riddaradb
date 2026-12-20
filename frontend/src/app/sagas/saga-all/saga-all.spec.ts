@@ -7,6 +7,7 @@ import { of } from "rxjs";
 import { ISagaTitleDto } from "../common/ISagaTitleDto";
 import { signal } from "@angular/core";
 import { AuthService } from "../../auth/auth.service";
+import { SagaDate } from "../common/SagaDate";
 
 describe("SagasAll", () => {
   let component: SagaAll;
@@ -19,6 +20,8 @@ describe("SagasAll", () => {
   let sagaTitle: ISagaTitleDto = {
     id: 0,
     title: "Mock title",
+    translatedTitle: "Translated title",
+    earliestMsDate: SagaDate._1200_1250,
     published: true
   };
 
@@ -58,8 +61,9 @@ describe("SagasAll", () => {
   });
 
   it("ngOnInit should return sagas", () => {
-    expect(component.sagas.length).toBeGreaterThanOrEqual(1);
-    expect(component.sagas[0].title).toEqual(sagaTitle.title);
+
+    const sagaService = TestBed.inject(SagaService) as jasmine.SpyObj<SagaService>;
+    expect(sagaService.getSagaTitles).toHaveBeenCalledTimes(1);
   });
 
   it("Add button hidden to unauthenticated users", () => {

@@ -43,7 +43,7 @@ export class BibSingle {
   protected $loggedIn = computed(() => this.authService.$loggedIn());
   protected $isAdmin = computed(() => this.authService.$isAdmin());
 
-  private urlPattern = /[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)/;
+  private urlPattern = /^https?:\/\/(?:www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{2,24}\b(?:[-a-zA-Z0-9()@:%_\+.~#?&//=]*)$/;
 
   protected publicationTypesUi: string[] = [];
 
@@ -570,27 +570,6 @@ export class BibSingle {
         this.updateBib();
       }
     } else {
-      console.log("Edit form is invalid");
-
-      console.log("Author is valid: " + this.authors.valid);
-      console.log("Editor is valid: " + this.editors.valid);
-      console.log("Translator is valid: " + this.translators.valid);
-      console.log("Title is valid: " + this.title.valid);
-      console.log("URL is valid: " + this.url.valid);
-      console.log("Book title is valid: " + this.book.valid);
-      console.log("Book editors is valid: " + this.bookEditors.valid);
-      console.log("Book series is valid: " + this.bookSeries.valid);
-      console.log("Volume is valid: " + this.volume.valid);
-      console.log("Num of volumes is valid: " + this.numOfVolumes.valid);
-      console.log("Volume is valid: " + this.publicationYear.valid);
-      console.log("Num of volumes is valid: " + this.publisher.valid);
-      console.log("Page numbers is valid: " + this.pageNumbers.valid);
-      console.log("Place of publication is valid: " + this.placeOfPublication.valid);
-      console.log("Description is valid: " + this.description.valid);
-      console.log("Recommended is valid: " + this.recommended.valid);
-
-      console.log(this.editForm.hasError("authorsEditorsTranslatorsNotProvided"));
-
       this.showValidationErrors = true;
     }
   }
@@ -692,7 +671,7 @@ export class BibSingle {
     if (this.editFormConfig.includePublicationYear) this.activeBib.publicationYear = this.publicationYear.value.trim();
     else this.activeBib.publicationYear = this.publicationYear.defaultValue;
 
-    if (this.editFormConfig.includePageNumbers) this.activeBib.pageNumbers = this.pageNumbers.value.trim();
+    if (this.editFormConfig.includePageNumbers) this.activeBib.pageNumbers = this.pageNumbers.value.replaceAll("-", "\u2013").trim();
     else this.activeBib.pageNumbers = this.pageNumbers.defaultValue;
 
     if (this.editFormConfig.includeRecommended) this.activeBib.recommended = this.recommended.value;
@@ -812,7 +791,7 @@ export class BibSingle {
   private validPageNumber(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       const value = control.value;
-      const pageRangePattern = /[0-9]-[0-9]/;
+      const pageRangePattern = /^[1-9]\d*[-\u2013][1-9]\d*$/;
 
       if (
         !value ||

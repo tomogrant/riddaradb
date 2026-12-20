@@ -8,15 +8,28 @@ import { SagaService } from "../common/saga.service";
 import { signal } from "@angular/core";
 import { AuthService } from "../../auth/auth.service";
 import { SagaDate } from "../common/SagaDate";
+import { ISagaVersionResponseDto } from "../common/ISagaVersionResponseDto";
 
-fdescribe("SagaSingle", () => {
+describe("SagaSingle", () => {
   let activatedRouteMock: any;
 
   let authServiceMock = {
     $loggedIn: signal(true),
     $isAdmin: signal(true),
-    isAuthenticated: async() => true
+    isAuthenticated: async () => true,
   };
+
+    let sagaVersionResponseDto: ISagaVersionResponseDto = {
+    id: 1,
+    title: "Saga version title",
+    abbreviation: "Saga version",
+    description: "",
+    date: SagaDate._1200_1250,
+    sagaId: 1,
+    sagaMotifs: [],
+    characterNames: [],
+    locationNames: []
+  }
 
   let sagaResponseDto: ISagaResponseDto = {
     id: 1,
@@ -27,7 +40,7 @@ fdescribe("SagaSingle", () => {
     translated: false,
     published: false,
     bibDtos: [],
-    sagaVersions: [],
+    sagaVersions: [sagaVersionResponseDto],
     sagaMsDtos: [],
   };
 
@@ -109,7 +122,6 @@ fdescribe("SagaSingle", () => {
 
   it("ngOnInit should return sagas when not in add mode", () => {
     const fixture = TestBed.createComponent(SagaSingle);
-    const component = fixture.componentInstance;
     const sagaService = TestBed.inject(SagaService) as jasmine.SpyObj<SagaService>;
     fixture.detectChanges();
 
@@ -129,11 +141,13 @@ fdescribe("SagaSingle", () => {
     });
   });
 
-  it("Buttons are unavailable to unauthenticated users", () => {
+  it("Buttons are unavailable to unauthenticated users", async () => {
     authServiceMock.$isAdmin.set(false);
     authServiceMock.$loggedIn.set(false);
 
     const fixture = TestBed.createComponent(SagaSingle);
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     const editButton = fixture.nativeElement.querySelector('[data-testid="edit-button"]');
@@ -143,10 +157,12 @@ fdescribe("SagaSingle", () => {
     expect(deleteButton).toBeNull();
   });
 
-  it("Delete button not available to regular users", () => {
+  it("Delete button not available to regular users", async() => {
     authServiceMock.$isAdmin.set(false);
 
     const fixture = TestBed.createComponent(SagaSingle);
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     const editButton = fixture.nativeElement.querySelector('[data-testid="edit-button"]');
@@ -156,8 +172,10 @@ fdescribe("SagaSingle", () => {
     expect(deleteButton).toBeNull();
   });
 
-  it("All buttons available to admin", () => {
+  it("All buttons available to admin", async () => {
     const fixture = TestBed.createComponent(SagaSingle);
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     const editButton = fixture.nativeElement.querySelector('[data-testid="edit-button"]');
@@ -170,7 +188,6 @@ fdescribe("SagaSingle", () => {
   it("Add modal posts saga", async () => {
     activatedRouteMock.snapshot.paramMap = convertToParamMap({ mode: "add" });
     const fixture = TestBed.createComponent(SagaSingle);
-    const component = fixture.componentInstance;
 
     fixture.detectChanges();
     await fixture.whenStable();
@@ -228,6 +245,8 @@ fdescribe("SagaSingle", () => {
     const sagaService = TestBed.inject(SagaService) as jasmine.SpyObj<SagaService>;
     //Runs ngOnInit
     fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
 
     //Gets button by data-testid, clicks button, and triggers change detection which runs
     //this.type.valueChanges.pipe().
@@ -260,9 +279,10 @@ fdescribe("SagaSingle", () => {
   it("Delete modal deletes saga", async () => {
     activatedRouteMock.snapshot.paramMap = convertToParamMap({ id: "1" });
     const fixture = TestBed.createComponent(SagaSingle);
-    const component = fixture.componentInstance;
     const sagaService = TestBed.inject(SagaService) as jasmine.SpyObj<SagaService>;
 
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     const deleteButton = fixture.nativeElement.querySelector('[data-testid="delete-button"]');

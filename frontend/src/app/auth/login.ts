@@ -22,25 +22,25 @@ export class Login{
     private router = inject(Router);
     private route = inject(ActivatedRoute);
 
-  loginForm = new FormGroup({
+  protected loginForm = new FormGroup({
     username: new FormControl<string>("", Validators.required),
     password: new FormControl<string>("", Validators.required),
   });
 
-  get username() {
+  protected get username() {
     return this.loginForm.get("username") as FormControl;
   }
 
-  get password() {
+  protected get password() {
     return this.loginForm.get("password") as FormControl;
   }
 
-  loginStatus: LoginStatus = LoginStatus.OK;
-  readonly LoginStatus = LoginStatus;
+  protected loginStatus: LoginStatus = LoginStatus.OK;
+  protected readonly LoginStatus = LoginStatus;
 
-  showValidationErrors: boolean = false;
+  protected showValidationErrors: boolean = false;
 
-  ngOnInit(){
+  public ngOnInit(){
     this.authService.initialiseCsrf().subscribe();
 
     this.route.fragment.subscribe((frag) => {
@@ -50,11 +50,11 @@ export class Login{
     });
   }
 
-  redirectToHome(){
+  protected redirectToHome(){
     this.router.navigate(['/home']);
   }
 
-  submit(){
+  protected submit(){
     this.showValidationErrors = false;
     this.loginStatus = LoginStatus.OK;
     this.username.updateValueAndValidity();

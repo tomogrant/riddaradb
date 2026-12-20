@@ -72,7 +72,7 @@ describe("MsSingle", () => {
       "deleteMs",
       "getMsRepositoryById",
       "getMsEntriesByRepoId",
-      "invalidateCache"
+      "invalidateCache",
     ]);
     //When the bib service's getBibEntryById function is called, return the bib entry defined above
     msServiceSpy.getMsEntryById.and.returnValue(of(ms));
@@ -161,11 +161,13 @@ describe("MsSingle", () => {
     expect(deleteButton).not.toBeNull();
   });
 
-  it("Add modal posts ms entry", () => {
+  it("Add modal posts ms entry", async () => {
     activatedRouteMock.snapshot.paramMap = convertToParamMap({ mode: "add" });
     const fixture = TestBed.createComponent(MsSingle);
     const msService = TestBed.inject(MsService) as jasmine.SpyObj<MsService>;
 
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     const shelfmarkField = fixture.nativeElement.querySelector('[data-testid="shelfmark-field"]');
@@ -194,7 +196,6 @@ describe("MsSingle", () => {
 
   it("Edit modal populates and updates bib entry", async () => {
     const fixture = TestBed.createComponent(MsSingle);
-    const component = fixture.componentInstance;
     const msService = TestBed.inject(MsService) as jasmine.SpyObj<MsService>;
     //Runs ngOnInit
     fixture.detectChanges();

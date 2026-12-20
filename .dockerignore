@@ -1,0 +1,22 @@
+# Node dependencies
+**/node_modules
+
+# Build output
+**/dist
+**/target
+
+# Git
+.git
+.gitignore
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# IDE files
+.idea
+.vscode
+
+# OS files
+.DS_Store

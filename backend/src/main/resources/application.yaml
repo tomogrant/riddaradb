@@ -1,5 +1,5 @@
 server:
-  port: 8000
+  port: 8080
 
 spring:
   sql:
@@ -10,3 +10,4 @@ spring:
       max-file-size: 50MB
   profiles:
     default: dev
+    active: ${ACTIVE_PROFILE}

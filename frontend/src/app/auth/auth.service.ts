@@ -23,8 +23,7 @@ export class AuthService {
 
   initialiseCsrf() {
     return this.httpClient
-      .get(`${this.authMain}/csrf`, { withCredentials: true })
-      .pipe(tap((data) => console.log("CSRF token: " + JSON.stringify(data))));
+      .get(`${this.authMain}/csrf`, { withCredentials: true });
   }
 
   getCurrentUser() {

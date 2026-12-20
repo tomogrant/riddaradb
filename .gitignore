@@ -1,45 +1,28 @@
-# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
 
-# Compiled output
-/dist
-/tmp
-/out-tsc
-/bazel-out
+# Java / Maven
+**/target/
+*.class
 
-# Node
-/frontend/node_modules
-/backend/node_modules
-npm-debug.log
-yarn-error.log
+# Node / Angular
+**/node_modules/
+**/dist/
+.angular/
 
-# IDEs and editors
+# IDEs
 .idea/
-.project
-.classpath
-.c9/
-*.launch
-.settings/
-*.sublime-workspace
+.vscode/
+*.iml
 
-# Visual Studio Code
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
-.history/*
-
-# Miscellaneous
-/.angular/cache
-.sass-cache/
-/connect.lock
-/coverage
-/libpeerconnection.log
-testem.log
-/typings
-
-# System files
+# Operating system
 .DS_Store
 Thumbs.db
-src/Todo.txt
-backend/schema-for-drawio.sql
+
+# Logs
+*.log
+
+# Other
+backend/schema-for-export.sql

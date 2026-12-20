@@ -6,11 +6,12 @@ import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
-import java.nio.file.Path;
+import java.io.InputStream;
 import java.util.*;
 
 @Service
@@ -36,22 +37,28 @@ public class MotifImporter implements ApplicationRunner {
         Set<MotifEntity> motifs = new HashSet<>();
         Map<String, MotifEntity> motifMap = new HashMap<>();
 
-        List<BobergMotif> rows = csvReader.readCsv(Path.of("data", "boberg_motifs_filtered.csv"));
+        ClassPathResource resource = new ClassPathResource(
+                "data/boberg_motifs_filtered.csv"
+        );
 
-        for (BobergMotif row : rows){
-            MotifEntity motif = new MotifEntity(null, row.getMotifCode(), row.getMotifName(), row.getDescription());
-            motifs.add(motif);
-            motifMap.put(motif.getMotifCode(), motif);
-        }
+        try (InputStream inputStream = resource.getInputStream()) {
+            List<BobergMotif> rows = csvReader.readCsv(inputStream);
 
-        motifRepository.saveAll(motifs);
+            for (BobergMotif row : rows){
+                MotifEntity motif = new MotifEntity(null, row.getMotifCode(), row.getMotifName(), row.getDescription());
+                motifs.add(motif);
+                motifMap.put(motif.getMotifCode(), motif);
+            }
 
-        for (BobergMotif row : rows){
-            if (!row.getParentCode().isBlank()){
-                MotifEntity motif = motifMap.get(row.getMotifCode());
-                MotifEntity parent = motifMap.get(row.getParentCode());
+            motifRepository.saveAll(motifs);
 
-                motif.setParent(parent);
+            for (BobergMotif row : rows){
+                if (!row.getParentCode().isBlank()){
+                    MotifEntity motif = motifMap.get(row.getMotifCode());
+                    MotifEntity parent = motifMap.get(row.getParentCode());
+
+                    motif.setParent(parent);
+                }
             }
         }
     }

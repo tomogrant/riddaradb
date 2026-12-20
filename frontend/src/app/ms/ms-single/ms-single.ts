@@ -33,6 +33,9 @@ export class MsSingle {
   private authService = inject(AuthService);
   private destroyRef = inject(DestroyRef);
 
+  private urlPattern =
+    /^https:\/\/(?:www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{2,24}\b(?:[-a-zA-Z0-9()@:%_\+.~#?&//=]*)$/;
+
   //Forms
   protected editForm = new FormGroup({
     id: new FormControl<number | null>({ value: null, disabled: true }),
@@ -43,9 +46,9 @@ export class MsSingle {
     }),
     date: new FormControl<string>("", {
       nonNullable: true,
-      validators: [Validators.required, Validators.pattern(/^\d{4}(?:-\d{4})?$/)],
+      validators: [Validators.required, Validators.pattern(/^\d{4}(?:[-\u2013]\d{4})?$/)],
     }),
-    entryLink: new FormControl<string>("", { nonNullable: true }),
+    entryLink: new FormControl<string>("", { nonNullable: true, validators: [Validators.pattern(this.urlPattern)] }),
     description: new FormControl<string>("", { nonNullable: true }),
     msSagas: new FormArray<FormGroup>([]),
     sagaFilter: new FormControl<string>("", { nonNullable: true }),
@@ -282,7 +285,7 @@ export class MsSingle {
       id: formValue.id,
       name: formValue.name.trim(),
       shelfmark: formValue.shelfmark.trim(),
-      date: formValue.date.trim(),
+      date: formValue.date.replaceAll("-", "\u2013").trim(),
       entryLink: formValue.entryLink.trim(),
       description: formValue.description ? formValue.description.replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ").trim() : "",
       msSagaDtos: formValue.msSagas

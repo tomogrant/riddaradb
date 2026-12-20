@@ -1,8 +1,5 @@
 TODO
 * Double check italicisation and such for bib page.
-* Replace hyphens in page range (bib) and date range (MS) with n-dashes, but accept both as valid
-* Make sure that adding links work. Add https:// if it's not present 
-
-Code review additions:
-* Sort out proper dev/prod profiles in the YAML file
-* 
+* Consider creating a separate DTO for user response so that password is omitted entirely
+* Consider creating a separate DTO for the sagas all page; other pages don't need
+* the English title or the earliest date. 
