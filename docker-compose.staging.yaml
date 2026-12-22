@@ -1,7 +1,0 @@
-services:
-  caddy:
-    ports:
-      - "8081:80"
-      
-#docker compose -p riddaradb-staging --env-file .env.staging -f docker-compose.yaml -f docker-compose.staging.yaml up -d --build
-      

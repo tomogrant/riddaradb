@@ -1,17 +1,22 @@
-:80 {
+# From docker-compose; ultimately an env variable
+{$DOMAIN} {
+
+    # Location of the built Angular app; specified in frontend Dockerfile
     root * /usr/share/caddy
 
+	# Compresses text-based responses
     encode gzip
 
-#   8080 is the port which Spring listens to within the container. This is different than the 
-#   the staging/production ports which are translated to port 80 by Docker. 
+	# Replaces /api in Angular requests with backend:8080 and sends to the backend 
     handle /api/* {
         uri strip_prefix /api
         reverse_proxy backend:8080
     }
 
     handle {
+		# Look for a matching file, otherwise fall back to index.html
         try_files {path} /index.html
+		# Serve frontend files
         file_server
     }
 }

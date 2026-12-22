@@ -5,6 +5,13 @@ spring:
     url: jdbc:postgresql://localhost:5432/riddaradb_postgres_dev
     driverClassName: org.postgresql.Driver
 
+  sql:
+    init:
+      mode: always
+  servlet:
+    multipart:
+      max-file-size: 50MB
+
   jpa:
     show-sql: false
     generate-ddl: false
@@ -48,5 +55,3 @@ logging:
     org.springframework.security: DEBUG
     org.hibernate.SQL: DEBUG
     org.hibernate.orm.schema: DEBUG
-
-#Generate SQL files

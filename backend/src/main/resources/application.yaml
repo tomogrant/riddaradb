@@ -2,12 +2,5 @@ server:
   port: 8080
 
 spring:
-  sql:
-    init:
-      mode: always
-  servlet:
-    multipart:
-      max-file-size: 50MB
   profiles:
-    default: dev
     active: ${ACTIVE_PROFILE}

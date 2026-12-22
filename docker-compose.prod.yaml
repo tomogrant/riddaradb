@@ -1,6 +1,0 @@
-services:
-  caddy:
-    ports:
-      - "8082:80"
-      
-#docker compose -p riddaradb-prod --env-file .env.prod -f docker-compose.yaml -f docker-compose.prod.yaml up -d --build

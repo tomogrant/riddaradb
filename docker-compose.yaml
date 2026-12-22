@@ -1,6 +1,7 @@
 services:
   postgres:
     image: postgres:17
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
@@ -17,10 +18,20 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+    restart: unless-stopped
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx512m"
+      
+      ACTIVE_PROFILE: ${ACTIVE_PROFILE}
+    
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      
+      ADMIN_USER: ${ADMIN_USER}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      
+      SITE_LOCKED: ${SITE_LOCKED}
     depends_on:
       postgres:
         condition: service_healthy
@@ -29,8 +40,23 @@ services:
     build:
       context: .
       dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+    environment:
+      # Set in environment variables; used in Caddyfile
+      DOMAIN: ${DOMAIN}
+    ports:
+      # Publishes HTTP traffic
+      - "80:80"
+      # Publishes HTTPS traffic
+      - "443:443"
+    #Volumes for persisting Caddy data across container restarts
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
     depends_on:
       - backend
 
 volumes:
   postgres_data:
+  caddy_data:
+  caddy_config:

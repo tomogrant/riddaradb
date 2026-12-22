@@ -157,4 +157,10 @@ public class AuthIntegrationTest {
                 "password"
         );
     }
+
+//    @Test
+//    void generatePasswordHash() {
+//        PasswordEncoder encoder = new BCryptPasswordEncoder();
+//        System.out.println(encoder.encode("YOUR_NEW_PASSWORD"));
+//    }
 }
