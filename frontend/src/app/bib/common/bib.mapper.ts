@@ -19,11 +19,11 @@ export class BibMapper {
 
     switch (vm.publicationType) {
       case PublicationType.JOURNAL_ARTICLE:
-        vm.primarySource = false;
+        vm.primarySource = dto.editors || dto.translators ? true : false;
         vm.bibliographyEntry = this.buildJournalArticle(dto);
         break;
       case PublicationType.BOOK_CHAPTER:
-        vm.primarySource = false;
+        vm.primarySource = dto.editors || dto.translators ? true : false;
         vm.bibliographyEntry = this.buildBookChapter(dto);
         break;
       case PublicationType.EDITION:
@@ -66,7 +66,12 @@ export class BibMapper {
 
     if (dto.authors !== "") {
       if (dto.editors === "" && dto.translators === "") {
-        str = str + (dto.authors + ". ");
+        str = str + dto.authors;
+        if (dto.authors.at(dto.authors.length - 1) !== ".") {
+          str = str + ". ";
+        } else {
+          str = str + " ";
+        }
       } else {
         str = str + (dto.authors + ", ");
       }
@@ -76,7 +81,12 @@ export class BibMapper {
         if (dto.translators !== "") {
           str = str + ("ed. " + dto.editors + ", ");
         } else {
-          str = str + ("ed. " + dto.editors + ". ");
+          str = str + ("ed. " + dto.editors);
+          if (dto.editors.at(dto.editors.length - 1) !== ".") {
+            str = str + ". ";
+          } else {
+            str = str + " ";
+          }
         }
       } else {
         str = str + (dto.editors + ", ed., ");
@@ -87,7 +97,12 @@ export class BibMapper {
       if (dto.authors === "" && dto.editors === "") {
         str = str + (dto.translators + ", trans. ");
       } else {
-        str = str + ("tr. " + dto.translators + ". ");
+        str = str + ("tr. " + dto.translators);
+        if (dto.translators.at(dto.translators.length - 1) !== ".") {
+          str = str + ". ";
+        } else {
+          str = str + " ";
+        }
       }
     }
 
@@ -111,7 +126,12 @@ export class BibMapper {
 
     if (dto.authors !== "") {
       if (dto.editors === "" && dto.translators === "") {
-        str = str + (dto.authors + ". ");
+        str = str + dto.authors;
+        if (dto.authors.at(dto.authors.length - 1) !== ".") {
+          str = str + ". ";
+        } else {
+          str = str + " ";
+        }
       } else {
         str = str + (dto.authors + ", ");
       }
@@ -121,7 +141,12 @@ export class BibMapper {
         if (dto.translators !== "") {
           str = str + ("ed. " + dto.editors + ", ");
         } else {
-          str = str + ("ed. " + dto.editors + ". ");
+          str = str + ("ed. " + dto.editors);
+          if (dto.editors.at(dto.editors.length - 1) !== ".") {
+            str = str + ". ";
+          } else {
+            str = str + " ";
+          }
         }
       } else {
         str = str + (dto.editors + ", ed., ");
@@ -132,7 +157,12 @@ export class BibMapper {
       if (dto.authors === "" && dto.editors === "") {
         str = str + (dto.translators + ", trans. ");
       } else {
-        str = str + ("tr. " + dto.translators + ". ");
+        str = str + ("tr. " + dto.translators);
+        if (dto.translators.at(dto.translators.length - 1) !== ".") {
+          str = str + ". ";
+        } else {
+          str = str + " ";
+        }
       }
     }
 
@@ -209,7 +239,12 @@ export class BibMapper {
     if (dto.editors === "") {
       str = str + (dto.translators + ", trans. ");
     } else {
-      str = str + ("trans. " + dto.translators + ". ");
+      str = str + ("trans. " + dto.translators);
+      if (dto.translators.at(dto.translators.length - 1) !== ".") {
+        str = str + ". ";
+      } else {
+        str = str + " ";
+      }
     }
 
     str = str + ("<i>" + dto.title + "</i>");
@@ -244,7 +279,12 @@ export class BibMapper {
   buildMonograph(dto: IBib) {
     var str = "";
 
-    str = str + (dto.authors + ". ");
+    str = str + dto.authors;
+    if (dto.authors.at(dto.authors.length - 1) !== ".") {
+      str = str + ". ";
+    } else {
+      str = str + " ";
+    }
 
     str = str + ("<i>" + dto.title + "</i>");
 
@@ -312,7 +352,12 @@ export class BibMapper {
   buildThesis(dto: IBib) {
     var str = "";
 
-    str = str + (dto.authors + ". ");
+    str = str + dto.authors;
+    if (dto.authors.at(dto.authors.length - 1) !== ".") {
+      str = str + ". ";
+    } else {
+      str = str + " ";
+    }
 
     str = str + ("'" + dto.title + "'. ");
 
@@ -329,7 +374,12 @@ export class BibMapper {
     var str = "";
 
     if (dto.authors !== "") {
-      str = str + (dto.authors + ". ");
+      str = str + dto.authors;
+      if (dto.authors.at(dto.authors.length - 1) !== ".") {
+        str = str + ". ";
+      } else {
+        str = str + " ";
+      }
     }
 
     if (dto.book !== "") {
@@ -352,14 +402,24 @@ export class BibMapper {
 
     if (dto.authors !== "") {
       if (dto.editors === "" && dto.translators === "") {
-        str = str + (dto.authors + ". ");
+        str = str + dto.authors;
+        if (dto.authors.at(dto.authors.length - 1) !== ".") {
+          str = str + ". ";
+        } else {
+          str = str + " ";
+        }
       } else {
         str = str + (dto.authors + ", ");
       }
     }
     if (dto.editors !== "") {
       if (dto.authors !== "" && dto.translators === "") {
-        str = str + ("ed. " + dto.editors + ". ");
+        str = str + ("ed. " + dto.editors);
+        if (dto.editors.at(dto.editors.length - 1) !== ".") {
+          str = str + ". ";
+        } else {
+          str = str + " ";
+        }
       } else {
         str = str + (dto.editors + ", ed., ");
       }
@@ -369,7 +429,12 @@ export class BibMapper {
       if (dto.authors !== "" && dto.editors !== "") {
         str = str + (dto.translators + ", trans., ");
       } else {
-        str = str + ("tr. " + dto.translators + ". ");
+        str = str + ("tr. " + dto.translators);
+        if (dto.translators.at(dto.translators.length - 1) !== ".") {
+          str = str + ". ";
+        } else {
+          str = str + " ";
+        }
       }
     }
 

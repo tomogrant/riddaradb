@@ -390,9 +390,9 @@ export class BibSingle {
     }
 
     if (this.editFormConfig.includePublicationYear) {
-      this.publicationYear.addValidators(Validators.pattern("[0-9]{4}"));
+      this.publicationYear.addValidators(Validators.pattern(/^\d{4}(?:[-\u2013]\d{1,4})?$/));
     } else {
-      this.publicationYear.removeValidators(Validators.pattern("[0-9]{4}"));
+      this.publicationYear.removeValidators(Validators.pattern(/^\d{4}(?:[-\u2013]\d{1,4})?$/));
     }
 
     //Required validators
@@ -559,6 +559,8 @@ export class BibSingle {
       formControl.updateValueAndValidity();
     });
 
+    console.log("Title errors: " + JSON.stringify(this.title.errors));
+
     this.editForm.updateValueAndValidity();
 
     if (this.editForm.valid) {
@@ -633,6 +635,7 @@ export class BibSingle {
 
     if (this.editFormConfig.includeTitle && this.title.value) {
       let title = this.title.value
+      //removes space characters and <p> tags
         .replaceAll(/<\/?p[^>]*>/g, "")
         .replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ")
         .trim();
@@ -791,7 +794,7 @@ export class BibSingle {
   private validPageNumber(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       const value = control.value;
-      const pageRangePattern = /^[1-9]\d*[-\u2013][1-9]\d*$/;
+      const pageRangePattern = /^[0-9]\d*[-\u2013][0-9]\d*$/;
 
       if (
         !value ||

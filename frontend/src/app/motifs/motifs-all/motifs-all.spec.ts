@@ -159,10 +159,10 @@ describe("MotifsAll", () => {
     expect(addButton).toBeNull();
   });
 
-  it("Add motif button should be exposed to authorised users", () => {
+  it("Add motif button should be exposed to the admin", () => {
     fixture = TestBed.createComponent(MotifsAll);
     component = fixture.componentInstance;
-    authServiceMock.$loggedIn.set(true);
+    authServiceMock.$isAdmin.set(true);
     fixture.detectChanges();
 
     const addButton = fixture.nativeElement.querySelector('[data-testid="add-button"]');

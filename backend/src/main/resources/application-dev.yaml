@@ -2,7 +2,7 @@ spring:
   datasource:
     username: ${POSTGRES_USER:tg}
     password: ${POSTGRES_PASSWORD:admin}
-    url: jdbc:postgresql://postgres:5432/riddaradb_dev
+    url: jdbc:postgresql://localhost:5432/riddaradb_dev
     driverClassName: org.postgresql.Driver
 
   sql:

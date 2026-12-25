@@ -8,6 +8,7 @@ import { IMotifSearchResult } from "./IMotifSearchResult";
 import { HttpErrorResponse } from "@angular/common/http";
 import { MotifModalService } from "./motif-modal.service";
 import { TitleStrategy } from "@angular/router";
+import { normaliseText } from "../../shared/text-normaliser";
 
 @Injectable({
   providedIn: "root",
@@ -274,13 +275,12 @@ export class MotifStore {
       });
     }
 
-    if (results.length === 1){
+    if (results.length === 1) {
       this.$searchMessage.set(`${results.length} result.`);
+    } else {
+      this.$searchMessage.set(`${results.length} results.`);
     }
-    else {
-       this.$searchMessage.set(`${results.length} results.`);
-    }
-   
+
     this.$searchLoading.set(false);
   }
 
@@ -534,6 +534,16 @@ export class MotifStore {
           if (!parentNode) return;
           this.sortChildIds(parentNode);
           this.expand(postedMotif.parentId);
+          //If search active, add to active search
+          if (this.$searchActive()) {
+            this.$visibleNodes().add(postedMotif.id!);
+            const normalisedSearchTerm = normaliseText(this.$searchTerm());
+            if (normaliseText(postedMotif.motifCode).includes(normalisedSearchTerm) ||
+                normaliseText(postedMotif.motifName).includes(normalisedSearchTerm) ||
+                normaliseText(postedMotif.description).includes(normalisedSearchTerm)){
+                  this.$resultNodes().add(postedMotif.id!);
+                }
+          }
         } else {
           this.addNewRootMotif(postedMotif);
         }

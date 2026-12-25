@@ -18,11 +18,9 @@ export class SagaMapper {
     var bibVms: IBibVm[] = [];
 
     //Map bib DTOs to bib VMs
-    if (dto.bibDtos) {
-      dto.bibDtos.forEach((bibDto) => {
-        bibVms.push(this.bibMapper.mapDtoToVm(bibDto));
-      });
-    }
+    dto.bibDtos.forEach((bibDto) => {
+      bibVms.push(this.bibMapper.mapDtoToVm(bibDto));
+    });
 
     bibVms.sort((a, b) => a.bibliographyEntry.localeCompare(b.bibliographyEntry));
 
@@ -80,8 +78,8 @@ export class SagaMapper {
       description: vm.description,
       date: vm.date,
       sagaId: vm.sagaId,
-      characterIds: vm.characterNames.map(char => char.id),
-      locationIds: vm.locationNames.map(loc => loc.id)
+      characterIds: vm.characterNames.map((char) => char.id),
+      locationIds: vm.locationNames.map((loc) => loc.id),
     };
   }
 
@@ -93,9 +91,9 @@ export class SagaMapper {
       description: dto.description,
       date: dto.date,
       sagaId: dto.sagaId,
-      sagaMotifs: dto.sagaMotifs,
-      characterNames: dto.characterNames,
-      locationNames: dto.locationNames
+      sagaMotifs: dto.sagaMotifs.sort((a, b) => a.motifCode.localeCompare(b.motifCode, undefined, { numeric: true })),
+      characterNames: dto.characterNames.sort((a, b) => a.name.localeCompare(b.name)),
+      locationNames: dto.locationNames.sort((a, b) => a.name.localeCompare(b.name)),
     };
   }
 }

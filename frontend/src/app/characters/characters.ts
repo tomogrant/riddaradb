@@ -26,10 +26,11 @@ import { Species } from "./Species";
 import { Sex } from "./Sex";
 import { normaliseText } from "../shared/text-normaliser";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { QuillModule } from "ngx-quill";
 
 @Component({
   selector: "app-locations",
-  imports: [PageHeader, ReactiveFormsModule, FormField, RouterLink],
+  imports: [PageHeader, ReactiveFormsModule, FormField, RouterLink, QuillModule],
   templateUrl: "./characters.html",
   styleUrl: "./characters.css",
 })
@@ -577,7 +578,10 @@ export class Characters implements OnInit {
       this.character.name = this.name.value.trim();
       this.character.species = this.mapSpeciesFromUi(this.species.value);
       this.character.sex = this.mapSexFromUi(this.sex.value);
-      this.character.notes = this.notes.value.trim();
+      this.character.notes = this.notes.value
+        .replaceAll(/<\/?p[^>]*>/g, "")
+        .replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ")
+        .trim();
       this.character.sagaVersionIds = this.sagaVersionIds.value;
 
       const locationFormsRaw = this.locationForms.getRawValue();

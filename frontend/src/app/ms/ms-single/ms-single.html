@@ -231,8 +231,10 @@
                   formControlName="description"
                   id="saga-description"
                   placeholder="Manuscript description"
+                  [formats]="['italic', 'bold', 'underline', 'script', 'list', 'header']"
                   [modules]="{
                     toolbar: [
+                      [{ header: 1 }, { header: 2 }],
                       ['bold', 'italic', 'underline'],
                       [{ list: 'ordered' }, { list: 'bullet' }],
                       [{ script: 'sub' }, { script: 'super' }],

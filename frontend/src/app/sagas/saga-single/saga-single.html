@@ -239,7 +239,7 @@
                 @for (character of version.characterNames; track $index) {
                   <div class="row">
                     <span>
-                      <a [routerLink]="['/characters', character.name]">
+                      <a [routerLink]="['/characters']" fragment="{{ character.id }}">
                         {{ character.name }}
                       </a>
                     </span>
@@ -515,8 +515,10 @@
                   formControlName="description"
                   id="saga-description"
                   placeholder="Saga description"
+                  [formats]="['italic', 'bold', 'underline', 'script', 'list', 'link', 'header']"
                   [modules]="{
                     toolbar: [
+                      [{ header: 1 }, { header: 2 }],
                       ['bold', 'italic', 'underline'],
                       [{ list: 'ordered' }, { list: 'bullet' }],
                       [{ script: 'sub' }, { script: 'super' }],
@@ -858,8 +860,10 @@
                           formControlName="description"
                           id="saga-description"
                           placeholder="Saga description"
+                          [formats]="['italic', 'bold', 'underline', 'script', 'list', 'link', 'header']"
                           [modules]="{
                             toolbar: [
+                              [{ header: 1 }, { header: 2 }],
                               ['bold', 'italic', 'underline'],
                               [{ list: 'ordered' }, { list: 'bullet' }],
                               [{ script: 'sub' }, { script: 'super' }],

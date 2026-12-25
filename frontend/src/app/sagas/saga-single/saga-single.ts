@@ -547,61 +547,15 @@ export class SagaSingle implements OnInit {
   }
 
   protected mapDateToUi(sagaDate: SagaDate) {
-    switch (sagaDate) {
-      case SagaDate._1200_1250: {
-        return "1200-1250";
-      }
-      case SagaDate._1250_1300: {
-        return "1250-1300";
-      }
-      case SagaDate._1300_1350: {
-        return "1300-1350";
-      }
-      case SagaDate._1350_1400: {
-        return "1350-1400";
-      }
-      case SagaDate._1400_1450: {
-        return "1400-1450";
-      }
-      case SagaDate._1450_1500: {
-        return "1450-1500";
-      }
-      case SagaDate._1500_1550: {
-        return "1500-1550";
-      }
-      default: {
-        return this.selectADateText;
-      }
+    if (sagaDate === SagaDate.UNDEFINED) {
+      return "Undefined";
     }
+
+    return String(sagaDate).slice(1).replace("_", "-");
   }
 
   protected mapDateFromUi(sagaDate: string) {
-    switch (sagaDate) {
-      case "1200-1250": {
-        return SagaDate._1200_1250;
-      }
-      case "1250-1300": {
-        return SagaDate._1250_1300;
-      }
-      case "1300-1350": {
-        return SagaDate._1300_1350;
-      }
-      case "1350-1400": {
-        return SagaDate._1350_1400;
-      }
-      case "1400-1450": {
-        return SagaDate._1400_1450;
-      }
-      case "1450-1500": {
-        return SagaDate._1450_1500;
-      }
-      case "1500-1550": {
-        return SagaDate._1500_1550;
-      }
-      default: {
-        return SagaDate.UNDEFINED;
-      }
-    }
+    return ("_" + sagaDate.replace("-", "_")) as SagaDate;
   }
 
   private fillInputFields() {
@@ -667,7 +621,12 @@ export class SagaSingle implements OnInit {
 
   //Can only be called from SagaAll; authentication status has already been checked
   private addSaga() {
-    this.getSupportingData();
+    this.getSupportingData().subscribe({
+      error: (err) => {
+        console.log("Error fetching data: " + JSON.stringify(err.error));
+        this.navigateToSagasAllPage();
+      },
+    });
     this.mode = Mode.ADD;
     this.sagaEntry = this.initialiseSaga();
     this.showValidationErrors = false;
@@ -929,13 +888,15 @@ export class SagaSingle implements OnInit {
 
   private setCitation() {
     this.citation =
-      `${this.sagaEntry.pageAuthor}, <i>${this.sagaEntry.title}</i>, ` +
+      `${this.sagaEntry.pageAuthor}, '<i>${this.sagaEntry.title}</i>', ` +
       `<i>RiddaraDB: Database of Medieval Scandinavian Romance</i>, ed. Tom Grant and Jonathan Y. H. Hui. ` +
-      `Last accessed: ${this.date}.`;
+      `<i>https://www.riddaradb.net/sagas/${this.sagaEntry.id}</i> ` +
+      `(last accessed: ${this.date}).`;
     this.citationFallback =
       `${this.sagaEntry.pageAuthor}, ${this.sagaEntry.title}, ` +
       `RiddaraDB: Database of Medieval Scandinavian Romance, ed. Tom Grant and Jonathan Y. H. Hui. ` +
-      `Last accessed: ${this.date}.`;
+      `https://www.riddaradb.net/sagas/${this.sagaEntry.id} ` +
+      `(last accessed: ${this.date}).`;
   }
 
   private getSupportingData(): Observable<unknown> {

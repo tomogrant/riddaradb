@@ -4,8 +4,8 @@
     style="box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4); background-color: rgb(255, 243, 212) !important">
     <div class="container-fluid">
       <!-- Brand -->
-      <a class="navbar-brand ms-lg-4 pe-2">
-        <img src="/img/r.png" width="46" height="57">
+      <a class="navbar-brand ms-lg-4 pe-2" routerLink="/home" routerLinkActive="active">
+        <img src="/img/r.png" width="46" height="57" />
       </a>
 
       <!-- Hamburger button: visible on smaller screens -->
@@ -23,21 +23,6 @@
       <!-- Collapsible navigation -->
       <div class="collapse navbar-collapse" id="mainNavbar">
         <ul class="navbar-nav w-100 mb-2 mb-lg-0">
-          <li class="nav-item pe-2">
-            <a class="nav-link" routerLink="/home" routerLinkActive="active" (click)="closeNavbar()">
-              <span>Home</span></a
-            >
-          </li>
-
-          <li class="nav-item pe-2">
-            <a class="nav-link" routerLink="/about" routerLinkActive="active" (click)="closeNavbar()">About</a>
-          </li>
-
-          <!-- Separator -->
-          <li class="nav-item d-none d-md-flex align-items-center pe-2">
-            <span><b>|</b></span>
-          </li>
-
           <li class="nav-item pe-2">
             <a class="nav-link" routerLink="/sagas" routerLinkActive="active" (click)="closeNavbar()">Sagas</a>
           </li>
@@ -69,6 +54,15 @@
             <a class="nav-link" routerLink="/locations" routerLinkActive="active" (click)="closeNavbar()">Locations</a>
           </li>
 
+          <!-- Separator -->
+          <li class="nav-item d-none d-md-flex align-items-center pe-2">
+            <span><b>|</b></span>
+          </li>
+
+          <li class="nav-item pe-2">
+            <a class="nav-link" routerLink="/about" routerLinkActive="active" (click)="closeNavbar()">About</a>
+          </li>
+
           @if ($isAdmin()) {
             <li class="nav-item ms-lg-auto">
               <a class="nav-link" routerLink="/admin" routerLinkActive="active" (click)="closeNavbar()">Admin</a>
@@ -92,18 +86,56 @@
 
 <footer class="page-footer">
   <div class="card-body">
-    <div class="container-fluid ms-4">
+    <div class="container-fluid ms-1 ms-lg-4">
       <div class="row">
-        <div class="col fs-2">
-          <a class="bi bi-bluesky me-3" target="_blank" rel="noopener noreferrer" style="color:white"
-              href="https://bsky.app/profile/riddaradb.bsky.social"> </a>
-          <a class="bi bi-instagram me-3" target="_blank" rel="noopener noreferrer" style="color:white" 
-              href="https://www.instagram.com/riddaradb/"> </a>
-          <a class="bi bi-facebook me-3" target="_blank" rel="noopener noreferrer" style="color:white" 
-              href="https://www.facebook.com/profile.php?id=61597973692822">
+        <div class="col mt-2 fs-2">
+          <a
+            class="bi bi-bluesky me-3"
+            target="_blank"
+            rel="noopener noreferrer"
+            style="color: white"
+            href="https://bsky.app/profile/riddaradb.bsky.social">
           </a>
-          <a class="bi bi-twitter-x me-3" target="_blank" rel="noopener noreferrer" style="color:white"
-              href="https://x.com/riddaradb"> </a>
+          <a
+            class="bi bi-instagram me-3"
+            target="_blank"
+            rel="noopener noreferrer"
+            style="color: white"
+            href="https://www.instagram.com/riddaradb/">
+          </a>
+          <a
+            class="bi bi-facebook me-3"
+            target="_blank"
+            rel="noopener noreferrer"
+            style="color: white"
+            href="https://www.facebook.com/profile.php?id=61597973692822">
+          </a>
+          <a
+            class="bi bi-twitter-x me-3"
+            target="_blank"
+            rel="noopener noreferrer"
+            style="color: white"
+            href="https://x.com/riddaradb">
+          </a>
+        </div>
+        <div class="col d-flex justify-content-end me-1 me-lg-4">
+          <div class="text-center">
+            <div>
+              <small>© <i>RiddaraDB</i> contributors 2026-.</small>
+            </div>
+            <div>
+              <small
+                >Found an issue?
+                <a
+                  href="https://github.com/tomogrant/riddaradb/issues"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style="color: white; text-decoration: underline;"
+                  >Report it here.</a
+                ></small
+              >
+            </div>
+          </div>
         </div>
       </div>
     </div>

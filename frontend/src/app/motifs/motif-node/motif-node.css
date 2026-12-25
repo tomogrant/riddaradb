@@ -12,9 +12,19 @@
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
+@media (max-width: 575.98px) {
+  .motif-card {
+    width: calc(100vw - 3rem);
+  }
+}
+
 .child-wrapper {
   margin-left: 4rem;
   margin-right: -4rem;
+}
+
+:host {
+  display: block;
 }
 
 .child-anim {
@@ -35,4 +45,3 @@ mark {
   border: none !important;
   outline: none !important;
 }
-

@@ -25,10 +25,11 @@ import { debounce, form, FormField } from "@angular/forms/signals";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import { normaliseText } from "../shared/text-normaliser";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { QuillModule } from "ngx-quill";
 
 @Component({
   selector: "app-locations",
-  imports: [PageHeader, ReactiveFormsModule, FormField, RouterLink],
+  imports: [PageHeader, ReactiveFormsModule, FormField, RouterLink, QuillModule],
   templateUrl: "./locations.html",
   styleUrl: "./locations.css",
 })
@@ -234,16 +235,25 @@ export class Locations implements OnInit {
       this.continentsUi.push(this.mapContinentToUi(continent));
     });
 
-    this.characterFormFilter.valueChanges.pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (value) => this.updateCharacterFormFilter(value ? String(value).trim().toLowerCase() : ""),
-    });
+    this.characterFormFilter.valueChanges
+      .pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (value) => this.updateCharacterFormFilter(value ? String(value).trim().toLowerCase() : ""),
+      });
 
-    this.sagaVersionFormFilter.valueChanges.pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (value) => this.updateSagaVersionFormFilter(value ? String(value).trim().toLowerCase() : ""),
-    });
+    this.sagaVersionFormFilter.valueChanges
+      .pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (value) => this.updateSagaVersionFormFilter(value ? String(value).trim().toLowerCase() : ""),
+      });
 
     //Page has been accessed from saga; highlight requested entry
-    if (this.fragment && /^\d+$/.test(this.fragment) && Number.isSafeInteger(Number(this.fragment)) && Number(this.fragment) > 0) {
+    if (
+      this.fragment &&
+      /^\d+$/.test(this.fragment) &&
+      Number.isSafeInteger(Number(this.fragment)) &&
+      Number(this.fragment) > 0
+    ) {
       const locationIndex = this.$locations().findIndex((loc) => loc.id === Number(this.fragment));
 
       if (locationIndex > -1) {
@@ -255,7 +265,7 @@ export class Locations implements OnInit {
   }
 
   protected async addLocation() {
-    if (!await this.authService.isAuthenticated()) return;
+    if (!(await this.authService.isAuthenticated())) return;
 
     this.mode = Mode.ADD;
     this.showValidationErrors = false;
@@ -267,7 +277,7 @@ export class Locations implements OnInit {
   }
 
   protected async editLocation(id: number) {
-    if (!await this.authService.isAuthenticated()) return;
+    if (!(await this.authService.isAuthenticated())) return;
 
     this.mode = Mode.EDIT;
     this.editForm.reset();
@@ -449,16 +459,19 @@ export class Locations implements OnInit {
   }
 
   private configureCharacterForm(form: FormGroup) {
-    form.get("selected")?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((selected) => {
-      const significantAssociation = form.get("significantAssociation");
+    form
+      .get("selected")
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((selected) => {
+        const significantAssociation = form.get("significantAssociation");
 
-      if (selected) {
-        significantAssociation?.enable();
-      } else {
-        significantAssociation?.setValue(false);
-        significantAssociation?.disable();
-      }
-    });
+        if (selected) {
+          significantAssociation?.enable();
+        } else {
+          significantAssociation?.setValue(false);
+          significantAssociation?.disable();
+        }
+      });
   }
 
   private updateCharacterFormFilter(searchTerm: string) {
@@ -505,7 +518,7 @@ export class Locations implements OnInit {
   }
 
   protected async openDeleteModal(id: number) {
-    if (!await this.authService.isAuthenticated()) return;
+    if (!(await this.authService.isAuthenticated())) return;
 
     this.locationToDelete = id;
     var deleteModal = document.getElementById("deleteLocation");
@@ -541,7 +554,10 @@ export class Locations implements OnInit {
       this.location.name = this.name.value.trim();
       this.location.translation = this.translation.value.trim();
       this.location.continent = this.mapContinentFromUi(this.continent.value);
-      this.location.notes = this.notes.value.trim();
+      this.location.notes = this.notes.value
+        .replaceAll(/<\/?p[^>]*>/g, "")
+        .replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ")
+        .trim();
       this.location.sagaVersionIds = this.sagaVersionIds.value;
 
       const characterFormsRaw = this.characterForms.getRawValue();

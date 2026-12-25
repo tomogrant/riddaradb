@@ -38,7 +38,13 @@
                     </li>
                   }
                 </div>
-                <button type="button" data-testid="clear-species-filter-button" class="btn btn-danger btn-sm mt-2" (click)="clearSpeciesFilter()"> Clear </button>
+                <button
+                  type="button"
+                  data-testid="clear-species-filter-button"
+                  class="btn btn-danger btn-sm mt-2"
+                  (click)="clearSpeciesFilter()">
+                  Clear
+                </button>
               </form>
             </ul>
 
@@ -67,7 +73,13 @@
                     </li>
                   }
                 </div>
-                <button type="button" data-testid="clear-sex-filter-button" class="btn btn-danger btn-sm mt-2" (click)="clearSexFilter()"> Clear </button>
+                <button
+                  type="button"
+                  data-testid="clear-sex-filter-button"
+                  class="btn btn-danger btn-sm mt-2"
+                  (click)="clearSexFilter()">
+                  Clear
+                </button>
               </form>
             </ul>
 
@@ -96,25 +108,37 @@
                       <input
                         class="form-check-input mx-1"
                         type="checkbox"
-                        [attr.data-testid]="'saga-checkbox-' + $index" 
+                        [attr.data-testid]="'saga-checkbox-' + $index"
                         (change)="toggleSagaVersionFilter(saga.id)"
                         [checked]="sagaVersionCheckboxChecked(saga.id)" />
                       <i>{{ saga.title }}</i>
                     </li>
                   }
                 </div>
-                <button type="button" data-testid="clear-saga-version-filter-button" class="btn btn-danger btn-sm mt-2" (click)="clearSagaVersionFilter()">
+                <button
+                  type="button"
+                  data-testid="clear-saga-version-filter-button"
+                  class="btn btn-danger btn-sm mt-2"
+                  (click)="clearSagaVersionFilter()">
                   Clear
                 </button>
               </form>
             </ul>
 
-            <button type="button" data-testid="clear-all-filters-button" class="btn btn-outline-danger" (click)="clearAllFilters()">Clear filters</button>
+            <button
+              type="button"
+              data-testid="clear-all-filters-button"
+              class="btn btn-outline-danger"
+              (click)="clearAllFilters()"
+              >Clear filters</button
+            >
           </div>
         </div>
         <div class="col">
           @if ($loggedIn()) {
-            <button (click)="addCharacter()" type="button" data-testid="add-button" class="btn btn-outline-success">Add character</button>
+            <button (click)="addCharacter()" type="button" data-testid="add-button" class="btn btn-outline-success"
+              >Add character</button
+            >
           }
         </div>
       </div>
@@ -179,7 +203,7 @@
                     }
                   }
                 </td>
-                <td>{{ character.notes }}</td>
+                <td [innerHTML]="character.notes"></td>
                 @if ($loggedIn()) {
                   <td>
                     <div class="d-flex gap-1">
@@ -344,15 +368,27 @@
             <div class="row mb-3">
               <div class="col">
                 <label for="character-notes" class="form-label">Notes:</label>
-                <input
-                  type="text"
-                  class="form-control"
+                <quill-editor
+                  class="quill-editor"
                   formControlName="notes"
-                  id="character-notes"
-                  placeholder="Notes"
-                  maxlength="10000"
                   data-testid="notes-field"
-                  (keydown.enter)="submitAddOrEdit()"/>
+                  [maxLength]="10000"
+                  [formats]="['italic', 'bold', 'underline', 'script']"
+                  [modules]="{
+                  toolbar: [
+                    ['bold', 'italic', 'underline'],
+                    [{ script: 'sub' }, { script: 'super' }],
+                  ],
+                  keyboard: {
+                      bindings: {
+                        tab: false,
+                        enter: {
+                          key: 'Enter',
+                          handler: () => submitAddOrEdit()
+                        }
+                      },
+                    },
+                }"></quill-editor>
               </div>
             </div>
 

@@ -151,7 +151,7 @@
                     }
                   }
                 </td>
-                <td>{{ location.notes }}</td>
+                <td [innerHTML]="location.notes"></td>
                 @if ($loggedIn()) {
                   <td>
                     <div class="d-flex gap-1">
@@ -315,15 +315,27 @@
             <div class="row mb-3">
               <div class="col">
                 <label for="location-notes" class="form-label">Notes:</label>
-                <input
-                  type="text"
-                  class="form-control"
+                <quill-editor
+                  class="quill-editor"
                   formControlName="notes"
-                  id="location-notes"
-                  placeholder="Notes" 
-                  maxlength="10000"
                   data-testid="notes-field"
-                  (keydown.enter)="submitAddOrEdit()"/>
+                  [maxLength]="10000"
+                  [formats]="['italic', 'bold', 'underline', 'script']"
+                  [modules]="{
+                  toolbar: [
+                    ['bold', 'italic', 'underline'],
+                    [{ script: 'sub' }, { script: 'super' }],
+                  ],
+                  keyboard: {
+                      bindings: {
+                        tab: false,
+                        enter: {
+                          key: 'Enter',
+                          handler: () => submitAddOrEdit()
+                        }
+                      },
+                    },
+                }"></quill-editor>
               </div>
             </div>
 

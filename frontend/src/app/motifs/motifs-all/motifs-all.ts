@@ -43,6 +43,7 @@ export class MotifsAll {
   private authService = inject(AuthService);
 
   protected $loggedIn = computed(() => this.authService.$loggedIn());
+  protected $isAdmin = computed(() => this.authService.$isAdmin());
 
   protected readonly Mode = Mode;
 

@@ -1,5 +1,4 @@
 TODO
 * Double check italicisation and such for bib page.
-* Consider creating a separate DTO for user response so that password is omitted entirely
-* Consider creating a separate DTO for the sagas all page; other pages don't need
-* the English title or the earliest date. 
+* Consider creating a separate DTO for the sagas all page; other pages don't need the English title or the earliest date. 
+

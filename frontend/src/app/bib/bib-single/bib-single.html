@@ -392,8 +392,12 @@
                   [maxLength]="255"
                   data-testid="title-field"
                   [class.invalid-input]="editFormConfig.requireTitle && title.invalid && showValidationErrors"
+                  [formats]="['italic']"
                   [modules]="{
                     toolbar: [['italic']],
+                    clipboard: {
+                      matchVisual: false,
+                    },
                     keyboard: {
                       bindings: {
                         tab: false,
@@ -408,6 +412,11 @@
                   @if (title.hasError("required")) {
                     <div class="red">
                       <small>Title is required.</small>
+                    </div>
+                  }
+                  @else if (title.hasError("maxLengthError")) {
+                    <div class="red">
+                      <small>Title exceeds 255 characters.</small>
                     </div>
                   }
                 }
@@ -645,11 +654,11 @@
               @if (publicationYear.invalid && showValidationErrors) {
                 @if (publicationYear.hasError("pattern")) {
                   <div class="red">
-                    <small>Please enter a valid year.</small>
+                    <small>Please enter a valid year or range of years.</small>
                   </div>
                 } @else if (editFormConfig.requirePublicationYear && publicationYear.hasError("required")) {
                   <div class="red">
-                    <small>A year of publication is required.</small>
+                    <small>A year or range of years is required.</small>
                   </div>
                 }
               }
@@ -704,6 +713,7 @@
                 formControlName="description"
                 id="bib-description"
                 [maxLength]="50000"
+                [formats]="['italic', 'bold', 'underline', 'header', 'list', 'script']"
                 [modules]="{
                   toolbar: [
                     ['bold', 'italic', 'underline'],

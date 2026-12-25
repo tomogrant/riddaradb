@@ -116,7 +116,7 @@
         saga_id integer not null,
         abbreviation varchar(15) not null,
         abbreviation_normalised varchar(255),
-        date varchar(255) not null check ((date in ('UNDEFINED','UNKNOWN','_1200_1250','_1250_1300','_1300_1350','_1350_1400','_1400_1450','_1450_1500','_1500_1550'))),
+        date varchar(255) not null check ((date in ('UNDEFINED','UNKNOWN','_1200_1250','_1250_1300','_1300_1350','_1350_1400','_1400_1450','_1450_1500','_1500_1550', '_1550_1600', '_1600_1650', '_1650_1700'))),
         description TEXT not null,
         title varchar(255) not null,
         title_normalised varchar(255),
