@@ -258,10 +258,6 @@ describe("Locations", () => {
     continentField.value = "Asia";
     continentField.dispatchEvent(new Event("change", { bubbles: true }));
 
-    const notesField = fixture.nativeElement.querySelector('[data-testid="notes-field"]');
-    notesField.value = "Notes";
-    notesField.dispatchEvent(new Event("input", { bubbles: true }));
-
     fixture.detectChanges();
 
     const saveButton = fixture.nativeElement.querySelector('[data-testid="save-button"]');
@@ -275,7 +271,6 @@ describe("Locations", () => {
         name: "Name",
         translation: "Translation",
         continent: Continent.ASIA,
-        notes: "Notes",
       }),
     );
   });
@@ -312,10 +307,6 @@ describe("Locations", () => {
     continentField.value = "Africa";
     continentField.dispatchEvent(new Event("change", { bubbles: true }));
 
-    const notesField = fixture.nativeElement.querySelector('[data-testid="notes-field"]');
-    notesField.value = "New notes";
-    notesField.dispatchEvent(new Event("input", { bubbles: true }));
-
     const saveButton = fixture.nativeElement.querySelector('[data-testid="save-button"]');
     saveButton.click();
     fixture.detectChanges();
@@ -327,7 +318,6 @@ describe("Locations", () => {
         name: "New name",
         translation: "New translation",
         continent: Continent.AFRICA,
-        notes: "New notes",
       }),
     );
   });

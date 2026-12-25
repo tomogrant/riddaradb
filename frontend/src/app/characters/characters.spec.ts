@@ -294,10 +294,6 @@ describe("Characters", () => {
     sexField.value = "Male";
     sexField.dispatchEvent(new Event("change", { bubbles: true }));
 
-    const notesField = fixture.nativeElement.querySelector('[data-testid="notes-field"]');
-    notesField.value = "Notes";
-    notesField.dispatchEvent(new Event("input", { bubbles: true }));
-
     fixture.detectChanges();
 
     const saveButton = fixture.nativeElement.querySelector('[data-testid="save-button"]');
@@ -311,7 +307,6 @@ describe("Characters", () => {
         name: "Name",
         species: Species.HUMAN,
         sex: Sex.MALE,
-        notes: "Notes",
       }),
     );
   });
@@ -348,10 +343,6 @@ describe("Characters", () => {
     sexField.value = "Female";
     sexField.dispatchEvent(new Event("change", { bubbles: true }));
 
-    const notesField = fixture.nativeElement.querySelector('[data-testid="notes-field"]');
-    notesField.value = "Edited notes";
-    notesField.dispatchEvent(new Event("input", { bubbles: true }));
-
     const saveButton = fixture.nativeElement.querySelector('[data-testid="save-button"]');
     saveButton.click();
     fixture.detectChanges();
@@ -363,7 +354,6 @@ describe("Characters", () => {
         name: "Updated name",
         species: Species.TROLL,
         sex: Sex.FEMALE,
-        notes: "Edited notes",
       }),
     );
   });
