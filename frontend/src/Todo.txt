@@ -1,4 +1,6 @@
 TODO
 * Double check italicisation and such for bib page.
 * Consider creating a separate DTO for the sagas all page; other pages don't need the English title or the earliest date. 
+* Change placeholder text, especially of Quill fields. 'Insert text here...' is bad
+* Sort out cache problem. It's not good that route changes don't display fresh data after other users' changes
 

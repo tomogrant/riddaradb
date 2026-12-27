@@ -45,17 +45,28 @@
             </div>
 
             <div class="row mt-4">
+              <div class="col">
+                <ngx-turnstile [siteKey]="siteKey" theme="auto" (resolved)="turnstileToken.setValue($event ?? '')">
+                </ngx-turnstile>
+              </div>
+            </div>
+
+            <div class="row mt-4">
               @if (loginStatus === LoginStatus.UNSUCCESSFUL) {
                 <div class="col-auto" style="color: rgb(210, 74, 74); font-size: 1.1rem">
                   Login attempt unsuccessful
                 </div>
               } @else if (loginStatus === LoginStatus.EXPIRED) {
-                <div class="col-auto" style="color: rgb(210, 74, 74); font-size: 1.1rem">
-                  Login session expired
-                </div>
+                <div class="col-auto" style="color: rgb(210, 74, 74); font-size: 1.1rem"> Login session expired </div>
+              }
+              @else if (loginStatus === LoginStatus.TURNSTILE_UNAVAILABLE) {
+                <div class="col-auto" style="color: rgb(210, 74, 74); font-size: 1.1rem"> Something went wrong. Please try again later.</div>
+              }
+              @else {
+                 <div class="col-auto" style="color: rgb(210, 74, 74); font-size: 1.1rem">  </div>
               }
               <div class="col d-grid gap-2 d-md-flex justify-content-md-end">
-                <button (click)="submit()" data-testid="edit-button" type="button" class="btn btn-outline-success">
+                <button (click)="submit()" data-testid="edit-button" type="button" class="btn btn-outline-success" [disabled]="!turnstileToken.value">
                   Submit
                 </button>
               </div>

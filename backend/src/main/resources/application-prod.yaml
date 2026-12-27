@@ -43,3 +43,7 @@ app:
   motifs:
     max-search-results: ${MAX_MOTIF_SEARCH_RESULTS:200}
     import-motifs-on-startup: ${IMPORT_MOTIFS_ON_STARTUP:true}
+
+cloudflare:
+  turnstile:
+    secret-key: ${TURNSTILE_SECRET_KEY}

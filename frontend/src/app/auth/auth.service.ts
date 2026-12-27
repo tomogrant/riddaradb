@@ -51,11 +51,12 @@ export class AuthService {
     }
   }
 
-  login(username: string, password: string) {
+  login(username: string, password: string, turnstileToken: string) {
     const body = new URLSearchParams();
 
     body.set("username", username);
     body.set("password", password);
+    body.set("cf-turnstile-response", turnstileToken);
 
     return this.httpClient
       .post(`${this.authMain}/login`, body.toString(), {

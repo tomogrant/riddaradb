@@ -1,8 +1,11 @@
 package com.se.riddaradb.auth.security;
 
+import com.se.riddaradb.auth.security.turnstile.TurnstileFilter;
+import com.se.riddaradb.auth.security.turnstile.TurnstileService;
 import com.se.riddaradb.auth.user.Role;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -17,7 +20,9 @@ import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -32,9 +37,30 @@ public class SecurityConfig {
     private boolean locked;
 
     @Bean
+    public RestClient restClient() {
+        return RestClient.builder().build();
+    }
+
+    @Bean
     public AuthenticationManager authenticationManager
             (AuthenticationConfiguration authenticationConfiguration) throws Exception{
         return authenticationConfiguration.getAuthenticationManager();
+    }
+
+    @Bean
+    public TurnstileFilter turnstileFilter(TurnstileService turnstileService) {
+        return new TurnstileFilter(turnstileService);
+    }
+
+    @Bean
+    public FilterRegistrationBean<TurnstileFilter> turnstileFilterRegistration(
+            TurnstileFilter filter) {
+
+        FilterRegistrationBean<TurnstileFilter> registration =
+                new FilterRegistrationBean<>(filter);
+
+        registration.setEnabled(false);
+        return registration;
     }
 
     @Bean
@@ -70,7 +96,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity){
+    public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity, TurnstileFilter turnstileFilter){
 
         final String adminPattern = "/admin/**";
         final String sagaPattern = "/sagas/**";
@@ -201,9 +227,12 @@ public class SecurityConfig {
                             auth.requestMatchers(textPattern).hasRole("ADMINISTRATOR");
                         })
 
-                //Maximum number of sessions
-                .sessionManagement(session ->
-                        session.maximumSessions(1))
+//                //Maximum number of sessions
+//                .sessionManagement(session ->
+//                        session.maximumSessions(1))
+
+                //Will throw
+                .addFilterBefore(turnstileFilter, UsernamePasswordAuthenticationFilter.class)
 
                 //Form login
                 .formLogin(form -> form

@@ -43,6 +43,10 @@ app:
     max-search-results: 200
     import-motifs-on-startup: true
 
+cloudflare:
+  turnstile:
+    secret-key: 1x0000000000000000000000000000000AA
+
 server:
   servlet:
     session:
