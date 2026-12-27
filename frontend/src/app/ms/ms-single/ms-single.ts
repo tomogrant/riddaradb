@@ -393,7 +393,6 @@ export class MsSingle {
     this.loading = true;
     this.msService.postMs(payload).subscribe({
       next: (ms) => {
-        this.msService.invalidateCache();
         this.loading = false;
         this.closeAddEditModal();
         this.activeMs = ms;
@@ -417,7 +416,6 @@ export class MsSingle {
     this.loading = true;
     this.msService.putMs(payload).subscribe({
       next: (ms) => {
-        this.msService.invalidateCache();
         this.loading = false;
         this.closeAddEditModal();
         this.activeMs = ms;
@@ -441,7 +439,6 @@ export class MsSingle {
     if (this.activeMs.id) {
       this.msService.deleteMs(this.activeMs.id).subscribe({
         next: () => {
-          this.msService.invalidateCache();
           this.navigateToMsAllPage();
         },
         error: (err) => console.log("problem with deleting: " + JSON.stringify(err)),

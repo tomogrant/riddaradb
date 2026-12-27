@@ -9,28 +9,16 @@ import { Observable, catchError, shareReplay, tap, throwError } from "rxjs";
 export class BibService {
   private bibMain = "/api/bibentries";
   private httpClient = inject(HttpClient);
-  private bibEntries?: Observable<IBib[]>;
-
-  invalidateCache() {
-    this.bibEntries = undefined;
-  }
 
   //GET ALL BIB ENTRIES
   getBibEntries(): Observable<IBib[]> {
-    if (!this.bibEntries) {
-      console.log("LOADING BIB ENTRIES");
-      //Gets an observable of type IBib[]. Can be accessed and subscribed to by other classes to access data.
-      this.bibEntries = this.httpClient.get<IBib[]>(`${this.bibMain}/getbibentries`).pipe(
-        tap(data => console.log("All bib data got: " + JSON.stringify(data))),
-        catchError((err) => {
-          this.invalidateCache();
-          return this.errorHandler(err);
-        }),
-        shareReplay({ bufferSize: 1, refCount: false }),
-      );
-    }
-
-    return this.bibEntries;
+    //Gets an observable of type IBib[]. Can be accessed and subscribed to by other classes to access data.
+    return this.httpClient.get<IBib[]>(`${this.bibMain}/getbibentries`).pipe(
+      tap((data) => console.log("All bib data got: " + JSON.stringify(data))),
+      catchError((err) => {
+        return this.errorHandler(err);
+      }),
+    );
   }
 
   //GET BIB ENTRY BY ID

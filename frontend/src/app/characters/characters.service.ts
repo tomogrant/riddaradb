@@ -11,42 +11,23 @@ import { ICharacterName } from "./ICharacterName";
 export class CharactersService {
   private characterMain = "/api/characters";
   private httpClient = inject(HttpClient);
-  private characters?: Observable<ICharacter[]>;
-  private characterNames?: Observable<ICharacterName[]>;
-
-  invalidateCache() {
-    this.characters = undefined;
-    this.characterNames = undefined;
-  }
 
   getCharacters(): Observable<ICharacter[]> {
-    if (!this.characters) {
-      this.characters = this.httpClient.get<ICharacter[]>(`${this.characterMain}/getcharacters`).pipe(
-        tap((data) => console.log("All character data got: " + JSON.stringify(data))),
-        catchError((err) => {
-          this.invalidateCache();
-          return this.errorHandler(err);
-        }),
-        shareReplay({ bufferSize: 1, refCount: false }),
-      );
-    }
-
-    return this.characters;
+    return this.httpClient.get<ICharacter[]>(`${this.characterMain}/getcharacters`).pipe(
+      tap((data) => console.log("All character data got: " + JSON.stringify(data))),
+      catchError((err) => {
+        return this.errorHandler(err);
+      }),
+    );
   }
 
   getCharacterNames(): Observable<ICharacterName[]> {
-    if (!this.characterNames) {
-      this.characterNames = this.httpClient.get<ICharacterName[]>(`${this.characterMain}/getcharacternames`).pipe(
-        tap((data) => console.log("All character name data got: " + JSON.stringify(data))),
-        catchError((err) => {
-          this.invalidateCache();
-          return this.errorHandler(err);
-        }),
-        shareReplay({ bufferSize: 1, refCount: false }),
-      );
-    }
-
-    return this.characterNames;
+    return this.httpClient.get<ICharacterName[]>(`${this.characterMain}/getcharacternames`).pipe(
+      tap((data) => console.log("All character name data got: " + JSON.stringify(data))),
+      catchError((err) => {
+        return this.errorHandler(err);
+      }),
+    );
   }
 
   getCharacterById(id: number): Observable<ICharacter> {

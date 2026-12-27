@@ -3,19 +3,12 @@ import { PageHeader } from "../page-header/page-header";
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from "@angular/forms";
 import { AuthService } from "./auth.service";
 import { ActivatedRoute, Router } from "@angular/router";
-import { NgxTurnstileComponent } from "ngx-turnstile";
+import { NgxTurnstileComponent, NgxTurnstileFormsModule } from "ngx-turnstile";
 import { HttpErrorResponse } from "@angular/common/http";
-
-enum LoginStatus {
-  OK = "OK",
-  EXPIRED = "EXPIRED",
-  UNSUCCESSFUL = "UNSUCCESSFUL",
-  TURNSTILE_UNAVAILABLE = "TURNSTILE_UNAVAILABLE",
-}
 
 @Component({
   selector: "app-login",
-  imports: [PageHeader, ReactiveFormsModule, NgxTurnstileComponent],
+  imports: [PageHeader, ReactiveFormsModule, NgxTurnstileComponent, NgxTurnstileFormsModule],
   templateUrl: "./login.html",
   styleUrl: "./login.css",
 })
@@ -42,13 +35,12 @@ export class Login {
     return this.loginForm.get("turnstileToken") as FormControl;
   }
 
+  protected errorMessage: string = "";
+
   protected siteKey: string = "0x4AAAAAAHCFrSGerRTmiuC4"
 
   //Turnstile test key
   //protected siteKey: string = "1x00000000000000000000AA";
-
-  protected loginStatus: LoginStatus = LoginStatus.OK;
-  protected readonly LoginStatus = LoginStatus;
 
   protected showValidationErrors: boolean = false;
 
@@ -57,7 +49,7 @@ export class Login {
 
     this.route.fragment.subscribe((frag) => {
       if (frag === "expired") {
-        this.loginStatus = LoginStatus.EXPIRED;
+        this.errorMessage = "Your session has expired";
       }
     });
   }
@@ -69,7 +61,6 @@ export class Login {
   protected submit() {
     if (!this.turnstileToken.value) return;
     this.showValidationErrors = false;
-    this.loginStatus = LoginStatus.OK;
     this.username.updateValueAndValidity();
     this.password.updateValueAndValidity();
     this.turnstileToken.updateValueAndValidity();
@@ -79,15 +70,18 @@ export class Login {
     } else {
       this.authService.login(this.username.value, this.password.value, this.turnstileToken.value).subscribe({
         next: () => {
+          this.turnstileToken.reset();
           this.redirectToHome();
         },
         error: (e: HttpErrorResponse) => {
           this.turnstileToken.reset();
 
           if (e.status === 503) {
-            this.loginStatus = LoginStatus.TURNSTILE_UNAVAILABLE;
+            this.errorMessage = "Something went wrong. Try again later";
+          } else if (e.status === 429) {
+            this.errorMessage = "Too many unsuccessful attempts"
           } else {
-            this.loginStatus = LoginStatus.UNSUCCESSFUL;
+            this.errorMessage = "Login attempt unsuccessful";
           }
         },
       });

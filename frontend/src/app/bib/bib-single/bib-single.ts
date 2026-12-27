@@ -712,7 +712,6 @@ export class BibSingle {
     this.fillBibDto();
     this.bibService.postBib(this.activeBib).subscribe({
       next: (receivedBib) => {
-        this.bibService.invalidateCache();
         this.loading = false;
         this.closeAddEditModal();
         console.log("bib posted: " + receivedBib);
@@ -732,7 +731,6 @@ export class BibSingle {
     this.fillBibDto();
     this.bibService.putBib(this.activeBib).subscribe({
       next: (receivedBib) => {
-        this.bibService.invalidateCache();
         this.loading = false;
         this.closeAddEditModal();
         console.log("bibliography entry updated; sagas got from backend: " + receivedBib.sagaIds);
@@ -755,7 +753,6 @@ export class BibSingle {
     if (this.activeBib.id != null) {
       this.bibService.deleteBib(this.activeBib.id).subscribe({
         next: () => {
-          this.bibService.invalidateCache();
           this.navigateToBibAllPage();
         },
         error: (err) => console.log("problem with deleting: " + JSON.stringify(err)),

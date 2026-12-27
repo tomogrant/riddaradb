@@ -57,9 +57,7 @@ export class MotifStore {
 
     this.$initialising.set(true);
 
-    if (!this.motifService.motifCacheValid) {
-      await this.getRootMotifs();
-    }
+    await this.getRootMotifs();
     await this.getSagaTitles();
 
     this.$pinnedNodes.set(await this.retrievePinnedNodesFromLocalStorage());
@@ -522,7 +520,6 @@ export class MotifStore {
     this.$requestLoading.set(true);
     this.motifService.postMotif(newMotifNode).subscribe({
       next: (postedMotif) => {
-        this.motifService.invalidateCache();
         this.$requestLoading.set(false);
         this.motifModalService.closeModal();
         console.log("motif posted: " + postedMotif);
@@ -538,11 +535,13 @@ export class MotifStore {
           if (this.$searchActive()) {
             this.$visibleNodes().add(postedMotif.id!);
             const normalisedSearchTerm = normaliseText(this.$searchTerm());
-            if (normaliseText(postedMotif.motifCode).includes(normalisedSearchTerm) ||
-                normaliseText(postedMotif.motifName).includes(normalisedSearchTerm) ||
-                normaliseText(postedMotif.description).includes(normalisedSearchTerm)){
-                  this.$resultNodes().add(postedMotif.id!);
-                }
+            if (
+              normaliseText(postedMotif.motifCode).includes(normalisedSearchTerm) ||
+              normaliseText(postedMotif.motifName).includes(normalisedSearchTerm) ||
+              normaliseText(postedMotif.description).includes(normalisedSearchTerm)
+            ) {
+              this.$resultNodes().add(postedMotif.id!);
+            }
           }
         } else {
           this.addNewRootMotif(postedMotif);
@@ -559,7 +558,6 @@ export class MotifStore {
     this.$requestLoading.set(true);
     this.motifService.updateMotif(updatedMotifNode).subscribe({
       next: (updatedMotif) => {
-        this.motifService.invalidateCache();
         this.$requestLoading.set(false);
         this.motifModalService.closeModal();
         //Retain children after edit. Children are not returned by backend API
@@ -653,7 +651,6 @@ export class MotifStore {
     console.log("deleting motif " + id);
     this.motifService.deleteMotif(id).subscribe({
       next: () => {
-        this.motifService.invalidateCache();
         this.removePinnedNode(id);
       },
       error: (err) => console.log("Error deleting motif node: " + JSON.stringify(err.error)),

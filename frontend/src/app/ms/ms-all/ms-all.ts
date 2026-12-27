@@ -297,7 +297,6 @@ export class MsAll {
     this.loading = true;
     this.msService.postMsRepository(this.repositoryDto).subscribe({
       next: (repo) => {
-        this.msService.invalidateCache();
         this.loading = false;
         this.closeAddEditModal();
         console.log("Saved successfully: " + repo);
@@ -356,7 +355,6 @@ export class MsAll {
     this.loading = true;
     this.msService.putMsRepository(this.repositoryDto).subscribe({
       next: (repo) => {
-        this.msService.invalidateCache();
         this.loading = false;
         this.closeAddEditModal();
         console.log("Updated successfully! " + repo);
@@ -382,7 +380,6 @@ export class MsAll {
   protected deleteMsRepository() {
     this.msService.deleteMsRepository(this.repoToDelete).subscribe({
       next: () => {
-        this.msService.invalidateCache();
         var repoIndex = this.repositoriesVm.findIndex((repoVm) => repoVm.id == this.repoToDelete);
         console.log("Repo index: " + repoIndex);
         this.repositoriesVm.splice(repoIndex, 1);

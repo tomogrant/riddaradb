@@ -642,7 +642,6 @@ export class Characters implements OnInit {
     this.loading = true;
     this.charactersService.postCharacter(this.character).subscribe({
       next: (character) => {
-        this.charactersService.invalidateCache();
         this.loading = false;
         this.closeAddEditModal();
         console.log("Saved successfully: " + JSON.stringify(character));
@@ -667,7 +666,6 @@ export class Characters implements OnInit {
     this.loading = true;
     this.charactersService.putCharacter(this.character).subscribe({
       next: (character) => {
-        this.charactersService.invalidateCache();
         this.loading = false;
         this.closeAddEditModal();
         console.log("Updated successfully: " + JSON.stringify(character));
@@ -697,7 +695,6 @@ export class Characters implements OnInit {
 
     this.charactersService.deleteCharacter(this.characterToDelete).subscribe({
       next: () => {
-        this.charactersService.invalidateCache();
         const deletedCharacterIndex = this.$characters().findIndex((char) => char.id === this.characterToDelete);
         if (deletedCharacterIndex >= 0) {
           this.$characters.update((current) => {

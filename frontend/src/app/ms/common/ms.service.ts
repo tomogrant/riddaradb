@@ -2,7 +2,6 @@ import { HttpClient, HttpErrorResponse } from "@angular/common/http";
 import { inject, Injectable } from "@angular/core";
 import { Observable, catchError, shareReplay, tap, throwError } from "rxjs";
 import { IMs } from "./IMs";
-import { IMsRepositoryVm } from "./IMsRepositoryVm";
 import { IMsRepositoryDto } from "./IMsRepositoryDto";
 
 @Injectable({
@@ -12,28 +11,15 @@ export class MsService {
   private msMain = "/api/ms";
   private msRepoMain = "/api/msrepository";
   private httpClient = inject(HttpClient);
-  private msRepos?: Observable<IMsRepositoryDto[]>;
-  private mss?: Observable<IMs[]>;
-
-  invalidateCache() {
-    this.msRepos = undefined;
-    this.mss = undefined;
-  }
 
   //GET MS REPOSITORIES
   getMsRepositories(): Observable<IMsRepositoryDto[]> {
-    if (!this.msRepos) {
-      this.msRepos = this.httpClient.get<IMsRepositoryDto[]>(`${this.msRepoMain}/getmsrepositories`).pipe(
-        tap((data) => console.log("All MS repository data got: " + JSON.stringify(data))),
-        catchError((err) => {
-          this.invalidateCache();
-          return this.errorHandler(err);
-        }),
-        shareReplay({ bufferSize: 1, refCount: false }),
-      );
-    }
-
-    return this.msRepos;
+    return this.httpClient.get<IMsRepositoryDto[]>(`${this.msRepoMain}/getmsrepositories`).pipe(
+      tap((data) => console.log("All MS repository data got: " + JSON.stringify(data))),
+      catchError((err) => {
+        return this.errorHandler(err);
+      }),
+    );
   }
 
   //GET MS REPOSITORY BY ID
@@ -72,18 +58,12 @@ export class MsService {
 
   //GET ALL MS ENTRIES
   getMsEntries(): Observable<IMs[]> {
-    if (!this.mss) {
-      this.mss = this.httpClient.get<IMs[]>(`${this.msMain}/getmsentries`).pipe(
-        tap((data) => console.log("All MS data got: " + JSON.stringify(data))),
-        catchError((err) => {
-          this.invalidateCache();
-          return this.errorHandler(err);
-        }),
-        shareReplay({ bufferSize: 1, refCount: false }),
-      );
-    }
-
-    return this.mss;
+    return this.httpClient.get<IMs[]>(`${this.msMain}/getmsentries`).pipe(
+      tap((data) => console.log("All MS data got: " + JSON.stringify(data))),
+      catchError((err) => {
+        return this.errorHandler(err);
+      }),
+    );
   }
 
   //GET MS ENTRY BY ID

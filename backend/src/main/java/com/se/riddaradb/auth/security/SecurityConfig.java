@@ -1,5 +1,7 @@
 package com.se.riddaradb.auth.security;
 
+import com.se.riddaradb.auth.security.limiting.LoginLimitFilter;
+import com.se.riddaradb.auth.security.limiting.LoginLimitService;
 import com.se.riddaradb.auth.security.turnstile.TurnstileFilter;
 import com.se.riddaradb.auth.security.turnstile.TurnstileService;
 import com.se.riddaradb.auth.user.Role;
@@ -9,6 +11,7 @@ import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -27,6 +30,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.time.Duration;
 import java.util.List;
 
 @Configuration
@@ -38,13 +42,37 @@ public class SecurityConfig {
 
     @Bean
     public RestClient restClient() {
-        return RestClient.builder().build();
+        SimpleClientHttpRequestFactory requestFactory =
+                new SimpleClientHttpRequestFactory();
+
+        requestFactory.setConnectTimeout(Duration.ofSeconds(2));
+        requestFactory.setReadTimeout(Duration.ofSeconds(3));
+
+        return RestClient.builder()
+                .requestFactory(requestFactory)
+                .build();
     }
 
     @Bean
     public AuthenticationManager authenticationManager
             (AuthenticationConfiguration authenticationConfiguration) throws Exception{
         return authenticationConfiguration.getAuthenticationManager();
+    }
+
+    @Bean
+    public LoginLimitFilter loginLimitFilter(LoginLimitService loginLimitService) {
+        return new LoginLimitFilter(loginLimitService);
+    }
+
+    @Bean
+    public FilterRegistrationBean<LoginLimitFilter> loginLimitFilterRegistration(
+            LoginLimitFilter filter) {
+
+        FilterRegistrationBean<LoginLimitFilter> registration =
+                new FilterRegistrationBean<>(filter);
+
+        registration.setEnabled(false);
+        return registration;
     }
 
     @Bean
@@ -96,7 +124,12 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity, TurnstileFilter turnstileFilter){
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity httpSecurity,
+            LoginLimitFilter loginLimitFilter,
+            LoginLimitService loginLimitService,
+            TurnstileFilter turnstileFilter
+    ){
 
         final String adminPattern = "/admin/**";
         final String sagaPattern = "/sagas/**";
@@ -227,37 +260,39 @@ public class SecurityConfig {
                             auth.requestMatchers(textPattern).hasRole("ADMINISTRATOR");
                         })
 
-//                //Maximum number of sessions
-//                .sessionManagement(session ->
-//                        session.maximumSessions(1))
+        //                //Maximum number of sessions
+        //                .sessionManagement(session ->
+        //                        session.maximumSessions(1))
 
-                //Will throw
-                .addFilterBefore(turnstileFilter, UsernamePasswordAuthenticationFilter.class)
+                        .addFilterBefore(turnstileFilter, UsernamePasswordAuthenticationFilter.class)
+                        .addFilterBefore(loginLimitFilter, TurnstileFilter.class)
 
-                //Form login
-                .formLogin(form -> form
-                        .loginProcessingUrl("/auth/login")
-                        .successHandler(((request, response, authentication) ->
-                                response.setStatus(HttpServletResponse.SC_NO_CONTENT)))
-                        .failureHandler(((request, response, exception) ->
-                                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED)))
+                        .formLogin(form -> form
+                                .loginProcessingUrl("/auth/login")
+                                .successHandler((request, response, authentication) ->
+                                {
+                                    loginLimitService.resetAttempts(authentication.getName());
+                                    response.setStatus(HttpServletResponse.SC_NO_CONTENT);
+                                })
+                                .failureHandler((request, response, exception) ->
+                                {
+                                    loginLimitService.recordFailedAttempt(request.getParameter("username"));
+                                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                                })
                 )
-
-                //Log out endpoint
-                .logout(logout -> logout
-                        .logoutUrl("/auth/logout")
-                        .invalidateHttpSession(true)
-                        .clearAuthentication((true))
-                        .logoutSuccessHandler(
-                                (request, response, authentication) ->
-                                response.setStatus(HttpServletResponse.SC_NO_CONTENT))
+                        .logout(logout -> logout
+                                .logoutUrl("/auth/logout")
+                                .invalidateHttpSession(true)
+                                .clearAuthentication((true))
+                                .logoutSuccessHandler(
+                                        (request, response, authentication) ->
+                                                response.setStatus(HttpServletResponse.SC_NO_CONTENT))
                 )
-
-                // Spring Security normally reroutes unauthenticated requests to Spring's own login page.
-                // Instead, we want to just send a HTTP response
-                .exceptionHandling(e -> e
-                        .authenticationEntryPoint((request, response, authException) ->
-                                response.sendError(HttpServletResponse.SC_UNAUTHORIZED))
+                        // Spring Security normally reroutes unauthenticated requests to Spring's own login page.
+                        // Instead, we want to just send a HTTP response
+                        .exceptionHandling(e -> e
+                                .authenticationEntryPoint((request, response, authException) ->
+                                        response.sendError(HttpServletResponse.SC_UNAUTHORIZED))
                 );
 
         return httpSecurity.build();

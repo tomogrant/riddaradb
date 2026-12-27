@@ -618,7 +618,6 @@ export class Locations implements OnInit {
     this.loading = true;
     this.locationsService.postLocation(this.location).subscribe({
       next: (location) => {
-        this.locationsService.invalidateCache();
         this.loading = false;
         this.closeAddEditModal();
         console.log("Saved successfully: " + JSON.stringify(location));
@@ -643,7 +642,6 @@ export class Locations implements OnInit {
     this.loading = true;
     this.locationsService.putLocation(this.location).subscribe({
       next: (location) => {
-        this.locationsService.invalidateCache();
         this.loading = false;
         this.closeAddEditModal();
         console.log("Updated successfully: " + JSON.stringify(location));
@@ -673,7 +671,6 @@ export class Locations implements OnInit {
 
     this.locationsService.deleteLocation(this.locationToDelete).subscribe({
       next: () => {
-        this.locationsService.invalidateCache();
         const deletedLocationIndex = this.$locations().findIndex((loc) => loc.id === this.locationToDelete);
         if (deletedLocationIndex >= 0) {
           this.$locations.update((current) => {

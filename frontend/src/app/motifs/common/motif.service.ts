@@ -9,16 +9,7 @@ import { IMotifSearchResult } from "./IMotifSearchResult";
 })
 export class MotifService {
   private httpClient = inject(HttpClient);
-  private rootMotifs?: Observable<IMotif[]>;
   private motifMain = "/api/motifs";
-
-  get motifCacheValid(): boolean {
-    return this.rootMotifs !== undefined;
-  }
-
-  invalidateCache(){
-    this.rootMotifs = undefined;
-  }
 
   //CREATE MOTIF
   postMotif(motif: IMotif): Observable<IMotif> {
@@ -46,17 +37,12 @@ export class MotifService {
 
   //READ ROOT MOTIFS
   getRootMotifs(): Observable<IMotif[]> {
-    if (!this.rootMotifs) {
-      this.rootMotifs = this.httpClient.get<IMotif[]>(`${this.motifMain}/getrootmotifs`).pipe(
+      return this.httpClient.get<IMotif[]>(`${this.motifMain}/getrootmotifs`).pipe(
         tap((motifs) => console.log("Root motifs returned: " + JSON.stringify(motifs))),
         catchError((err) => {
-          this.invalidateCache();
           return this.errorHandler(err);
         }),
-        shareReplay({bufferSize: 1, refCount: false})
       );
-    }
-    return this.rootMotifs;
   }
 
   //READ CHILD MOTIFS

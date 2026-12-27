@@ -687,7 +687,6 @@ export class SagaSingle implements OnInit {
     if (this.sagaEntry.id) {
       this.sagasService.deleteSaga(this.sagaEntry.id).subscribe({
         next: () => {
-          this.sagasService.invalidateCache();
           this.router.navigate([`sagas`]);
         },
         error: (err) => {
@@ -924,7 +923,6 @@ export class SagaSingle implements OnInit {
     this.sagaEntry.published ? (this.publishLoading = true) : (this.saveAsDraftLoading = true);
     this.sagasService.postSaga(this.sagaMapper.mapSagaVmToRequestDto(this.sagaEntry)).subscribe({
       next: (receivedSaga) => {
-        this.sagasService.invalidateCache();
         this.saveAsDraftLoading = false;
         this.publishLoading = false;
         this.navigateToSagasSinglePage(receivedSaga.id);
@@ -945,7 +943,6 @@ export class SagaSingle implements OnInit {
 
     this.sagasService.putSaga(this.sagaMapper.mapSagaVmToRequestDto(this.sagaEntry)).subscribe({
       next: (receivedSaga) => {
-        this.sagasService.invalidateCache();
         this.saveAsDraftLoading = false;
         this.publishLoading = false;
         this.closeAddEditModal();

@@ -10,44 +10,24 @@ import { ILocationName } from "./ILocationName";
 })
 export class LocationsService {
   private locationMain = "/api/locations";
-  private locations?: Observable<ILocation[]>;
-  private locationNames?: Observable<ILocationName[]>;
-
   private httpClient = inject(HttpClient);
 
-  invalidateCache() {
-    this.locations = undefined;
-    this.locationNames = undefined;
-  }
-
   getLocations(): Observable<ILocation[]> {
-    if (!this.locations) {
-      this.locations = this.httpClient.get<ILocation[]>(`${this.locationMain}/getlocations`).pipe(
-        tap((data) => console.log("All location data got: " + JSON.stringify(data))),
-        catchError((err) => {
-          this.invalidateCache();
-          return this.errorHandler(err);
-        }),
-        shareReplay({ bufferSize: 1, refCount: false }),
-      );
-    }
-
-    return this.locations;
+    return this.httpClient.get<ILocation[]>(`${this.locationMain}/getlocations`).pipe(
+      tap((data) => console.log("All location data got: " + JSON.stringify(data))),
+      catchError((err) => {
+        return this.errorHandler(err);
+      }),
+    );
   }
 
   getLocationNames(): Observable<ILocationName[]> {
-    if (!this.locationNames) {
-      this.locationNames = this.httpClient.get<ILocationName[]>(`${this.locationMain}/getlocationnames`).pipe(
-        tap((data) => console.log("All location name data got: " + JSON.stringify(data))),
-        catchError((err) => {
-          this.invalidateCache();
-          return this.errorHandler(err);
-        }),
-        shareReplay({ bufferSize: 1, refCount: false }),
-      );
-    }
-
-    return this.locationNames;
+    return this.httpClient.get<ILocationName[]>(`${this.locationMain}/getlocationnames`).pipe(
+      tap((data) => console.log("All location name data got: " + JSON.stringify(data))),
+      catchError((err) => {
+        return this.errorHandler(err);
+      }),
+    );
   }
 
   getLocationById(id: number): Observable<ILocation> {

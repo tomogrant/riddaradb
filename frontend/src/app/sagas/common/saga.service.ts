@@ -13,14 +13,7 @@ import { ISagaTitleDto } from "./ISagaTitleDto";
 export class SagaService {
   private sagasMain = "/api/sagas";
   private sagaVersionsMain = "/api/sagaversions";
-  private sagaTitles?: Observable<ISagaTitleDto[]>;
-  private sagaVersionTitles?: Observable<ISagaVersionTitleDto[]>;
   private httpClient = inject(HttpClient);
-
-  invalidateCache() {
-    this.sagaTitles = undefined;
-    this.sagaVersionTitles = undefined;
-  }
 
   //SAGAS
 
@@ -51,18 +44,12 @@ export class SagaService {
   }
 
   getSagaTitles(): Observable<ISagaTitleDto[]> {
-    if (!this.sagaTitles) {
-      this.sagaTitles = this.httpClient.get<ISagaTitleDto[]>(`${this.sagasMain}/getsagatitles`).pipe(
-        tap((data) => console.log("All saga title data got: " + JSON.stringify(data))),
-        catchError((err) => {
-          this.invalidateCache();
-          return this.errorHandler(err);
-        }),
-        shareReplay({ bufferSize: 1, refCount: false }),
-      );
-    }
-
-    return this.sagaTitles;
+    return this.httpClient.get<ISagaTitleDto[]>(`${this.sagasMain}/getsagatitles`).pipe(
+      tap((data) => console.log("All saga title data got: " + JSON.stringify(data))),
+      catchError((err) => {
+        return this.errorHandler(err);
+      }),
+    );
   }
 
   //UPDATE SAGA DTO
@@ -98,20 +85,12 @@ export class SagaService {
   }
 
   getSagaVersionTitles(): Observable<ISagaVersionTitleDto[]> {
-    if (!this.sagaVersionTitles) {
-      this.sagaVersionTitles = this.httpClient
-        .get<ISagaVersionTitleDto[]>(`${this.sagaVersionsMain}/getsagaversiontitles`)
-        .pipe(
-          tap(data => console.log("All saga version title data got: " + JSON.stringify(data))),
-          catchError(err => {
-            this.invalidateCache();
-            return this.errorHandler(err);
-          }),
-          shareReplay({bufferSize: 1, refCount: false})
-        );
-    }
-
-    return this.sagaVersionTitles;
+    return this.httpClient.get<ISagaVersionTitleDto[]>(`${this.sagaVersionsMain}/getsagaversiontitles`).pipe(
+      tap((data) => console.log("All saga version title data got: " + JSON.stringify(data))),
+      catchError((err) => {
+        return this.errorHandler(err);
+      }),
+    );
   }
 
   private errorHandler(error: HttpErrorResponse) {
