@@ -32,6 +32,8 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       
       SITE_LOCKED: ${SITE_LOCKED}
+      
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY}
     depends_on:
       postgres:
         condition: service_healthy
