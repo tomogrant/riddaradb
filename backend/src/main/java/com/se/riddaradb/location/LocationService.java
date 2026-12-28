@@ -1,5 +1,7 @@
 package com.se.riddaradb.location;
 
+import com.se.riddaradb.audit.Action;
+import com.se.riddaradb.audit.AuditService;
 import com.se.riddaradb.character.CharacterRepository;
 import com.se.riddaradb.exceptions.ResourceNotFoundException;
 import com.se.riddaradb.sagaversion.SagaVersionEntity;
@@ -23,17 +25,22 @@ public class LocationService {
     final CharacterRepository characterRepository;
     final LocationMapper locationMapper;
     final LocationCharacterRepository locationCharacterRepository;
+    final AuditService auditService;
+
+    private final String ENTITY_NAME = "LOCATION";
 
     public LocationService(LocationRepository locationRepository,
                            SagaVersionRepository sagaVersionRepository,
                            CharacterRepository characterRepository,
                            LocationMapper locationMapper,
-                           LocationCharacterRepository locationCharacterRepository) {
+                           LocationCharacterRepository locationCharacterRepository,
+                           AuditService auditService) {
         this.locationRepository = locationRepository;
         this.sagaVersionRepository = sagaVersionRepository;
         this.characterRepository = characterRepository;
         this.locationMapper = locationMapper;
         this.locationCharacterRepository = locationCharacterRepository;
+        this.auditService = auditService;
     }
 
     public Collection<LocationDto> getLocationEntries(){
@@ -74,7 +81,9 @@ public class LocationService {
             sagaVersionRepository.findById(id).ifPresent(sagaVersion -> sagaVersion.addLocation(locationEntity));
         }
 
-        return locationMapper.mapToDto(locationRepository.save(locationEntity));
+        LocationDto locationToReturn = locationMapper.mapToDto(locationRepository.save(locationEntity));
+        auditService.logCrudEvent(Action.CREATE, ENTITY_NAME, locationToReturn.getName(), locationToReturn.getId());
+        return locationToReturn;
     }
 
     public LocationDto updateLocationEntry(LocationDto locationDto){
@@ -90,8 +99,9 @@ public class LocationService {
         updateCharacters(locationEntity, locationDto);
         updateSagaVersions(locationEntity, locationDto);
 
-
-        return locationMapper.mapToDto(locationRepository.save(locationEntity));
+        LocationDto locationToReturn = locationMapper.mapToDto(locationRepository.save(locationEntity));
+        auditService.logCrudEvent(Action.UPDATE, ENTITY_NAME, locationToReturn.getName(), locationToReturn.getId());
+        return locationToReturn;
     }
 
 
@@ -163,6 +173,7 @@ public class LocationService {
             };
 
             locationRepository.delete(locationEntity);
+            auditService.logCrudEvent(Action.DELETE, ENTITY_NAME, locationEntity.getName(), locationEntity.getId());
         });
     }
 

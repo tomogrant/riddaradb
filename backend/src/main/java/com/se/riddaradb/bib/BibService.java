@@ -1,5 +1,7 @@
 package com.se.riddaradb.bib;
 
+import com.se.riddaradb.audit.Action;
+import com.se.riddaradb.audit.AuditService;
 import com.se.riddaradb.exceptions.ResourceNotFoundException;
 import com.se.riddaradb.saga.SagaEntity;
 import com.se.riddaradb.saga.SagaRepository;
@@ -17,11 +19,15 @@ public class BibService {
     final BibRepository bibRepository;
     final SagaRepository sagaRepository;
     final BibMapper bibMapper;
+    final AuditService auditService;
 
-    public BibService(BibRepository bibRepository, SagaRepository sagaRepository, BibMapper bibMapper) {
+    private final String ENTITY_NAME = "BIB";
+
+    public BibService(BibRepository bibRepository, SagaRepository sagaRepository, BibMapper bibMapper, AuditService auditService) {
         this.bibRepository = bibRepository;
         this.sagaRepository = sagaRepository;
         this.bibMapper = bibMapper;
+        this.auditService = auditService;
     }
 
     public Collection<BibDto> getBibEntries(){
@@ -44,8 +50,11 @@ public class BibService {
             sagaRepository.findById(sagaId).ifPresent(saga -> saga.addBib(bibEntity));
         }
 
-        return bibMapper.mapToDto(bibRepository.save(bibEntity));
+        BibDto bibToReturn = bibMapper.mapToDto(bibRepository.save(bibEntity));
+        auditService.logCrudEvent(Action.CREATE, ENTITY_NAME, bibToReturn.getTitle(), bibToReturn.getId());
+        return bibToReturn;
     }
+
     public BibDto updateBibEntry(BibDto bibDto){
 
         BibEntity bibEntity = bibRepository.findById(bibDto.getId()).orElseThrow(() ->
@@ -54,7 +63,9 @@ public class BibService {
         updateBibEntity(bibEntity, bibDto);
         updateSagas(bibEntity, bibDto);
 
-        return bibMapper.mapToDto(bibRepository.save(bibEntity));
+        BibDto bibToReturn = bibMapper.mapToDto(bibRepository.save(bibEntity));
+        auditService.logCrudEvent(Action.UPDATE, ENTITY_NAME, bibToReturn.getTitle(), bibToReturn.getId());
+        return bibToReturn;
     }
 
     public void deleteBibEntryById(int id){
@@ -65,6 +76,7 @@ public class BibService {
             }
 
             bibRepository.delete(bibEntity);
+            auditService.logCrudEvent(Action.DELETE, ENTITY_NAME, bibEntity.getTitle(), bibEntity.getId());
         });
     }
 

@@ -388,7 +388,7 @@
                   class="quill-editor"
                   formControlName="title"
                   id="bib-title-quill"
-                  placeholder=""
+                  placeholder="Insert title..."
                   [maxLength]="255"
                   data-testid="title-field"
                   [class.invalid-input]="editFormConfig.requireTitle && title.invalid && showValidationErrors"
@@ -711,6 +711,7 @@
               <quill-editor
                 class="quill-editor"
                 formControlName="description"
+                placeholder="Insert description..."
                 id="bib-description"
                 [maxLength]="50000"
                 [formats]="['italic', 'bold', 'underline', 'header', 'list', 'script']"

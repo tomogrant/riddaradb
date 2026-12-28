@@ -1,5 +1,7 @@
 package com.se.riddaradb.ms;
 
+import com.se.riddaradb.audit.Action;
+import com.se.riddaradb.audit.AuditService;
 import com.se.riddaradb.exceptions.ResourceNotFoundException;
 import com.se.riddaradb.saga.SagaMsEntity;
 import com.se.riddaradb.saga.SagaMsRepository;
@@ -23,13 +25,22 @@ public class MsService {
     final SagaMsRepository sagaMsRepository;
     final MsRepositoryRepository msRepositoryRepository;
     final MsMapper msMapper;
+    final AuditService auditService;
 
-    public MsService(MsRepository msRepository, SagaRepository sagaRepository, SagaMsRepository sagaMsRepository, MsRepositoryRepository msRepositoryRepository, MsMapper msMapper) {
+    private final String ENTITY_NAME = "MS REPOSITORY";
+
+    public MsService(MsRepository msRepository,
+                     SagaRepository sagaRepository,
+                     SagaMsRepository sagaMsRepository,
+                     MsRepositoryRepository msRepositoryRepository,
+                     MsMapper msMapper,
+                     AuditService auditService) {
         this.msRepository = msRepository;
         this.sagaRepository = sagaRepository;
         this.sagaMsRepository = sagaMsRepository;
         this.msRepositoryRepository = msRepositoryRepository;
         this.msMapper = msMapper;
+        this.auditService = auditService;
     }
 
     public Collection<MsDto> getMsEntries(){
@@ -67,7 +78,9 @@ public class MsService {
 
         updateSaga(msEntity, msDto);
 
-        return msMapper.mapToDto(msEntity);
+        MsDto msToReturn = msMapper.mapToDto(msEntity);
+        auditService.logCrudEvent(Action.UPDATE, ENTITY_NAME, msToReturn.getShelfmark(), msToReturn.getId());
+        return msToReturn;
     }
 
     public MsDto saveMsEntry(MsDto msDto){
@@ -81,7 +94,9 @@ public class MsService {
             msRepositoryRepository.findById(msDto.getMsRepositoryId()).ifPresent(msRepoRepo -> msRepoRepo.addMs(msEntity));
         }
 
-        return msMapper.mapToDto(msRepository.save(msEntity));
+        MsDto msToReturn = msMapper.mapToDto(msRepository.save(msEntity));
+        auditService.logCrudEvent(Action.CREATE, ENTITY_NAME, msToReturn.getShelfmark(), msToReturn.getId());
+        return msToReturn;
     }
 
     void updateSaga(MsEntity msEntity, MsDto msDto){
@@ -134,6 +149,7 @@ public class MsService {
             }
 
             msRepository.delete(ms);
+            auditService.logCrudEvent(Action.DELETE, ENTITY_NAME, ms.getShelfmark(), ms.getId());
         });
     }
 

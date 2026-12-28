@@ -1,5 +1,7 @@
 package com.se.riddaradb.ms;
 
+import com.se.riddaradb.audit.Action;
+import com.se.riddaradb.audit.AuditService;
 import com.se.riddaradb.exceptions.ResourceNotFoundException;
 import com.se.riddaradb.saga.SagaMsEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -19,11 +21,18 @@ public class MsRepositoryService {
     final MsRepositoryMapper msRepositoryMapper;
     final MsRepositoryRepository msRepositoryRepository;
     final MsRepository msRepository;
+    final AuditService auditService;
 
-    MsRepositoryService(MsRepositoryMapper msRepositoryMapper, MsRepository msRepository, MsRepositoryRepository msRepositoryRepository){
+    private final String ENTITY_NAME = "MS REPOSITORY";
+
+    MsRepositoryService(MsRepositoryMapper msRepositoryMapper,
+                        MsRepository msRepository,
+                        MsRepositoryRepository msRepositoryRepository,
+                        AuditService auditService){
         this.msRepositoryMapper = msRepositoryMapper;
         this.msRepository = msRepository;
         this.msRepositoryRepository = msRepositoryRepository;
+        this.auditService = auditService;
     }
 
     Set<MsRepositoryDto> getMsRepositories(){
@@ -46,7 +55,9 @@ public class MsRepositoryService {
         msRepositoryEntity.setCity(msRepositoryDto.getCity());
         msRepositoryEntity.setCountry(msRepositoryDto.getCountry());
 
-        return msRepositoryMapper.mapToDto(msRepositoryRepository.save(msRepositoryEntity));
+        MsRepositoryDto msRepoToReturn = msRepositoryMapper.mapToDto(msRepositoryRepository.save(msRepositoryEntity));
+        auditService.logCrudEvent(Action.CREATE, ENTITY_NAME, msRepoToReturn.getName(), msRepoToReturn.getId());
+        return msRepoToReturn;
     }
 
     MsRepositoryDto updateMsRepository(MsRepositoryDto msRepositoryDto){
@@ -57,7 +68,9 @@ public class MsRepositoryService {
         msRepositoryEntity.setCity(msRepositoryDto.getCity());
         msRepositoryEntity.setCountry(msRepositoryDto.getCountry());
 
-        return msRepositoryMapper.mapToDto(msRepositoryEntity);
+        MsRepositoryDto msRepoToReturn = msRepositoryMapper.mapToDto(msRepositoryEntity);
+        auditService.logCrudEvent(Action.UPDATE, ENTITY_NAME, msRepoToReturn.getName(), msRepoToReturn.getId());
+        return msRepoToReturn;
     }
 
     void deleteMsRepositoryById(int id) throws AccessDeniedException {
@@ -83,6 +96,7 @@ public class MsRepositoryService {
             }
 
             msRepositoryRepository.delete(msRepositoryEntity);
+            auditService.logCrudEvent(Action.DELETE, ENTITY_NAME, msRepositoryEntity.getName(), msRepositoryEntity.getId());
         }
         else {
             throw new AccessDeniedException("Unauthorised MS repo deletion request");

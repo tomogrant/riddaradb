@@ -137,7 +137,6 @@
                   class="form-control"
                   formControlName="name"
                   id="ms-name"
-                  placeholder="Name"
                   maxlength="255"
                   (keydown.enter)="submitAddOrEdit()" />
               </div>
@@ -153,7 +152,6 @@
                   class="form-control"
                   formControlName="shelfmark"
                   id="ms-shelfmark"
-                  placeholder="Shelfmark"
                   maxlength="255"
                   data-testid="shelfmark-field"
                   (keydown.enter)="submitAddOrEdit()"
@@ -182,7 +180,6 @@
                   class="form-control"
                   formControlName="date"
                   id="ms-date"
-                  placeholder="Date"
                   maxlength="255"
                   data-testid="date-field"
                   [class.invalid-input]="date.invalid && showValidationErrors" />
@@ -230,7 +227,7 @@
                   class="quill-editor"
                   formControlName="description"
                   id="saga-description"
-                  placeholder="Manuscript description"
+                  placeholder="Insert description..."
                   [formats]="['italic', 'bold', 'underline', 'script', 'list', 'header']"
                   [modules]="{
                     toolbar: [

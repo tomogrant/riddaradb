@@ -1,5 +1,7 @@
 package com.se.riddaradb.saga;
 
+import com.se.riddaradb.audit.Action;
+import com.se.riddaradb.audit.AuditService;
 import com.se.riddaradb.bib.BibEntity;
 import com.se.riddaradb.bib.BibRepository;
 import com.se.riddaradb.character.CharacterEntity;
@@ -33,6 +35,9 @@ public class SagaService {
     final MsRepository msRepository;
     final LocationRepository locationRepository;
     final CharacterRepository characterRepository;
+    final AuditService auditService;
+
+    private final String ENTITY_NAME = "SAGA";
 
     public SagaService(SagaRepository sagaRepository,
                        SagaMapper sagaMapper,
@@ -43,7 +48,8 @@ public class SagaService {
                        BibRepository bibRepository,
                        MsRepository msRepository,
                        LocationRepository locationRepository,
-                       CharacterRepository characterRepository) {
+                       CharacterRepository characterRepository,
+                       AuditService auditService) {
 
         this.sagaRepository = sagaRepository;
         this.sagaMapper = sagaMapper;
@@ -55,6 +61,7 @@ public class SagaService {
         this.msRepository = msRepository;
         this.locationRepository = locationRepository;
         this.characterRepository = characterRepository;
+        this.auditService = auditService;
     }
 
     public Set<SagaResponseDto> getSagas(){
@@ -94,7 +101,9 @@ public class SagaService {
 
         updateMs(sagaEntity, sagaRequestDto);
 
-        return sagaMapper.mapToResponseDto(sagaRepository.save(sagaEntity));
+        SagaResponseDto sagaToReturn = sagaMapper.mapToResponseDto(sagaRepository.save(sagaEntity));
+        auditService.logCrudEvent(Action.UPDATE, ENTITY_NAME, sagaToReturn.getTitle(), sagaToReturn.getId());
+        return sagaToReturn;
     }
 
     public SagaResponseDto saveSaga(SagaRequestDto sagaRequestDto){
@@ -132,7 +141,9 @@ public class SagaService {
             sagaEntity.addSagaVersion(sagaVersionEntity);
         }
 
-        return sagaMapper.mapToResponseDto(this.sagaRepository.save(sagaEntity));
+        SagaResponseDto sagaToReturn = sagaMapper.mapToResponseDto(this.sagaRepository.save(sagaEntity));
+        auditService.logCrudEvent(Action.CREATE, ENTITY_NAME, sagaToReturn.getTitle(), sagaToReturn.getId());
+        return sagaToReturn;
     }
 
     void updateSagaVersions(SagaEntity sagaEntity, SagaRequestDto sagaRequestDto){
@@ -285,6 +296,7 @@ public class SagaService {
             }
 
             sagaRepository.delete(sagaEntity);
+            auditService.logCrudEvent(Action.DELETE, ENTITY_NAME, sagaEntity.getTitle(), sagaEntity.getId());
         });
     }
 

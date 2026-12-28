@@ -1,5 +1,7 @@
 package com.se.riddaradb.motif;
 
+import com.se.riddaradb.audit.Action;
+import com.se.riddaradb.audit.AuditService;
 import com.se.riddaradb.exceptions.ResourceNotFoundException;
 import com.se.riddaradb.exceptions.TooManyResultsException;
 import com.se.riddaradb.global.TextNormaliser;
@@ -22,15 +24,23 @@ public class MotifService {
     final SagaVersionRepository sagaVersionRepository;
     final SagaVersionMotifRepository sagaVersionMotifRepository;
     final MotifMapper motifMapper;
+    final AuditService auditService;
 
     @Value("${app.motifs.max-search-results:200}")
     private Integer maxSearchResults;
 
-    public MotifService(MotifRepository motifRepository, SagaVersionRepository sagaVersionRepository, SagaVersionMotifRepository sagaVersionMotifRepository, MotifMapper motifMapper) {
+    private final String ENTITY_NAME = "MOTIF";
+
+    public MotifService(MotifRepository motifRepository,
+                        SagaVersionRepository sagaVersionRepository,
+                        SagaVersionMotifRepository sagaVersionMotifRepository,
+                        MotifMapper motifMapper,
+                        AuditService auditService) {
         this.motifRepository = motifRepository;
         this.sagaVersionRepository = sagaVersionRepository;
         this.sagaVersionMotifRepository = sagaVersionMotifRepository;
         this.motifMapper = motifMapper;
+        this.auditService = auditService;
     }
 
     public Collection<MotifDto> getMotifEntries(){
@@ -90,7 +100,9 @@ public class MotifService {
         }
 
 
-        return motifMapper.mapToDto(motifRepository.save(motifEntity));
+        MotifDto motifToReturn = motifMapper.mapToDto(motifRepository.save(motifEntity));
+        auditService.logCrudEvent(Action.UPDATE, ENTITY_NAME, motifToReturn.getMotifCode(), motifToReturn.getId());
+        return motifToReturn;
     }
 
     public MotifDto saveMotifEntry(MotifDto motifDto){
@@ -108,7 +120,9 @@ public class MotifService {
                     parentMotif.addChildMotif(motifEntity));
         }
 
-        return motifMapper.mapToDto(motifRepository.save(motifEntity));
+        MotifDto motifToReturn = motifMapper.mapToDto(motifRepository.save(motifEntity));
+        auditService.logCrudEvent(Action.CREATE, ENTITY_NAME, motifToReturn.getMotifCode(), motifToReturn.getId());
+        return motifToReturn;
     }
 
     void updateSagaMotif(MotifDto motifDto, MotifEntity motifEntity){
@@ -176,6 +190,7 @@ public class MotifService {
             };
 
             motifRepository.deleteById(id);
+            auditService.logCrudEvent(Action.DELETE, ENTITY_NAME, motifEntity.getMotifCode(), id);
         }
         else{
             throw(new AccessDeniedException("Unauthorised for motif deletion request"));
@@ -195,6 +210,7 @@ public class MotifService {
         }
 
         motifRepository.delete(motif);
+        auditService.logCrudEvent(Action.DELETE, ENTITY_NAME, motif.getMotifCode(), motif.getId());
 
     }
 

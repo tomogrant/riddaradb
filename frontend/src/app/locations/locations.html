@@ -241,7 +241,6 @@
                   class="form-control"
                   formControlName="name"
                   id="location-name"
-                  placeholder="Name"
                   maxlength="255"
                   data-testid="name-field"
                   (keydown.enter)="submitAddOrEdit()"
@@ -270,7 +269,6 @@
                   class="form-control"
                   formControlName="translation"
                   id="location-translation"
-                  placeholder="Translation"
                   maxlength="255"
                   data-testid="translation-field"
                   (keydown.enter)="submitAddOrEdit()"
@@ -319,6 +317,7 @@
                   class="quill-editor"
                   formControlName="notes"
                   data-testid="notes-field"
+                  placeholder="Insert notes..."
                   [maxLength]="10000"
                   [formats]="['italic', 'bold', 'underline', 'script']"
                   [modules]="{

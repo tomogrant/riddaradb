@@ -383,7 +383,6 @@
                   type="text"
                   class="form-control"
                   formControlName="pageAuthor"
-                  placeholder="Page author"
                   maxlength="255"
                   data-testid="page-author-field"
                   [class.invalid-input]="pageAuthor.invalid && showValidationErrors" />
@@ -404,7 +403,6 @@
                   type="text"
                   class="form-control"
                   formControlName="title"
-                  placeholder="Original title"
                   maxlength="255"
                   data-testid="title-field"
                   [class.invalid-input]="title.invalid && showValidationErrors" />
@@ -429,7 +427,6 @@
                   type="text"
                   class="form-control"
                   formControlName="translatedTitle"
-                  placeholder="Translated title"
                   maxlength="255"
                   data-testid="translated-title-field"
                   [class.invalid-input]="translatedTitle.invalid && showValidationErrors" />
@@ -454,7 +451,6 @@
                       type="text"
                       class="form-control"
                       formControlName="abbreviation"
-                      placeholder="Abbreviation"
                       maxlength="15"
                       [class.invalid-input]="sagaVersionForms.controls[0].invalid && showValidationErrors" />
                     @if (sagaVersionForms.controls[0].get("abbreviation")?.invalid && showValidationErrors) {
@@ -514,7 +510,7 @@
                   class="quill-editor"
                   formControlName="description"
                   id="saga-description"
-                  placeholder="Saga description"
+                  placeholder="Insert description..."
                   [formats]="['italic', 'bold', 'underline', 'script', 'list', 'link', 'header']"
                   [modules]="{
                     toolbar: [
@@ -772,7 +768,6 @@
                           class="form-control"
                           formControlName="title"
                           id="saga-version-title"
-                          placeholder="Saga version title"
                           maxlength="255"
                           [attr.data-testid]="'saga-version-title-' + i"
                           [class.invalid-input]="sagaVersionForm.get('title')?.invalid && showValidationErrors" />
@@ -799,7 +794,6 @@
                           type="text"
                           class="form-control"
                           formControlName="abbreviation"
-                          placeholder="Abbreviation"
                           maxlength="15"
                           [attr.data-testid]="'saga-version-abbreviation-' + i"
                           [class.invalid-input]="
@@ -858,8 +852,8 @@
                         <quill-editor
                           class="quill-editor"
                           formControlName="description"
+                          placeholder="Insert description..."
                           id="saga-description"
-                          placeholder="Saga description"
                           [formats]="['italic', 'bold', 'underline', 'script', 'list', 'link', 'header']"
                           [modules]="{
                             toolbar: [

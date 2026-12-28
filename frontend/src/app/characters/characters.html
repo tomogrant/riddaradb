@@ -293,7 +293,6 @@
                   class="form-control"
                   formControlName="name"
                   id="character-name"
-                  placeholder="Name"
                   maxlength="255"
                   data-testid="name-field"
                   (keydown.enter)="submitAddOrEdit()"
@@ -372,6 +371,7 @@
                   class="quill-editor"
                   formControlName="notes"
                   data-testid="notes-field"
+                  placeholder="Insert notes..."
                   [maxLength]="10000"
                   [formats]="['italic', 'bold', 'underline', 'script']"
                   [modules]="{

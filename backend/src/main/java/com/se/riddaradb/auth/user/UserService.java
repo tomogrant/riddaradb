@@ -1,5 +1,7 @@
 package com.se.riddaradb.auth.user;
 
+import com.se.riddaradb.audit.Action;
+import com.se.riddaradb.audit.AuditService;
 import org.springframework.security.core.session.SessionInformation;
 import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -18,15 +20,20 @@ public class UserService {
     private final UserMapper userMapper;
     private final UserRepository userRepository;
     private final SessionRegistry sessionRegistry;
+    private final AuditService auditService;
+
+    private final String ENTITY_NAME = "USER";
 
     public UserService(PasswordEncoder passwordEncoder,
                        UserMapper userMapper,
                        UserRepository userRepository,
-                       SessionRegistry sessionRegistry){
+                       SessionRegistry sessionRegistry,
+                       AuditService auditService){
         this.passwordEncoder = passwordEncoder;
         this.userMapper = userMapper;
         this.userRepository = userRepository;
         this.sessionRegistry = sessionRegistry;
+        this.auditService = auditService;
     }
 
     public Set<UserDto> getUsers(){
@@ -51,7 +58,9 @@ public class UserService {
         userEntity.setPassword(passwordEncoder.encode(userDto.getPassword()));
         userEntity.setRoles(Set.of(Role.CONTRIBUTOR));
 
-        return userMapper.mapToDto(userRepository.save(userEntity));
+        UserDto userToReturn = userMapper.mapToDto(userRepository.save(userEntity));
+        auditService.logCrudEvent(Action.CREATE, ENTITY_NAME, userDto.getUsername(), userToReturn.getId());
+        return userToReturn;
     }
 
     public UserDto updateUser(UserDto userDto){
@@ -67,7 +76,9 @@ public class UserService {
             userEntity.setPassword(passwordEncoder.encode(userDto.getPassword()));
         }
 
-        return userMapper.mapToDto(userRepository.save(userEntity));
+        UserDto userToReturn = userMapper.mapToDto(userRepository.save(userEntity));
+        auditService.logCrudEvent(Action.UPDATE, ENTITY_NAME, userDto.getUsername(), userToReturn.getId());
+        return userToReturn;
     }
 
     public void deleteUser(String username){
@@ -83,6 +94,7 @@ public class UserService {
                 .forEach(SessionInformation::expireNow);
 
         userRepository.deleteByUsername(username);
+        auditService.logCrudEvent(Action.DELETE, ENTITY_NAME, user.getUsername(), user.getId());
     }
 
     public void deleteAllContributors(){

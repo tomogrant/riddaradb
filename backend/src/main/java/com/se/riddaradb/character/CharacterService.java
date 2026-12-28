@@ -1,5 +1,7 @@
 package com.se.riddaradb.character;
 
+import com.se.riddaradb.audit.Action;
+import com.se.riddaradb.audit.AuditService;
 import com.se.riddaradb.exceptions.ResourceNotFoundException;
 import com.se.riddaradb.location.*;
 import com.se.riddaradb.sagaversion.SagaVersionEntity;
@@ -23,13 +25,22 @@ public class CharacterService {
     final CharacterRepository characterRepository;
     final CharacterMapper characterMapper;
     final LocationCharacterRepository locationCharacterRepository;
+    final AuditService auditService;
 
-    public CharacterService(LocationRepository locationRepository, SagaVersionRepository sagaVersionRepository, CharacterRepository characterRepository, CharacterMapper characterMapper, LocationCharacterRepository locationCharacterRepository) {
+    private final String ENTITY_NAME = "CHARACTER";
+
+    public CharacterService(LocationRepository locationRepository,
+                            SagaVersionRepository sagaVersionRepository,
+                            CharacterRepository characterRepository,
+                            CharacterMapper characterMapper,
+                            LocationCharacterRepository locationCharacterRepository,
+                            AuditService auditService) {
         this.locationRepository = locationRepository;
         this.sagaVersionRepository = sagaVersionRepository;
         this.characterRepository = characterRepository;
         this.characterMapper = characterMapper;
         this.locationCharacterRepository = locationCharacterRepository;
+        this.auditService = auditService;
     }
 
     public Collection<CharacterDto> getCharacterEntries(){
@@ -63,7 +74,9 @@ public class CharacterService {
         updateLocations(characterEntity, characterDto);
         updateSagaVersions(characterEntity, characterDto);
 
-        return characterMapper.mapToDto(characterRepository.save(characterEntity));
+        CharacterDto characterToReturn = characterMapper.mapToDto(characterRepository.save(characterEntity));
+        auditService.logCrudEvent(Action.CREATE, ENTITY_NAME, characterToReturn.getName(), characterToReturn.getId());
+        return characterToReturn;
     }
 
     public CharacterDto updateCharacterEntry(CharacterDto characterDto){
@@ -79,7 +92,9 @@ public class CharacterService {
         updateLocations(characterEntity, characterDto);
         updateSagaVersions(characterEntity, characterDto);
 
-        return characterMapper.mapToDto(characterRepository.save(characterEntity));
+        CharacterDto characterToReturn = characterMapper.mapToDto(characterRepository.save(characterEntity));
+        auditService.logCrudEvent(Action.UPDATE, ENTITY_NAME, characterToReturn.getName(), characterToReturn.getId());
+        return characterToReturn;
     }
 
     private void updateLocations(CharacterEntity characterEntity, CharacterDto characterDto) {
@@ -150,6 +165,7 @@ public class CharacterService {
             }
 
             characterRepository.delete(characterEntity);
+            auditService.logCrudEvent(Action.DELETE, ENTITY_NAME, characterEntity.getName(), characterEntity.getId());
         });
     }
 
