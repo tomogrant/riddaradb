@@ -27,13 +27,13 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      
       ADMIN_USER: ${ADMIN_USER}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
-      
       SITE_LOCKED: ${SITE_LOCKED}
-      
       TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY}
+    # Creates a /.logs folder in the server which corresponds to WKDIR/logs
+    volumes:
+      - ./logs:/app/logs
     depends_on:
       postgres:
         condition: service_healthy
