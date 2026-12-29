@@ -46,4 +46,5 @@ app:
 
 cloudflare:
   turnstile:
+    public-key: 0x4AAAAAAHCFrSGerRTmiuC4
     secret-key: ${TURNSTILE_SECRET_KEY}

@@ -27,8 +27,7 @@ public class LocationDto {
     @NotNull
     private String notes;
 
-    @Valid
-    private Set<LocationCharacterDto> locationCharacterDtos;
+    private Set<@Valid LocationCharacterDto> locationCharacterDtos;
 
     private Set<Integer> sagaVersionIds;
 

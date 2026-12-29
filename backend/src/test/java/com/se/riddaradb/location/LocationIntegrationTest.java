@@ -82,7 +82,7 @@ public class LocationIntegrationTest {
         locationDto.setNotes("Updated notes");
 
         LocationCharacterDto locationCharacterDto = locationDto.getLocationCharacterDtos().stream().findFirst().orElseThrow();
-        locationCharacterDto.setCharacterName("Updated character name");
+        locationCharacterDto.setSignificantAssociation(false);
 
         locationDto.setLocationCharacterDtos(Set.of(locationCharacterDto));
 
@@ -154,7 +154,6 @@ public class LocationIntegrationTest {
 
         LocationCharacterDto locationCharacterDto = createLocationCharacterDto();
         locationCharacterDto.setCharacterId(characterDto.getId());
-        locationCharacterDto.setCharacterName(characterDto.getName());
 
         locationDto.setLocationCharacterDtos(Set.of(locationCharacterDto));
 
@@ -194,7 +193,6 @@ public class LocationIntegrationTest {
     private LocationCharacterDto createLocationCharacterDto(){
         return new LocationCharacterDto(
                 1,
-                "Character name",
                 true
         );
     }

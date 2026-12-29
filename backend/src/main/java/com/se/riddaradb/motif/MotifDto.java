@@ -29,8 +29,7 @@ public class MotifDto {
 
     private Integer childCount;
 
-    @Valid
-    private Set<MotifSagaVersionDto> motifSagas = new HashSet<>();
+    private Set<@Valid MotifSagaVersionDto> motifSagas = new HashSet<>();
 
     public MotifDto(Integer id, String motifCode, String motifName, String description, Integer childCount) {
         this.id = id;

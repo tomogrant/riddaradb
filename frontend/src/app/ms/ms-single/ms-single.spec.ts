@@ -72,7 +72,6 @@ describe("MsSingle", () => {
       "deleteMs",
       "getMsRepositoryById",
       "getMsEntriesByRepoId",
-      "invalidateCache",
     ]);
     //When the bib service's getBibEntryById function is called, return the bib entry defined above
     msServiceSpy.getMsEntryById.and.returnValue(of(ms));

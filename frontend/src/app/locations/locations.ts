@@ -585,8 +585,18 @@ export class Locations implements OnInit {
     });
 
     if (locations) {
+      locations.forEach(location => {
+        location.locationCharacterDtos = location.locationCharacterDtos
+        .map((dto) => ({
+          ...dto,
+          characterName: this.characters.find((char) => char.id === dto.characterId)?.name,
+        }))
+        .sort((a, b) => (a.characterName ?? "").localeCompare(b.characterName ?? ""));
+      });
       this.$locations.set(locations.sort((a, b) => a.name.localeCompare(b.name)));
     }
+
+    console.log(locations);
   }
 
   private async getCharacterNames() {

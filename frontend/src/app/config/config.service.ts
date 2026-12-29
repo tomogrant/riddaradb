@@ -4,6 +4,7 @@ import { Observable, tap } from "rxjs";
 
 export interface Config {
   siteLocked: boolean
+  turnstileKey: string
 }
 
 @Injectable({
@@ -13,7 +14,7 @@ export class ConfigService {
 
   constructor(private httpClient: HttpClient){}
 
-  configMain = "/api/config";
+  private configMain = "/api/config";
 
   private config: Config | null = null; 
 

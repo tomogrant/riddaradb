@@ -7,12 +7,16 @@ import org.springframework.stereotype.Service;
 public class ConfigService {
 
     @Value("${app.site-locked:true}")
-    private boolean siteLocked;
+    private Boolean siteLocked;
+
+    @Value("${cloudflare.turnstile.public-key}")
+    private String turnstileKey;
 
     public Config getConfig(){
         Config config = new Config();
 
         config.setSiteLocked(siteLocked);
+        config.setTurnstileKey(turnstileKey);
 
         return config;
     }

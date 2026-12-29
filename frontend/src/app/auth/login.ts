@@ -5,6 +5,7 @@ import { AuthService } from "./auth.service";
 import { ActivatedRoute, Router } from "@angular/router";
 import { NgxTurnstileComponent, NgxTurnstileFormsModule } from "ngx-turnstile";
 import { HttpErrorResponse } from "@angular/common/http";
+import { ConfigService } from "../config/config.service";
 
 @Component({
   selector: "app-login",
@@ -16,6 +17,11 @@ export class Login {
   private authService = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private configService = inject(ConfigService);
+
+  constructor(){
+    this.siteKey = this.configService.getConfig()?.turnstileKey ?? "";
+  }
 
   protected loginForm = new FormGroup({
     username: new FormControl<string>("", Validators.required),
@@ -37,14 +43,12 @@ export class Login {
 
   protected errorMessage: string = "";
 
-  protected siteKey: string = "0x4AAAAAAHCFrSGerRTmiuC4"
-
-  //Turnstile test key
-  //protected siteKey: string = "1x00000000000000000000AA";
+  protected siteKey: string = ""
 
   protected showValidationErrors: boolean = false;
 
   public ngOnInit() {
+
     this.authService.initialiseCsrf().subscribe();
 
     this.route.fragment.subscribe((frag) => {

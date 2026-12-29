@@ -21,7 +21,6 @@ public class CharacterMapper {
         for (LocationCharacterEntity locationCharacterEntity : characterEntity.getLocationCharacterEntities()){
             characterDto.getCharacterLocationDtos().add(new CharacterLocationDto(
                     locationCharacterEntity.getLocationEntity().getId(),
-                    locationCharacterEntity.getLocationEntity().getName(),
                     locationCharacterEntity.getSignificantAssociation())
             );
         }

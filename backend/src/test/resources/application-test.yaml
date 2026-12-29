@@ -19,6 +19,11 @@ app:
     max-search-results: 200
     import-motifs-on-startup: false
 
+cloudflare:
+  turnstile:
+    public-key: 0
+    secret-key: 0
+
 logging:
   level:
     org.springframework.security: DEBUG

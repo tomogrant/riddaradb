@@ -1,4 +1,5 @@
 package com.se.riddaradb.ms;
+
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -31,9 +32,9 @@ public class MsDto {
     @NotNull
     private String description;
 
-    @Valid
-    private Set<MsSagaDto> msSagaDtos = new HashSet<>();
+    private Set<@Valid MsSagaDto> msSagaDtos = new HashSet<>();
 
+    @NotNull
     private Integer msRepositoryId;
 
     protected MsDto(){

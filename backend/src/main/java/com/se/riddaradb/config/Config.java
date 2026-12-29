@@ -4,17 +4,27 @@ public class Config {
 
     public Config(){}
 
-    public Config(boolean siteLocked) {
+    public Config(Boolean siteLocked, String turnstileKey) {
         this.siteLocked = siteLocked;
+        this.turnstileKey = turnstileKey;
     }
 
-    private boolean siteLocked;
+    private Boolean siteLocked;
+    private String turnstileKey;
 
-    public boolean isSiteLocked() {
+    public Boolean isSiteLocked() {
         return siteLocked;
     }
 
-    public void setSiteLocked(boolean siteLocked) {
+    public void setSiteLocked(Boolean siteLocked) {
         this.siteLocked = siteLocked;
+    }
+
+    public String getTurnstileKey() {
+        return turnstileKey;
+    }
+
+    public void setTurnstileKey(String turnstileKey) {
+        this.turnstileKey = turnstileKey;
     }
 }

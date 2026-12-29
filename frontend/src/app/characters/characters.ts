@@ -109,8 +109,7 @@ export class Characters implements OnInit {
         (!filters.sagaVersionFilter.length ||
           character.sagaVersionIds.some((id) => filters.sagaVersionFilter.includes(id))) &&
         //Search bar
-        (normaliseText(character.name).includes(searchTerm) ||
-          normaliseText(character.notes).includes(searchTerm)),
+        (normaliseText(character.name).includes(searchTerm) || normaliseText(character.notes).includes(searchTerm)),
     );
 
     return results;
@@ -252,13 +251,17 @@ export class Characters implements OnInit {
       this.sexUi.push(this.mapSexToUi(sex));
     });
 
-    this.locationFormFilter.valueChanges.pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (value) => this.updateLocationFormFilter(value ? String(value).trim().toLowerCase() : ""),
-    });
+    this.locationFormFilter.valueChanges
+      .pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (value) => this.updateLocationFormFilter(value ? String(value).trim().toLowerCase() : ""),
+      });
 
-    this.sagaVersionFormFilter.valueChanges.pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (value) => this.updateSagaVersionFormFilter(value ? String(value).trim().toLowerCase() : ""),
-    });
+    this.sagaVersionFormFilter.valueChanges
+      .pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (value) => this.updateSagaVersionFormFilter(value ? String(value).trim().toLowerCase() : ""),
+      });
 
     //Page has been accessed from saga; highlight requested entry
     if (
@@ -278,7 +281,7 @@ export class Characters implements OnInit {
   }
 
   protected async addCharacter() {
-    if (!await this.authService.isAuthenticated()) return;
+    if (!(await this.authService.isAuthenticated())) return;
 
     this.mode = Mode.ADD;
     this.showValidationErrors = false;
@@ -290,7 +293,7 @@ export class Characters implements OnInit {
   }
 
   protected async editCharacter(id: number) {
-    if (!await this.authService.isAuthenticated()) return;
+    if (!(await this.authService.isAuthenticated())) return;
 
     this.mode = Mode.EDIT;
     this.editForm.reset();
@@ -484,16 +487,19 @@ export class Characters implements OnInit {
   }
 
   private configureLocationForm(form: FormGroup) {
-    form.get("selected")?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((selected) => {
-      const significantAssociation = form.get("significantAssociation");
+    form
+      .get("selected")
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((selected) => {
+        const significantAssociation = form.get("significantAssociation");
 
-      if (selected) {
-        significantAssociation?.enable();
-      } else {
-        significantAssociation?.setValue(false);
-        significantAssociation?.disable();
-      }
-    });
+        if (selected) {
+          significantAssociation?.enable();
+        } else {
+          significantAssociation?.setValue(false);
+          significantAssociation?.disable();
+        }
+      });
   }
 
   private updateLocationFormFilter(searchTerm: string) {
@@ -542,7 +548,7 @@ export class Characters implements OnInit {
   }
 
   protected async openDeleteModal(id: number) {
-    if (!await this.authService.isAuthenticated()) return;
+    if (!(await this.authService.isAuthenticated())) return;
 
     this.characterToDelete = id;
     var deleteModal = document.getElementById("deleteCharacter");
@@ -609,6 +615,15 @@ export class Characters implements OnInit {
     });
 
     if (characters) {
+      characters.forEach((character) => {
+        character.characterLocationDtos = character.characterLocationDtos
+        .map((dto) => ({
+          ...dto,
+          locationName: this.locations.find((loc) => loc.id === dto.locationId)?.name,
+        }))
+        .sort((a, b) => (a.locationName ?? "").localeCompare(b.locationName ?? ""));;
+      });
+
       this.$characters.set(characters.sort((a, b) => a.name.localeCompare(b.name)));
     }
   }

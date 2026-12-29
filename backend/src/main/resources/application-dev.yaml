@@ -45,6 +45,7 @@ app:
 
 cloudflare:
   turnstile:
+    public-key: 1x00000000000000000000AA
     secret-key: 1x0000000000000000000000000000000AA
 
 server:

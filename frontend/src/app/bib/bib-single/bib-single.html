@@ -11,7 +11,12 @@
     @if (!initialising) {
       <div class="row mb-3">
         <div class="col">
-          <h3 [innerHTML]="activeBibVm.bibliographyEntry"></h3>
+          <h3>
+            @if (activeBibVm.recommended) {
+              <span class="red">*</span>
+            }
+            <span [innerHTML]="activeBibVm.bibliographyEntry"></span>
+          </h3>
         </div>
       </div>
 
@@ -413,8 +418,7 @@
                     <div class="red">
                       <small>Title is required.</small>
                     </div>
-                  }
-                  @else if (title.hasError("maxLengthError")) {
+                  } @else if (title.hasError("maxLengthError")) {
                     <div class="red">
                       <small>Title exceeds 255 characters.</small>
                     </div>
@@ -501,10 +505,9 @@
               <label for="bib-book" class="form-label">
                 @if (convertUiToEnum(type.value) == PublicationType.JOURNAL_ARTICLE) {
                   Journal title:
-                } @else if (convertUiToEnum(type.value) == PublicationType.WEBSITE){
+                } @else if (convertUiToEnum(type.value) == PublicationType.WEBSITE) {
                   Article/blog title:
-                }
-                @else {
+                } @else {
                   Book title:
                 }
               </label>
