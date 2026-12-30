@@ -275,6 +275,8 @@ export class MsSingle {
   }
 
   protected submitAddOrEdit() {
+    this.entryLink.setValue(this.cleanUrl(this.entryLink.value));
+
     this.shelfmark.updateValueAndValidity();
     this.date.updateValueAndValidity();
     this.entryLink.updateValueAndValidity();
@@ -307,6 +309,16 @@ export class MsSingle {
     } else {
       this.showValidationErrors = true;
     }
+  }
+
+  cleanUrl(url: string) {
+    let cleanUrl = url.trim();
+    if (!cleanUrl) return "";
+
+    if (!/^https?:\/\//i.test(cleanUrl)) {
+      cleanUrl = `https://${cleanUrl}`;
+    }
+    return cleanUrl;
   }
 
   protected updateSagaFilter(searchTerm: string = "") {

@@ -43,7 +43,7 @@ export class BibMapper {
         vm.bibliographyEntry = this.buildEditedCollection(dto);
         break;
       case PublicationType.THESIS:
-        vm.primarySource = false;
+        vm.primarySource = dto.editors ? true : false;
         vm.bibliographyEntry = this.buildThesis(dto);
         break;
       case PublicationType.WEBSITE:
@@ -352,11 +352,20 @@ export class BibMapper {
   buildThesis(dto: IBib) {
     var str = "";
 
-    str = str + dto.authors;
-    if (dto.authors.at(dto.authors.length - 1) !== ".") {
-      str = str + ". ";
+    if (dto.authors) {
+      str = str + dto.authors;
+      if (dto.authors.at(dto.authors.length - 1) !== ".") {
+        str = str + ". ";
+      } else {
+        str = str + " ";
+      }
     } else {
-      str = str + " ";
+      str = str + dto.editors;
+      if (dto.editors.at(dto.authors.length - 1) !== ".") {
+        str = str + ". ";
+      } else {
+        str = str + " ";
+      }
     }
 
     str = str + ("'" + dto.title + "'. ");

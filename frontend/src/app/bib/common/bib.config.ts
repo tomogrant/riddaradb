@@ -22,6 +22,7 @@ export type EditFormConfig = Record<
     includeSagas: boolean;
 
     requireAuthorsEditorsTranslators: boolean;
+    requireAuthorOrEditor: boolean;
     requireAuthors: boolean;
     requireEditors: boolean;
     requireTranslators: boolean;
@@ -59,6 +60,7 @@ export const editFormConfigs: EditFormConfig = {
     includeSagas: false,
 
     requireAuthorsEditorsTranslators: false,
+    requireAuthorOrEditor: false,
     requireAuthors: false,
     requireEditors: false,
     requireTranslators: false,
@@ -95,6 +97,7 @@ export const editFormConfigs: EditFormConfig = {
     includeSagas: true,
 
     requireAuthorsEditorsTranslators: true,
+    requireAuthorOrEditor: false,
     requireAuthors: false,
     requireEditors: false,
     requireTranslators: false,
@@ -131,6 +134,7 @@ export const editFormConfigs: EditFormConfig = {
     includeSagas: true,
 
     requireAuthorsEditorsTranslators: true,
+    requireAuthorOrEditor: false,
     requireAuthors: false,
     requireEditors: false,
     requireTranslators: false,
@@ -167,6 +171,7 @@ export const editFormConfigs: EditFormConfig = {
     includeSagas: true,
 
     requireAuthorsEditorsTranslators: false,
+    requireAuthorOrEditor: false,
     requireAuthors: false,
     requireEditors: true,
     requireTranslators: false,
@@ -203,6 +208,7 @@ export const editFormConfigs: EditFormConfig = {
     includeSagas: true,
 
     requireAuthorsEditorsTranslators: false,
+    requireAuthorOrEditor: false,
     requireAuthors: false,
     requireEditors: false,
     requireTranslators: true,
@@ -239,6 +245,7 @@ export const editFormConfigs: EditFormConfig = {
     includeSagas: true,
 
     requireAuthorsEditorsTranslators: false,
+    requireAuthorOrEditor: false,
     requireAuthors: true,
     requireEditors: false,
     requireTranslators: false,
@@ -275,6 +282,7 @@ export const editFormConfigs: EditFormConfig = {
     includeSagas: true,
 
     requireAuthorsEditorsTranslators: false,
+    requireAuthorOrEditor: false,
     requireAuthors: false,
     requireEditors: true,
     requireTranslators: false,
@@ -293,7 +301,7 @@ export const editFormConfigs: EditFormConfig = {
   //Thesis
   [PublicationType.THESIS]: {
     includeAuthors: true,
-    includeEditors: false,
+    includeEditors: true,
     includeTranslators: false,
     includeTitle: true,
     includeUrl: false,
@@ -311,14 +319,15 @@ export const editFormConfigs: EditFormConfig = {
     includeSagas: true,
 
     requireAuthorsEditorsTranslators: false,
-    requireAuthors: true,
+    requireAuthorOrEditor: true,
+    requireAuthors: false,
     requireEditors: false,
     requireTranslators: false,
     requireTitle: true,
     requireUrl: false,
     requireBookEditors: false,
     requireBook: false,
-    requirePlaceOfPublication: true,
+    requirePlaceOfPublication: false,
     requirePublisher: true,
     requirePublicationYear: true,
     requirePageNumbers: false,
@@ -347,6 +356,7 @@ export const editFormConfigs: EditFormConfig = {
     includeSagas: true,
 
     requireAuthorsEditorsTranslators: false,
+    requireAuthorOrEditor: false,
     requireAuthors: false,
     requireEditors: false,
     requireTranslators: false,
@@ -383,6 +393,7 @@ export const editFormConfigs: EditFormConfig = {
     includeSagas: true,
 
     requireAuthorsEditorsTranslators: false,
+    requireAuthorOrEditor: false,
     requireAuthors: false,
     requireEditors: false,
     requireTranslators: false,

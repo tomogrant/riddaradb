@@ -43,7 +43,8 @@ export class BibSingle {
   protected $loggedIn = computed(() => this.authService.$loggedIn());
   protected $isAdmin = computed(() => this.authService.$isAdmin());
 
-  private urlPattern = /^https?:\/\/(?:www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{2,24}\b(?:[-a-zA-Z0-9()@:%_\+.~#?&//=]*)$/;
+  private urlPattern =
+    /^https?:\/\/(?:www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{2,24}\b(?:[-a-zA-Z0-9()@:%_\+.~#?&//=]*)$/;
 
   protected publicationTypesUi: string[] = [];
 
@@ -65,6 +66,7 @@ export class BibSingle {
 
   //Stored references to custom validation functions
   private readonly authorsEditorsTranslatorsProvidedRef = this.authorsEditorsTranslatorsProvided();
+  private readonly authorOrEditorProvidedRef = this.authorOrEditorProvided();
   private readonly validNumberRef = this.validNumber();
   private readonly validPageNumberRef = this.validPageNumber();
 
@@ -92,7 +94,7 @@ export class BibSingle {
       sagaFilter: new FormControl<string>("", { nonNullable: true }),
       sagaIds: new FormControl<number[]>([], { nonNullable: true }),
     },
-    [this.authorsEditorsTranslatorsProvidedRef],
+    [this.authorsEditorsTranslatorsProvidedRef, this.authorOrEditorProvidedRef],
   );
 
   protected showValidationErrors: boolean = false;
@@ -118,6 +120,7 @@ export class BibSingle {
     includeSagas: false,
 
     requireAuthorsEditorsTranslators: false,
+    requireAuthorOrEditor: false,
     requireAuthors: false,
     requireEditors: false,
     requireTranslators: false,
@@ -310,6 +313,15 @@ export class BibSingle {
         //Set up config and validation for chosen publication type on form change
         this.setConfig(this.convertUiToEnum(publicationType));
         this.setUpValidation();
+
+        //On publication type switch, remove formatting from title if the publication type doesn't support it
+        if (!this.editFormConfig.titleHasItalics) {
+          const strippedTitle = this.title.value
+            .replace(/<[^>]*>/g, "")
+            .replace(/&nbsp;/gi, " ")
+            .trim();
+          this.title.setValue(strippedTitle);
+        }
       },
     });
 
@@ -400,6 +412,12 @@ export class BibSingle {
       this.editForm.addValidators(this.authorsEditorsTranslatorsProvidedRef);
     } else {
       this.editForm.removeValidators(this.authorsEditorsTranslatorsProvidedRef);
+    }
+
+    if (this.editFormConfig.requireAuthorOrEditor) {
+      this.editForm.addValidators(this.authorOrEditorProvidedRef);
+    } else {
+      this.editForm.removeValidators(this.authorOrEditorProvidedRef);
     }
 
     if (this.editFormConfig.requireAuthors) {
@@ -552,14 +570,40 @@ export class BibSingle {
     }
   }
 
+  cleanUrl(url: string) {
+    let cleanUrl = url.trim();
+    if (!cleanUrl) return "";
+
+    if (!/^https?:\/\//i.test(cleanUrl)) {
+      cleanUrl = `https://${cleanUrl}`;
+    }
+    return cleanUrl;
+  }
+
   protected submitAddOrEdit() {
+
+    //Cleans URL before validation
+    if (this.editFormConfig.includeUrl && this.url.value){
+      this.url.setValue(this.cleanUrl(this.url.value));
+    }
+
     //Updates the value and validity of all form controls in the edit form;
     //updating the FormGroup alone is not sufficient.
     Object.values(this.editForm.controls).forEach((formControl) => {
       formControl.updateValueAndValidity();
     });
 
-    console.log("Title errors: " + JSON.stringify(this.title.errors));
+    // console.log("Title errors: " + JSON.stringify(this.title.errors));
+    // console.log("Author errors: " + JSON.stringify(this.authors.errors));
+    // console.log("Editor errors: " + JSON.stringify(this.editors.errors));
+    // console.log("Translator errors: " + JSON.stringify(this.translators.errors));
+    // console.log("Book title errors: " + JSON.stringify(this.book.errors));
+    // console.log("Book editor errors: " + JSON.stringify(this.bookEditors.errors));
+    // console.log("Book series errors: " + JSON.stringify(this.bookSeries.errors));
+    // console.log("URL errors: " + JSON.stringify(this.url.errors));
+    // console.log("PoP errors: " + JSON.stringify(this.placeOfPublication.errors));
+    // console.log("Publisher errors: " + JSON.stringify(this.publisher.errors));
+    // console.log("YoP errors: " + JSON.stringify(this.publicationYear.errors));
 
     this.editForm.updateValueAndValidity();
 
@@ -635,7 +679,7 @@ export class BibSingle {
 
     if (this.editFormConfig.includeTitle && this.title.value) {
       let title = this.title.value
-      //removes space characters and <p> tags
+        //removes space characters and <p> tags
         .replaceAll(/<\/?p[^>]*>/g, "")
         .replaceAll(/((?:&nbsp;)*)&nbsp;/g, "$1 ")
         .trim();
@@ -674,7 +718,8 @@ export class BibSingle {
     if (this.editFormConfig.includePublicationYear) this.activeBib.publicationYear = this.publicationYear.value.trim();
     else this.activeBib.publicationYear = this.publicationYear.defaultValue;
 
-    if (this.editFormConfig.includePageNumbers) this.activeBib.pageNumbers = this.pageNumbers.value.replaceAll("-", "\u2013").trim();
+    if (this.editFormConfig.includePageNumbers)
+      this.activeBib.pageNumbers = this.pageNumbers.value.replaceAll("-", "\u2013").trim();
     else this.activeBib.pageNumbers = this.pageNumbers.defaultValue;
 
     if (this.editFormConfig.includeRecommended) this.activeBib.recommended = this.recommended.value;
@@ -772,6 +817,19 @@ export class BibSingle {
         return null;
       } else {
         return { authorsEditorsTranslatorsNotProvided: true };
+      }
+    };
+  }
+
+  private authorOrEditorProvided(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      const value = control.value;
+
+      if ((value.authors.trim() !== "" || value.editors.trim() !== "")
+        && !(value.authors.trim() !== "" && value.editors.trim())) {
+        return null;
+      } else {
+        return { authorOrEditorNotProvided: true };
       }
     };
   }
