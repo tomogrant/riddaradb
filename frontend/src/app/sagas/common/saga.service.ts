@@ -6,6 +6,7 @@ import { ISagaRequestDto } from "./ISagaRequestDto";
 import { ISagaVersionResponseDto } from "./ISagaVersionResponseDto";
 import { ISagaVersionTitleDto } from "./ISagaVersionTitleDto";
 import { ISagaTitleDto } from "./ISagaTitleDto";
+import { ISagaDetailsDto } from "./ISagaDetailsDto";
 
 @Injectable({
   providedIn: "root",
@@ -46,6 +47,15 @@ export class SagaService {
   getSagaTitles(): Observable<ISagaTitleDto[]> {
     return this.httpClient.get<ISagaTitleDto[]>(`${this.sagasMain}/getsagatitles`).pipe(
       tap((data) => console.log("All saga title data got: " + JSON.stringify(data))),
+      catchError((err) => {
+        return this.errorHandler(err);
+      }),
+    );
+  }
+
+    getSagaDetails(): Observable<ISagaDetailsDto[]> {
+    return this.httpClient.get<ISagaDetailsDto[]>(`${this.sagasMain}/getsagadetails`).pipe(
+      tap((data) => console.log("All saga details data got: " + JSON.stringify(data))),
       catchError((err) => {
         return this.errorHandler(err);
       }),

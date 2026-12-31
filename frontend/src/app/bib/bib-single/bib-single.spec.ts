@@ -43,8 +43,6 @@ describe("BibSingle", () => {
   let saga: ISagaTitleDto = {
     id: 1,
     title: "Example saga title",
-    translatedTitle: "Translated title",
-    earliestMsDate: SagaDate._1200_1250,
     published: true,
   };
 

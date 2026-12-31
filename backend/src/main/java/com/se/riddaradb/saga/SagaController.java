@@ -27,6 +27,9 @@ public class SagaController {
     @GetMapping("getsagatitles")
     Set<SagaTitleDto> getSagaTitles() { return sagaService.getSagaTitles();}
 
+    @GetMapping("getsagadetails")
+    Set<SagaDetailsDto> getSagaDetails() { return sagaService.getSagaDetails();}
+
     @PostMapping("postsaga")
     ResponseEntity<SagaResponseDto> postSaga(@RequestBody @Valid SagaRequestDto sagaRequestDto){
         return ResponseEntity.ok(sagaService.saveSaga(sagaRequestDto));

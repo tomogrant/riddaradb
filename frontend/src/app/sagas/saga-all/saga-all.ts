@@ -9,6 +9,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { debounceTime, distinctUntilChanged } from "rxjs";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { normaliseText } from "../../shared/text-normaliser";
+import { ISagaDetailsDto } from "../common/ISagaDetailsDto";
 
 export enum ActiveSort{
   SORT_ALPHABETICALLY = "SORT_ALPHABETICALLY",
@@ -40,8 +41,8 @@ export class SagaAll implements OnInit {
     return this.filterForm.get("filter") as FormControl;
   }
 
-  private sagas: ISagaTitleDto[] = [];
-  protected filteredSagas: ISagaTitleDto[] = [];
+  private sagas: ISagaDetailsDto[] = [];
+  protected filteredSagas: ISagaDetailsDto[] = [];
 
   initialising: boolean = false;
 
@@ -50,7 +51,7 @@ export class SagaAll implements OnInit {
       .pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
       .subscribe((value) => this.updateFilter(normaliseText(value)));
 
-    this.displaySagas();
+    this.getSagas();
   }
 
   sortAlphabetically(){
@@ -76,9 +77,9 @@ export class SagaAll implements OnInit {
   }
 
   //READ
-  displaySagas() {
+  getSagas() {
     this.initialising = true;
-    this.sagaService.getSagaTitles().subscribe({
+    this.sagaService.getSagaDetails().subscribe({
       next: (receivedSagas) => {
         this.initialising = false;
         this.sagas = receivedSagas;

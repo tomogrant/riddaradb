@@ -8,6 +8,7 @@ import { ISagaTitleDto } from "../common/ISagaTitleDto";
 import { signal } from "@angular/core";
 import { AuthService } from "../../auth/auth.service";
 import { SagaDate } from "../common/SagaDate";
+import { ISagaDetailsDto } from "../common/ISagaDetailsDto";
 
 describe("SagasAll", () => {
   let component: SagaAll;
@@ -17,7 +18,7 @@ describe("SagasAll", () => {
     $loggedIn: signal(true),
   };
 
-  let sagaTitle: ISagaTitleDto = {
+  let sagaTitle: ISagaDetailsDto = {
     id: 0,
     title: "Mock title",
     translatedTitle: "Translated title",
@@ -25,14 +26,14 @@ describe("SagasAll", () => {
     published: true
   };
 
-  let sagaTitles: ISagaTitleDto[] = [sagaTitle];
+  let sagaDetails: ISagaDetailsDto[] = [sagaTitle];
 
   beforeEach(async () => {
     authServiceMock.$loggedIn.set(true);
 
-    const sagaServiceSpy = jasmine.createSpyObj<SagaService>(["getSagaTitles"]);
-    sagaServiceSpy.getSagaTitles.and.callFake(function () {
-      return of(sagaTitles);
+    const sagaServiceSpy = jasmine.createSpyObj<SagaService>(["getSagaDetails"]);
+    sagaServiceSpy.getSagaDetails.and.callFake(function () {
+      return of(sagaDetails);
     });
 
     await TestBed.configureTestingModule({
@@ -63,7 +64,7 @@ describe("SagasAll", () => {
   it("ngOnInit should return sagas", () => {
 
     const sagaService = TestBed.inject(SagaService) as jasmine.SpyObj<SagaService>;
-    expect(sagaService.getSagaTitles).toHaveBeenCalledTimes(1);
+    expect(sagaService.getSagaDetails).toHaveBeenCalledTimes(1);
   });
 
   it("Add button hidden to unauthenticated users", () => {

@@ -83,6 +83,13 @@ public class SagaService {
                 .collect(Collectors.toSet());
     }
 
+    public Set<SagaDetailsDto> getSagaDetails(){
+        return sagaRepository.findAll()
+                .stream()
+                .map(sagaMapper::mapToSagaDetails)
+                .collect(Collectors.toSet());
+    }
+
     public SagaResponseDto updateSaga(SagaRequestDto sagaRequestDto){
 
         SagaEntity sagaEntity = sagaRepository.findById(sagaRequestDto.getId())

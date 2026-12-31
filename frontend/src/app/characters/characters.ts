@@ -284,10 +284,11 @@ export class Characters implements OnInit {
     if (!(await this.authService.isAuthenticated())) return;
 
     this.mode = Mode.ADD;
-    this.showValidationErrors = false;
-    this.updateSagaVersionFormFilter("");
-    this.character = this.initialiseCharacter();
     this.editForm.reset();
+    this.updateSagaVersionFormFilter("");
+    this.showValidationErrors = false;
+    this.hideAccordion();
+    this.character = this.initialiseCharacter();
     this.populateLocationForms();
     this.openAddEditModal();
   }
@@ -664,6 +665,9 @@ export class Characters implements OnInit {
 
         this.$characters.update((current) => {
           const next = [...current];
+          character.characterLocationDtos.forEach(characterDto => {
+            characterDto.locationName = this.locations.find(loc => loc.id === characterDto.locationId)?.name;
+          });
           next.push(character);
           next.sort((a, b) => a.name.localeCompare(b.name));
           return next;
@@ -688,6 +692,11 @@ export class Characters implements OnInit {
 
         this.$characters.update((current) => {
           let next = [...current];
+
+          character.characterLocationDtos.forEach(characterDto => {
+            characterDto.locationName = this.locations.find(loc => loc.id === characterDto.locationId)?.name;
+          });
+
           const characterIndex = next.findIndex((loc) => loc.id === character.id);
           if (characterIndex !== -1) {
             next[characterIndex] = character;

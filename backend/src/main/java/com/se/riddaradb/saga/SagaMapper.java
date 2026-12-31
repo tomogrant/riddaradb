@@ -61,13 +61,17 @@ public class SagaMapper {
     }
 
     public SagaTitleDto mapToSagaTitle(SagaEntity sagaEntity){
+        return new SagaTitleDto(sagaEntity.getId(), sagaEntity.getTitle(), sagaEntity.getPublished());
+    }
+
+    public SagaDetailsDto mapToSagaDetails(SagaEntity sagaEntity){
         Optional<SagaDate> earliestMsDate = sagaEntity.getSagaVersionEntities()
                 .stream()
                 .map(SagaVersionEntity::getDate)
                 .filter(Objects::nonNull)
                 .min(Comparator.comparing(Enum::name));
 
-        return new SagaTitleDto(sagaEntity.getId(), sagaEntity.getTitle(), sagaEntity.getTranslatedTitle(), earliestMsDate.orElseThrow(), sagaEntity.getPublished());
+        return new SagaDetailsDto(sagaEntity.getId(), sagaEntity.getTitle(), sagaEntity.getTranslatedTitle(), earliestMsDate.orElseThrow(), sagaEntity.getPublished());
 
     }
 }

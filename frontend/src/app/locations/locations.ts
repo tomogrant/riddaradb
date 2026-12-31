@@ -268,11 +268,12 @@ export class Locations implements OnInit {
     if (!(await this.authService.isAuthenticated())) return;
 
     this.mode = Mode.ADD;
-    this.showValidationErrors = false;
-    this.updateSagaVersionFormFilter("");
-    this.location = this.initialiseLocation();
     this.editForm.reset();
+    this.updateSagaVersionFormFilter("");
+    this.showValidationErrors = false;
+    this.location = this.initialiseLocation();
     this.populateCharacterForms();
+    this.hideAccordion();
     this.openAddEditModal();
   }
 
@@ -585,13 +586,13 @@ export class Locations implements OnInit {
     });
 
     if (locations) {
-      locations.forEach(location => {
+      locations.forEach((location) => {
         location.locationCharacterDtos = location.locationCharacterDtos
-        .map((dto) => ({
-          ...dto,
-          characterName: this.characters.find((char) => char.id === dto.characterId)?.name,
-        }))
-        .sort((a, b) => (a.characterName ?? "").localeCompare(b.characterName ?? ""));
+          .map((dto) => ({
+            ...dto,
+            characterName: this.characters.find((char) => char.id === dto.characterId)?.name,
+          }))
+          .sort((a, b) => (a.characterName ?? "").localeCompare(b.characterName ?? ""));
       });
       this.$locations.set(locations.sort((a, b) => a.name.localeCompare(b.name)));
     }
@@ -635,6 +636,9 @@ export class Locations implements OnInit {
 
         this.$locations.update((current) => {
           const next = [...current];
+          location.locationCharacterDtos.forEach((dto) => {
+            dto.characterName = this.characters.find((char) => char.id === dto.characterId)?.name;
+          });
           next.push(location);
           next.sort((a, b) => a.name.localeCompare(b.name));
           return next;
@@ -659,6 +663,11 @@ export class Locations implements OnInit {
 
         this.$locations.update((current) => {
           let next = [...current];
+
+          location.locationCharacterDtos.forEach((dto) => {
+            dto.characterName = this.characters.find((char) => char.id === dto.characterId)?.name;
+          });
+
           const locationIndex = next.findIndex((loc) => loc.id === location.id);
           if (locationIndex !== -1) {
             next[locationIndex] = location;
