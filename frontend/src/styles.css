@@ -64,19 +64,19 @@ body {
 
 /* LINK SETTINGS */
 a {
-  color: rgba(var(--bs-emphasis-color-rgb), 1);
+  color: rgb(66, 117, 123);
   text-decoration: none;
-  transition: color 0.15s ease-in-out;
+  transition: color 0.2s ease-in-out;
 }
 
 a:hover {
-  color: rgba(var(--bs-emphasis-color-rgb), 0.5);
+  color: rgb(100, 175, 183);
 }
 
 /* ENSURE BOOTSTRAP NAV LINKS MATCH */
 .nav-link {
-  --bs-nav-link-color: rgba(var(--bs-emphasis-color-rgb), 1);
-  --bs-nav-link-hover-color: rgba(var(--bs-emphasis-color-rgb), 0.5);
+  --bs-nav-link-color: rgba(var(--bs-emphasis-color-rgb), 0.75);
+  --bs-nav-link-hover-color: rgba(var(--bs-emphasis-color-rgb), 0.3);
 }
 
 .quill-editor {

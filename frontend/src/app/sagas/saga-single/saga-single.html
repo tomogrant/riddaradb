@@ -314,7 +314,7 @@
                   <h5 style="font-variant: small-caps">Editions and translations</h5>
                 </div>
                 @for (bib of sagaEntry.primarySources; track $index) {
-                  <div class="row mb-1">
+                  <div class="row mb-1" style="padding-left: 15px; text-indent: -15px;">
                     <span>
                       @if (bib.recommended) {
                         <span class="red">*</span>
@@ -331,7 +331,7 @@
                     <h5 style="font-variant: small-caps">Secondary sources</h5>
                   </div>
                   @for (bib of sagaEntry.secondarySources; track $index) {
-                    <div class="row mb-1">
+                    <div class="row mb-1" style="padding-left: 15px; text-indent: -15px;">
                       <span>
                         @if (bib.recommended) {
                           <span class="red">*</span>

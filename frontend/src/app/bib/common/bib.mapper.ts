@@ -6,7 +6,7 @@ import { IBibVm } from "./IBibVm";
   providedIn: "root",
 })
 export class BibMapper {
-  mapDtoToVm(dto: IBib): IBibVm {
+  mapDtoToVm(dto: IBib, activateLink: boolean = false): IBibVm {
     var vm: IBibVm = {
       //ID can't be null at this point
       id: dto.id ?? 0,
@@ -48,7 +48,7 @@ export class BibMapper {
         break;
       case PublicationType.WEBSITE:
         vm.primarySource = false;
-        vm.bibliographyEntry = this.buildWebsite(dto);
+        vm.bibliographyEntry = this.buildWebsite(dto, activateLink);
         break;
       case PublicationType.OTHER:
         vm.primarySource = false;
@@ -379,7 +379,7 @@ export class BibMapper {
     return str;
   }
 
-  buildWebsite(dto: IBib) {
+  buildWebsite(dto: IBib, activateLink: boolean) {
     var str = "";
 
     if (dto.authors !== "") {
@@ -397,7 +397,12 @@ export class BibMapper {
 
     str = str + ("<i>" + dto.title + ". </i>");
 
-    str = str + ("<i><a href='" + dto.url + "'>" + dto.url + "</a>. </i>");
+    if (activateLink) {
+      str = str + ("<i><a href='" + dto.url + "' target='_blank' rel='noopener noreferrer'>" + dto.url + "</a>. </i>");
+    }
+    else{
+      str = str + ("<i>" + dto.url + "</i>. ");
+    }
 
     str = str + "Year accessed: ";
 

@@ -216,7 +216,7 @@ export class BibSingle {
       this.bibService.getBibEntryById(id).subscribe({
         next: (receivedEntry) => {
           this.activeBib = receivedEntry;
-          this.activeBibVm = this.bibMapper.mapDtoToVm(this.activeBib);
+          this.activeBibVm = this.bibMapper.mapDtoToVm(this.activeBib, true);
           this.getSagas();
         },
         error: (err: HttpErrorResponse) => {

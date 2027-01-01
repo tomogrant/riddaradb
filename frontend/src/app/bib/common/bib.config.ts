@@ -366,7 +366,7 @@ export const editFormConfigs: EditFormConfig = {
     requireBook: false,
     requirePlaceOfPublication: false,
     requirePublisher: false,
-    requirePublicationYear: false,
+    requirePublicationYear: true,
     requirePageNumbers: false,
 
     titleHasItalics: true,
